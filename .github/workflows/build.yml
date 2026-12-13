@@ -73,7 +73,9 @@ jobs:
       - name: Build APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug
+          # Release-вариант: debuggable=false (иначе Play Protect/Chrome помечают APK
+          # как опасный). Подпись — штатный TMessagesProj/config/release.keystore.
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatRelease
 
       - uses: actions/upload-artifact@v4
         with:

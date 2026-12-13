@@ -32,10 +32,14 @@ public class GhostMode {
     }
 
     public static boolean get(String key) {
+        // Флаги режима призрака (no_read/no_typing/no_online/no_stories) по умолчанию
+        // ВЫКЛ: иначе readHistory блокируется с самого начала, прочтение не уходит на
+        // сервер, счётчики устаревают и в чате снова «всплывают» старые упоминания.
+        boolean def = !key.startsWith("no_");
         try {
-            return prefs().getBoolean(key, true);
+            return prefs().getBoolean(key, def);
         } catch (Throwable t) {
-            return true;
+            return def;
         }
     }
 

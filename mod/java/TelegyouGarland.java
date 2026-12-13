@@ -74,6 +74,9 @@ public class TelegyouGarland extends View {
 
     private static volatile Boolean enabled;
     private static volatile Integer palIdx;
+    /** Живые «волновые» гирлянды у названия — для сброса кадра при выключении. */
+    private static final java.util.List<java.lang.ref.WeakReference<TelegyouGarland>> TITLE_VIEWS =
+            java.util.Collections.synchronizedList(new java.util.ArrayList<java.lang.ref.WeakReference<TelegyouGarland>>());
 
     private static SharedPreferences prefs() {
         return org.telegram.messenger.ApplicationLoader.applicationContext.getSharedPreferences("telegyou_newyear", Context.MODE_PRIVATE);
@@ -96,6 +99,40 @@ public class TelegyouGarland extends View {
         enabled = on;
         try {
             prefs().edit().putBoolean("garland", on).apply();
+        } catch (Throwable ignored) {
+        }
+        invalidateAll();
+    }
+
+    /** Сразу перерисовать все поверхности гирлянды: если цикл анимации уже остановился
+     *  (обрыв тика), последний кадр иначе остаётся на экране навсегда. */
+    private static void invalidateAll() {
+        try {
+            synchronized (STRIPS) {
+                for (Strip d : STRIPS.values()) {
+                    d.invalidateSelf();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            CustomOverlay o = overlayRef;
+            if (o != null) {
+                o.postInvalidate();
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            synchronized (TITLE_VIEWS) {
+                for (int i = TITLE_VIEWS.size() - 1; i >= 0; i--) {
+                    TelegyouGarland v = TITLE_VIEWS.get(i).get();
+                    if (v == null) {
+                        TITLE_VIEWS.remove(i);
+                    } else {
+                        v.postInvalidate();
+                    }
+                }
+            }
         } catch (Throwable ignored) {
         }
     }
@@ -252,7 +289,9 @@ public class TelegyouGarland extends View {
                     return;
                 }
             }
-            parent.addView(new TelegyouGarland(parent.getContext(), target, textWidthDp), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            TelegyouGarland g = new TelegyouGarland(parent.getContext(), target, textWidthDp);
+            parent.addView(g, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            TITLE_VIEWS.add(new java.lang.ref.WeakReference<TelegyouGarland>(g));
         } catch (Throwable ignored) {
         }
     }
@@ -412,6 +451,9 @@ public class TelegyouGarland extends View {
             }
             float W = getBounds().width(), H = getBounds().height();
             if (W <= 0 || H <= 0) {
+                // Цикл тика нельзя обрывать: без следующего кадра выключение гирлянды
+                // не перерисует хост и старый кадр останется на экране.
+                scheduleSelf(tick, SystemClock.uptimeMillis() + 200);
                 return;
             }
             float t = now();
@@ -422,7 +464,10 @@ public class TelegyouGarland extends View {
             int drawAlpha = alpha;
             if (tabsRef != null) {
                 View tabs = tabsRef.get();
-                if (tabs == null || !(tabs.getParent() instanceof View)) return;
+                if (tabs == null || !(tabs.getParent() instanceof View)) {
+                    scheduleSelf(tick, SystemClock.uptimeMillis() + 200);
+                    return;
+                }
                 View wrapper = (View) tabs.getParent();
                 if (tabs.isShown() && tabs.getHeight() > 0 && tabs.getAlpha() > 0.01f) {
                     // MainTabsActivity: host -> wrapper (insets and translation) -> tabs.
@@ -563,10 +608,14 @@ public class TelegyouGarland extends View {
         protected void onDraw(Canvas c) {
             loadCustom();
             if (!isOn() || CUSTOM.isEmpty()) {
+                // Держим опрос: после выключения без своего кадра старое изображение
+                // иначе остаётся навсегда (цикл анимации уже остановлен).
+                postInvalidateDelayed(1000);
                 return;
             }
             int w = getWidth(), h = getHeight();
             if (w <= 0 || h <= 0) {
+                postInvalidateDelayed(200);
                 return;
             }
             long curDialog = 0;
