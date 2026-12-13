@@ -592,7 +592,10 @@ public class TelegyouExpressive {
     private static volatile long cStampCard = Long.MIN_VALUE;
     private static volatile long cStampPinned = Long.MIN_VALUE;
     private static volatile long cStampUnread = Long.MIN_VALUE;
-    private static volatile int cSurface, cCard, cPinned, cUnread;
+    private static volatile long cStampCLow = Long.MIN_VALUE;
+    private static volatile long cStampCMid = Long.MIN_VALUE;
+    private static volatile long cStampCHigh = Long.MIN_VALUE;
+    private static volatile int cSurface, cCard, cPinned, cUnread, cCLow, cCMid, cCHigh;
 
     private static long themeStamp() {
         int acc;
@@ -961,7 +964,14 @@ public class TelegyouExpressive {
     }
 
     public static int surfaceContainerLow() {
-        return surfaceContainerLow(dark());
+        long s = themeStamp();
+        if (s == cStampCLow) {
+            return cCLow;
+        }
+        int v = surfaceContainerLow(dark());
+        cCLow = v;
+        cStampCLow = s;
+        return v;
     }
 
     public static int surfaceContainer(boolean isDark) {
@@ -973,7 +983,14 @@ public class TelegyouExpressive {
     }
 
     public static int surfaceContainer() {
-        return surfaceContainer(dark());
+        long s = themeStamp();
+        if (s == cStampCMid) {
+            return cCMid;
+        }
+        int v = surfaceContainer(dark());
+        cCMid = v;
+        cStampCMid = s;
+        return v;
     }
 
     public static int surfaceContainerHigh(boolean isDark) {
@@ -985,7 +1002,14 @@ public class TelegyouExpressive {
     }
 
     public static int surfaceContainerHigh() {
-        return surfaceContainerHigh(dark());
+        long s = themeStamp();
+        if (s == cStampCHigh) {
+            return cCHigh;
+        }
+        int v = surfaceContainerHigh(dark());
+        cCHigh = v;
+        cStampCHigh = s;
+        return v;
     }
 
     public static int primaryContainer(boolean isDark) {
