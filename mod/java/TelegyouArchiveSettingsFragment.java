@@ -416,7 +416,7 @@ public class TelegyouArchiveSettingsFragment extends TelegyouPage {
             dlg.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
                 @Override
                 public void onShow(android.content.DialogInterface d) {
-                    final android.widget.Button pos = dlg.getButton(AlertDialog.BUTTON_POSITIVE);
+                    final android.widget.TextView pos = (android.widget.TextView) dlg.getButton(AlertDialog.BUTTON_POSITIVE);
                     pos.setEnabled(false);
                     pos.setText(TelegyouLang.t("Удалить") + " (5)");
                     new android.os.CountDownTimer(5000, 1000) {
@@ -450,7 +450,7 @@ public class TelegyouArchiveSettingsFragment extends TelegyouPage {
         ArrayList<Long> ids = new ArrayList<>();
         try {
             MessagesController mc = MessagesController.getInstance(currentAccount);
-            long myId = mc.getUserConfig().getClientUserId();
+            long myId = org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId();
             for (TLRPC.Dialog d : mc.getAllDialogs()) {
                 if (d == null || d.id == myId || org.telegram.messenger.DialogObject.isEncryptedDialog(d.id)) {
                     continue;
