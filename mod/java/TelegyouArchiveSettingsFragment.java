@@ -458,15 +458,12 @@ public class TelegyouArchiveSettingsFragment extends TelegyouPage {
                 if (kind == 0) {
                     ids.add(d.id);
                 } else if (kind == 1) {
-                    if (d.chat_id != 0) {
-                        TLRPC.Chat ch = mc.getChat(d.chat_id);
-                        if (ch != null && org.telegram.messenger.ChatObject.isChannel(ch)) {
-                            ids.add(d.id);
-                        }
+                    if (org.telegram.messenger.DialogObject.isChannel(d)) {
+                        ids.add(d.id);
                     }
                 } else if (kind == 2) {
-                    if (d.user_id != 0) {
-                        TLRPC.User u = mc.getUser(d.user_id);
+                    if (d.peer != null && d.peer.user_id != 0) {
+                        TLRPC.User u = mc.getUser(d.peer.user_id);
                         if (u != null && u.bot) {
                             ids.add(d.id);
                         }
