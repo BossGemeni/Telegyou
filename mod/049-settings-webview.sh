@@ -753,12 +753,56 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     border-color: #000000;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Telegyou: поиск настроек мода */
+  .search-modal {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 9vh; backdrop-filter: blur(3px);
+  }
+  .search-modal[hidden] { display: none; }
+  .search-panel {
+    width: min(92%, 470px); background: #17141f;
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+    padding: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+  }
+  body.light-mode .search-panel { background: #FFFFFF; border-color: rgba(0,0,0,0.1); }
+  .search-input {
+    width: 100%; box-sizing: border-box; padding: 13px 15px;
+    border-radius: 13px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.07); color: #fff;
+    font-size: 15.5px; outline: none;
+  }
+  .search-input::placeholder { color: rgba(255,255,255,0.45); }
+  body.light-mode .search-input { background: rgba(0,0,0,0.05); color: #111; border-color: rgba(0,0,0,0.12); }
+  .search-results { margin-top: 10px; max-height: 54vh; overflow-y: auto; }
+  .search-item {
+    padding: 11px 13px; border-radius: 13px; cursor: pointer;
+    margin-bottom: 4px; background: rgba(255,255,255,0.05);
+  }
+  .search-item:hover { background: rgba(255,255,255,0.12); }
+  .search-item b { display: block; font-size: 14.5px; color: #fff; }
+  .search-item span { display: block; font-size: 12.5px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+  body.light-mode .search-item { background: rgba(0,0,0,0.05); }
+  body.light-mode .search-item b { color: #111; }
+  body.light-mode .search-item span { color: rgba(0,0,0,0.5); }
+  .search-empty { padding: 16px 6px 8px; text-align: center; font-size: 14px; color: rgba(255,255,255,0.5); }
+  .search-hint { padding: 9px 6px 2px; font-size: 12px; color: rgba(255,255,255,0.4); }
+  body.light-mode .search-hint { color: rgba(0,0,0,0.4); }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="toast" class="toast"></div>
   <div id="screen" class="scroll-area"></div>
+  <div id="searchModal" class="search-modal" hidden onclick="if(event.target===this)closeSettingsSearch()">
+    <div class="search-panel">
+      <input id="searchInput" class="search-input" type="text" placeholder="Название настройки… например «снег»" oninput="filterSettings()" autocomplete="off">
+      <div id="searchResults" class="search-results"></div>
+      <div class="search-hint">Тапни по настройке — откроется её раздел. Esc — закрыть.</div>
+    </div>
+  </div>
 
   <div id="bottom-dock">
     <div class="drag-hint">Тяни пузырь ↔</div>
@@ -1162,13 +1206,12 @@ function render() {
     screen.innerHTML = `
       <div class="top-row">
         <div class="mini-avatar">${renderAvatarSVG(state.avatar, 40)}</div>
-        <button class="bell-btn" onclick="openNotifications()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          ${state.notifs.length ? '<span class="bell-dot"></span>' : ''}
+        <button class="bell-btn" onclick="openSettingsSearch()" title="Поиск настроек">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>
       </div>
 
-      <button class="update-btn" onclick="nativeOpen('channel')">
+      <button class="update-btn" onclick="nativeOpen('chat')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         <span>${T('Проверить обновления')}</span>
       </button>
@@ -1480,6 +1523,66 @@ syncFromNative();
 setupDockDrag();
 updateDockPill(state.tab);
 render();
+
+// ===== Telegyou: поиск настроек мода =====
+var SETTINGS_INDEX = [
+  { t: 'Снег', s: 'полноэкранные снежинки, зимний эффект', k: 'снег снежинки snow зима эффект', go: function(){ nativeOpen('appearance'); } },
+  { t: 'Гирлянда', s: 'ёлка, лампочки, новогоднее оформление', k: 'гирлянда ёлка лампочки гирлянды garland новогоднее', go: function(){ nativeOpen('appearance'); } },
+  { t: 'Цвета и фон', s: 'акцент, палитра, аватар, фон профиля', k: 'цвет цвета акцент фон палитра аватар внешний вид', go: function(){ switchTab(2); } },
+  { t: 'Иконка приложения', s: 'значок на рабочем столе', k: 'иконка значок icon оформление', go: function(){ nativeOpen('icon'); } },
+  { t: 'Баннер профиля', s: 'картинка в твоём профиле', k: 'баннер картинка профиль banner', go: function(){ nativeOpen('banner'); } },
+  { t: 'Языки', s: 'перевод интерфейса, 50+ языков', k: 'язык языки перевод language', go: function(){ nativeOpen('language'); } },
+  { t: 'Кто печатает', s: 'подсказка, когда тебе пишут', k: 'печатает набор текста typing кто печатает', go: function(){ nativeOpen('typing'); } },
+  { t: 'Расшифровка голоса', s: 'голос в текст: Telegyou', k: 'голос расшифровка голосовое whisper текст', go: function(){ nativeOpen('voice'); } },
+  { t: 'Плагины', s: 'exteraGram, Python-плагины', k: 'плагин плагины python extera', go: function(){ nativeOpen('plugins'); } },
+  { t: 'Режим призрака', s: 'прятать прочтение, набор, онлайн', k: 'призрак защита ghost прочтение прочитано онлайн невидимость', go: function(){ nativeOpen('security'); } },
+  { t: 'Прокси', s: 'SOCKS5, MTProto, свой сервер', k: 'прокси socks mtproto сервер соединение', go: function(){ nativeOpen('proxy'); } },
+  { t: 'Питомец', s: 'животное в чатах', k: 'питомец животное pet зверь', go: function(){ nativeOpen('pet'); } },
+  { t: 'Статистика', s: 'счётчики и цифры', k: 'статистика счётчик stats цифры', go: function(){ nativeOpen('stats'); } },
+  { t: 'Настройки архива чатов', s: 'что сохранять, уведомления об удалённых', k: 'архив чатов настройки архива уведомления удалённые', go: function(){ nativeOpen('archive_settings'); } },
+  { t: 'Архив удалённых и изменённых', s: 'список удалённых сообщений', k: 'архив удалённые изменения сообщения', go: function(){ switchTab(1); } },
+  { t: 'Уведомления мода', s: 'список оповещений', k: 'уведомления оповещения колокольчик bell нотификации', go: function(){ openNotifications(); } },
+  { t: 'Все настройки', s: 'прокси, питомец, статистика — нативная страница', k: 'все настройки нативная', go: function(){ nativeOpen('more'); } },
+  { t: 'Архив (полный)', s: 'полный архив мода', k: 'архив полный', go: function(){ nativeOpen('archive'); } },
+  { t: 'Админ-панель', s: 'служебные функции', k: 'админ admin панель', go: function(){ nativeOpen('admin'); } }
+];
+
+function openSettingsSearch() {
+  var m = document.getElementById('searchModal');
+  if (!m) return;
+  m.hidden = false;
+  var i = document.getElementById('searchInput');
+  i.value = '';
+  filterSettings();
+  setTimeout(function () { i.focus(); }, 30);
+}
+
+function closeSettingsSearch() {
+  var m = document.getElementById('searchModal');
+  if (m) m.hidden = true;
+}
+
+function filterSettings() {
+  var q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  var out = '';
+  var n = 0;
+  for (var i = 0; i < SETTINGS_INDEX.length; i++) {
+    var it = SETTINGS_INDEX[i];
+    var hay = (it.t + ' ' + it.s + ' ' + it.k).toLowerCase();
+    if (!q || hay.indexOf(q) !== -1) {
+      n++;
+      out += '<div class="search-item" onclick="closeSettingsSearch();SETTINGS_INDEX[' + i + '].go();"><b>' + it.t + '</b><span>' + it.s + '</span></div>';
+    }
+  }
+  if (!n) {
+    out = '<div class="search-empty">Ничего не найдено. Попробуй «снег», «прокси», «иконка», «архив»…</div>';
+  }
+  document.getElementById('searchResults').innerHTML = out;
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeSettingsSearch();
+});
 </script>
 <script>
 // Сообщаем нативу о скролле страницы: пауза полноэкранного снега во время
