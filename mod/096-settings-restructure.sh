@@ -29,23 +29,27 @@ else:
         return c
 
     def block_end(s, i):
-        """Конец html-блока, начинающегося с '<div' в позиции i (или раньше — ищет первый '<div')."""
+        """Конец html-блока <div ...>...</div>, начинающегося с '<div' в позиции i.
+        depth стартует с 1 — сам внешний div считается открытым, иначе обход
+        останавливается на закрытии ПЕРВОГО дочернего элемента и блок режется
+        пополам (это ломало вёрстку: висячие </div> наложили карточки)."""
         j = s.find('<div', i)
         assert j != -1, '096 block_end: no <div'
-        depth = 0
-        k = j
+        depth = 1
+        k = j + 4
         while True:
-            no = s.find('<div', k + 1)
-            nc = s.find('</div', k + 1)
+            no = s.find('<div', k)
+            nc = s.find('</div', k)
             assert nc != -1, '096 block_end: unclosed'
             if no != -1 and no < nc:
                 depth += 1
-                k = no
+                k = no + 4
             else:
                 depth -= 1
-                k = nc
+                k = nc + 5
                 if depth == 0:
-                    end = s.find('>', k) + 1
+                    end = s.find('>', nc) + 1
+                    assert end > 0, '096 block_end: no >'
                     if s[end:end + 1] == '\n':
                         end += 1
                     return end
@@ -83,6 +87,14 @@ else:
         se_end += 1
     search_block = tab3[ss:se_end]
     assert 'attachArchiveSwipe' not in search_block, '096: search_block leaked swipe'
+    # «Удалить всё» — кнопка очистки чатов архива: показываем только в режимах чатов
+    # (Все/Удалённые/Чаты/Группы), но НЕ в фильтре «Изменённые» (архив изменений).
+    old_clear = "${state.archiveItems.length ? `<button id=\"arch-clear\""
+    assert old_clear in search_block, '096: arch-clear anchor'
+    search_block = search_block.replace(
+        old_clear,
+        "${state.archiveItems.length && state.archiveCat !== 'Изменённые' ? `<button id=\"arch-clear\"",
+        1)
 
     # ---------- 2. tab0: вырезать переносимые блоки ----------
     # Секунды → Ещё
@@ -283,6 +295,73 @@ else:
     assert en != -1, '096: registry end'
     en += len('\n];')
     h = h[:st] + helpers + reg + h[en:]
+
+    # ---------- 9. эмодзи-иконки пунктов настроек → настоящие SVG (Tabler outline) ----------
+    EMOJI_SVG = {
+        '🎨': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /> <path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg>',
+        '🧱': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 21v-4a4 4 0 1 1 4 4h-4" /> <path d="M21 3a16 16 0 0 0 -12.8 10.2" /> <path d="M21 3a16 16 0 0 1 -10.2 12.8" /> <path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></svg>',
+        '✳️': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /> <path d="M6 8h.01" /> <path d="M9 8h.01" /></svg>',
+        '🖼️': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M15 8h.01" /> <path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12" /> <path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" /> <path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" /></svg>',
+        '🌍': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M9 6.371c0 4.418 -2.239 6.629 -5 6.629" /> <path d="M4 6.371h7" /> <path d="M5 9c0 2.144 2.252 3.908 6 4" /> <path d="M12 20l4 -9l4 9" /> <path d="M19.1 18h-6.2" /> <path d="M6.694 3l.793 .582" /></svg>',
+        '💬': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>',
+        '🎙️': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5" /> <path d="M5 10a7 7 0 0 0 14 0" /> <path d="M8 21l8 0" /> <path d="M12 17l0 4" /></svg>',
+        '🏆': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M8 21l8 0" /> <path d="M12 17l0 4" /> <path d="M7 4l10 0" /> <path d="M17 4v8a5 5 0 0 1 -10 0v-8" /> <path d="M3 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M17 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></svg>',
+        '🧩': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1" /></svg>',
+        '🐾': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538" /> <path d="M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052l-.001 0" /> <path d="M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267" /> <path d="M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267" /> <path d="M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082" /></svg>',
+        '🌐': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M3.6 9h16.8" /> <path d="M3.6 15h16.8" /> <path d="M11.5 3a17 17 0 0 0 0 18" /> <path d="M12.5 3a17 17 0 0 1 0 18" /></svg>',
+        '📊': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /> <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /> <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /> <path d="M4 20h14" /></svg>',
+        '👻': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M5 11a7 7 0 0 1 14 0v7a1.78 1.78 0 0 1 -3.1 1.4a1.65 1.65 0 0 0 -2.6 0a1.65 1.65 0 0 1 -2.6 0a1.65 1.65 0 0 0 -2.6 0a1.78 1.78 0 0 1 -3.1 -1.4v-7" /> <path d="M10 10l.01 0" /> <path d="M14 10l.01 0" /> <path d="M10 14a3.5 3.5 0 0 0 4 0" /></svg>',
+        '👁️': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg>',
+        '🗑️': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M4 7l16 0" /> <path d="M10 11l0 6" /> <path d="M14 11l0 6" /> <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /> <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg>',
+        '❌': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M18 6l-12 12" /> <path d="M6 6l12 12" /></svg>',
+        '🚫': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M5.7 5.7l12.6 12.6" /></svg>',
+        '⛔': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" /> <path d="M4 8h16" /> <path d="M20 12h-16" /> <path d="M4 16h16" /> <path d="M9 4v4" /> <path d="M14 8v4" /> <path d="M8 12v4" /> <path d="M16 12v4" /> <path d="M11 16v4" /></svg>',
+        '💨': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M5 8h8.5a2.5 2.5 0 1 0 -2.34 -3.24" /> <path d="M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24" /> <path d="M4 16h5.5a2.5 2.5 0 1 1 -2.34 3.24" /></svg>',
+        '🔥': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></svg>',
+        '🕳': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M7.5 4.21l0 .01" /> <path d="M4.21 7.5l0 .01" /> <path d="M3 12l0 .01" /> <path d="M4.21 16.5l0 .01" /> <path d="M7.5 19.79l0 .01" /> <path d="M12 21l0 .01" /> <path d="M16.5 19.79l0 .01" /> <path d="M19.79 16.5l0 .01" /> <path d="M21 12l0 .01" /> <path d="M19.79 7.5l0 .01" /> <path d="M16.5 4.21l0 .01" /> <path d="M12 3l0 .01" /></svg>',
+        '⚠️': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></svg>',
+        '✖️': '<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 12l18 0" /> <path d="M12 3l0 18" /> <path d="M16.5 4.5l3 3" /> <path d="M19.5 4.5l-3 3" /> <path d="M6 4l0 4" /> <path d="M4 6l4 0" /> <path d="M18 16l.01 0" /> <path d="M18 20l.01 0" /> <path d="M4 18l4 0" /></svg>',
+    }
+    replaced = 0
+    for emo, svg in EMOJI_SVG.items():
+        c = h.count(emo)
+        if c:
+            h = h.replace(emo, svg)
+            replaced += c
+    assert replaced == 25, '096: заменено эмодзи: %d (ожидалось 25)' % replaced
+    h = h.replace('🔍 ', '')  # плейсхолдер поиска без эмодзи
+
+    # ---------- 10. финальные структурные проверки (ловят обрыв блоков/наложения) ----------
+    i0 = h.find('if (state.tab === 0) {')
+    i1 = h.find('} else if (state.tab === 1) {')
+    i2 = h.find('} else if (state.tab === 2) {')
+    i3 = h.find('} else if (state.tab === 3) {')
+    ie = h.find('function tgyTick()')
+    assert -1 not in (i0, i1, i2, i3, ie) and i0 < i1 < i2 < i3 < ie, '096: final tab bounds'
+    tabs = {'tab0': h[i0:i1], 'tab1': h[i1:i2], 'tab2': h[i2:i3], 'tab3': h[i3:ie]}
+    for name, t in tabs.items():
+        o, c = t.count('<div'), t.count('</div')
+        assert o == c, '096: %s div balance %d/%d' % (name, o, c)
+    t0, t1, t2, t3 = tabs['tab0'], tabs['tab1'], tabs['tab2'], tabs['tab3']
+    for bad in ("nativeOpen('proxy')", "nativeOpen('security')", "nativeOpen('language')",
+                "nativeOpen('typing')", "nativeOpen('voice')", 'toggleSeconds()',
+                'channel-card', '${state.isOwner'):
+        assert bad not in t0, '096: главная всё ещё содержит ' + bad
+    for good in ('switchTab(1)', 'switchTab(2)', 'switchTab(3)', "nativeOpen('plugins')",
+                 "nativeOpen('pet')", "nativeOpen('stats')", 'update-btn'):
+        assert good in t0, '096: главная без ' + good
+    for good in ('${archMatrixHTML()}', 'arch-clear', 'archive-list', 'attachArchiveSwipe();',
+                 'Настройки архива', "state.archiveCat !== 'Изменённые'"):
+        assert good in t1, '096: таб1 без ' + good
+    for good in ('Падающий снег', 'Гирлянда', "nativeOpen('appearance')", "nativeOpen('design')",
+                 "nativeOpen('icon')", "nativeOpen('banner')"):
+        assert good in t2, '096: таб2 без ' + good
+    for good in ('toggleSeconds()', '${state.isOwner', 'channel-card', "nativeOpen('language')",
+                 "nativeOpen('proxy')", "nativeOpen('stats')", "nativeOpen('quests')"):
+        assert good in t3, '096: таб3 без ' + good
+    left = set(re.findall(r'[\U0001F000-\U0001FAFF☀-➿⬀-⯿⭐]', h)) - {'✓'}
+    assert not left, '096: остались эмодзи-иконки: ' + ''.join(sorted(left))
+    print('096: структурные проверки OK (баланс div по вкладкам, эмодзи→SVG: %d)' % replaced)
 
     open(H, 'w', encoding='utf-8').write(h)
     print('096: index.html перестроен (док=Главная/Удалённые/Оформление/Ещё, архив→таб1, Ещё→таб3, реестр обновлён)')
