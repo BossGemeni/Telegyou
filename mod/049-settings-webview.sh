@@ -1180,7 +1180,7 @@ function render() {
           <span class="accent-dot"></span>
           <span>${T(col.name)}</span>
         </div><br/>
-        <div class="version-trigger" onclick="handleVersionTap()">${T('Версия')} 1.0.0 beta • Telegyou Build</div>
+        <div class="version-trigger" onclick="handleVersionTap()">${T('Версия')} 2.1.0 • Telegyou Build</div>
       </div>
 
       <div class="grid-2">

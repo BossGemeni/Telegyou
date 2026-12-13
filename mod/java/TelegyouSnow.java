@@ -25,7 +25,8 @@ import java.util.Random;
 public class TelegyouSnow extends View {
 
     private static final int COUNT = 120;
-    private static final long FRAME = 40;
+    // 16 мс ≈ 60 FPS — плавное падение; на слабых/при «уходящих» кадрах тик режет сам.
+    private static final long FRAME = 16;
 
     /** До какого момента полноэкранный снег стоит из-за быстрой прокрутки. */
     private static volatile long scrollPauseUntil;
@@ -176,13 +177,11 @@ public class TelegyouSnow extends View {
         if (!seeded) {
             seed(w, h);
         }
-        boolean frozen = now < scrollPauseUntil;
         long prev = last;
-        // Во время прокрутки кадр замороженный: снег остаётся видимым, но не двигается.
-        float dt = frozen ? 0f : (prev == 0 ? 0 : Math.min(0.1f, (now - prev) / 1000f));
-        if (!frozen) {
-            last = now;
-        }
+        // Снег больше не замирает при прокрутке: движение считаем по фактическому dt,
+        // кадры идут непрерывно.
+        float dt = prev == 0 ? 0 : Math.min(0.1f, (now - prev) / 1000f);
+        last = now;
         boolean dark = true;
         try {
             dark = Theme.isCurrentThemeDark();
@@ -208,11 +207,6 @@ public class TelegyouSnow extends View {
             }
             paint.setAlpha(i % 3 == 0 ? 200 : 125);
             canvas.drawCircle(x[i], y[i], rad, paint);
-        }
-        if (frozen) {
-            // Прокрутка: один отложенный пробуждение после паузы, без промежуточных тиков.
-            postInvalidateDelayed(Math.max(16L, scrollPauseUntil - now + 40L));
-            return;
         }
         // Самонастройка: если кадры «уплывают» (устройство не тянет) — тик реже.
         boolean slow = prev != 0 && (now - prev) > 45L;
@@ -627,9 +621,8 @@ public class TelegyouSnow extends View {
         }
 
         if (anyLand || anyFall || collapsing) {
-            // Сугроб: раньше на обычных устройствах тикал на60fps во время
-            // набора/отправки — режем до30fps (на слабых ещё реже).
-            host.postInvalidateDelayed(org.telegram.messenger.SharedConfig.deviceIsLow() ? 66 : 33);
+            // Сугроб: держим максимальную плавность (16мс ≈ 60fps); слабые устройства — 66мс.
+            host.postInvalidateDelayed(org.telegram.messenger.SharedConfig.deviceIsLow() ? 66 : 16);
         } else if (total > 0.2f) {
             // сугроб лежит: редкие искорки и новые хлопья
             host.postInvalidateDelayed(Math.max(60, Math.min(250, st.nextSpawn - now)));
