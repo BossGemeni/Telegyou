@@ -87,14 +87,8 @@ else:
         se_end += 1
     search_block = tab3[ss:se_end]
     assert 'attachArchiveSwipe' not in search_block, '096: search_block leaked swipe'
-    # «Удалить всё» — кнопка очистки чатов архива: показываем только в режимах чатов
-    # (Все/Удалённые/Чаты/Группы), но НЕ в фильтре «Изменённые» (архив изменений).
-    old_clear = "${state.archiveItems.length ? `<button id=\"arch-clear\""
-    assert old_clear in search_block, '096: arch-clear anchor'
-    search_block = search_block.replace(
-        old_clear,
-        "${state.archiveItems.length && state.archiveCat !== 'Изменённые' ? `<button id=\"arch-clear\"",
-        1)
+    # Кнопки «Удалить всё» в веб-списке больше нет: очистка/удаление чатов архива
+    # живёт только в меню (⋮) нативного Архива (mod/097).
 
     # ---------- 2. tab0: вырезать переносимые блоки ----------
     # Секунды → Ещё
@@ -350,9 +344,10 @@ else:
     for good in ('switchTab(1)', 'switchTab(2)', 'switchTab(3)', "nativeOpen('plugins')",
                  "nativeOpen('pet')", "nativeOpen('stats')", 'update-btn'):
         assert good in t0, '096: главная без ' + good
-    for good in ('${archMatrixHTML()}', 'arch-clear', 'archive-list', 'attachArchiveSwipe();',
-                 'Настройки архива', "state.archiveCat !== 'Изменённые'"):
+    for good in ('${archMatrixHTML()}', 'archive-list', 'attachArchiveSwipe();', 'Настройки архива'):
         assert good in t1, '096: таб1 без ' + good
+    for bad in ('arch-clear', 'askClearArchive', 'Удалить всё'):
+        assert bad not in t1, '096: таб1 всё ещё содержит ' + bad
     for good in ('Падающий снег', 'Гирлянда', "nativeOpen('appearance')", "nativeOpen('design')",
                  "nativeOpen('icon')", "nativeOpen('banner')"):
         assert good in t2, '096: таб2 без ' + good

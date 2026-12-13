@@ -173,10 +173,6 @@ public class TelegyouArchiveFragment extends TelegyouPage {
         stats.addView(stat(c, media, "С файлами"), new LinearLayout.LayoutParams(third));
         add(list, stats, 12);
 
-        if (!items.isEmpty()) {
-            add(list, deleteAllButton(c), 12);
-        }
-
         // фильтры
         LinearLayout chips = TelegyouUi.card(c);
         chips.setOrientation(LinearLayout.HORIZONTAL);
@@ -276,15 +272,6 @@ public class TelegyouArchiveFragment extends TelegyouPage {
         }
     }
 
-    private View deleteAllButton(Context c) {
-        return TelegyouKit.button(c, org.telegram.messenger.TelegyouLang.t("Удалить всё") + " (" + items.size() + ")", true, new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                askClear();
-            }
-        });
-    }
-
     private void removeItem(final JSONObject o) {
         if (items == null || !items.remove(o)) {
             return;
@@ -311,22 +298,4 @@ public class TelegyouArchiveFragment extends TelegyouPage {
         }
     }
 
-    private void askClear() {
-        try {
-            org.telegram.ui.ActionBar.AlertDialog.Builder b = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
-            b.setTitle("Удалить всё из архива?");
-            b.setMessage("Копии удалённых и изменённых сообщений и файлов будут стёрты. Пометки в чатах останутся.");
-            b.setPositiveButton("Удалить всё", new org.telegram.ui.ActionBar.AlertDialog.OnButtonClickListener() {
-                @Override
-                public void onClick(org.telegram.ui.ActionBar.AlertDialog dialog, int which) {
-                    TelegyouDeletedArchive.clear();
-                    items = new ArrayList<>();
-                    rebuild();
-                }
-            });
-            b.setNegativeButton("Отмена", null);
-            showDialog(b.create());
-        } catch (Throwable ignored) {
-        }
-    }
 }
