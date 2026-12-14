@@ -77,12 +77,11 @@ jobs:
 
       - name: Compile check
         run: |
-          echo "::error::Проверка компиляции не прошла — см. вывод шага"
           chmod +x gradlew
           ./gradlew --no-daemon --max-workers=2 --console=plain -q :TMessagesProj:compileAfatDebugJavaWithJavac > /tmp/compile.log 2>&1
           rc=$?
           echo "compile exit=$rc"
-          tail -n 40 /tmp/compile.log
+          head -n 10 /tmp/compile.log | while IFS= read -r l; do echo "::error::${l:0:260}"; done
           exit $rc
 
       - name: Build APK
