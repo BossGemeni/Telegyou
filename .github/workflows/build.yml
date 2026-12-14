@@ -78,8 +78,10 @@ jobs:
       - name: Compile check
         run: |
           chmod +x gradlew
+          set +e
           ./gradlew --no-daemon --max-workers=2 --console=plain -q :TMessagesProj:compileAfatDebugJavaWithJavac > /tmp/compile.log 2>&1
           rc=$?
+          set -e
           echo "compile exit=$rc"
           head -n 10 /tmp/compile.log | while IFS= read -r l; do echo "::error::${l:0:260}"; done
           # не прерываем сборку: финальный результат — шаг Build APK
@@ -88,9 +90,10 @@ jobs:
       - name: Build APK
         run: |
           chmod +x gradlew
-          set -o pipefail
+          set +e
           ./gradlew --no-daemon --max-workers=2 --console=plain --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug > /tmp/build.log 2>&1
           rc=$?
+          set -e
           echo "build exit=$rc"
           tail -n 40 /tmp/build.log
           cp /tmp/build.log build-apk.log 2>/dev/null || true
