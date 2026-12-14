@@ -32,7 +32,9 @@ import java.util.WeakHashMap;
 public class TelegyouGarland extends View {
 
     /** 0 бегущие огни, 1 мерцание, 2 дыхание, 3 по очереди, 4 волна цвета, 5 вспышки. */
-    public static final int MODE = new Random().nextInt(6);
+    // Режим мерцания фиксированный: случайный на каждый запуск выглядел как некорректное мигание.
+    // 1 — каждая лампочка мерцает по своему синусу (видно всегда).
+    public static final int MODE = 1;
     private static final WeakHashMap<View, Strip> STRIPS = new WeakHashMap<>();
     public static final String[] PALETTE_NAMES = {
             "Классика", "Тёплый золотой", "Холодный неон", "Пастель", "Белый"
@@ -365,7 +367,9 @@ public class TelegyouGarland extends View {
         long rem = TelegyouSnow.scrollPauseRemaining();
         // Во время прокрутки волна остаётся видимой, но рисуется в лёгком режиме.
         painter.bulbs(c, front, 0, t, alpha, dp(12), 0.6f, -1, rem > 0);
-        postInvalidateDelayed(rem > 0 ? rem + 20 : frameDelay());
+        // Во время прокрутки кадр не пропускаем полностью (иначе выглядит как замерание),
+        // а рисуем реже (10 к/с) в лёгком режиме — и не замирает, и слабые телефоны тянут.
+        postInvalidateDelayed(rem > 0 ? 100 : frameDelay());
     }
 
     // ---------- 2. провисающая гирлянда вдоль края ----------
@@ -427,8 +431,8 @@ public class TelegyouGarland extends View {
             public void run() {
                 long rem = TelegyouSnow.scrollPauseRemaining();
                 if (rem > 0) {
-                    // Быстрая прокрутка: хост-вью не трогаем, просыпаемся после паузы.
-                    scheduleSelf(this, SystemClock.uptimeMillis() + rem + 20);
+                    // Быстрая прокрутка: рисуем реже (10 к/с), но не замираем полностью.
+                    scheduleSelf(this, SystemClock.uptimeMillis() + 100);
                     return;
                 }
                 invalidateSelf();
@@ -647,9 +651,16 @@ public class TelegyouGarland extends View {
                 // Во время прокрутки — лёгкий режим: ореолы и блики не считаем.
                 painter.bulbs(c, path, i * 17, t, 255, dp(18), 0.9f, it.palIdx, lite);
             }
-            if (drew) {
-                long rem = TelegyouSnow.scrollPauseRemaining();
-                postInvalidateDelayed(rem > 0 ? rem + 20 : frameDelay());
+            long rem = TelegyouSnow.scrollPauseRemaining();
+            if (rem > 0) {
+                // Во время прокрутки — 10 к/с, чтобы не замирало.
+                postInvalidateDelayed(100);
+            } else if (drew) {
+                postInvalidateDelayed(frameDelay());
+            } else {
+                // Ни один якорь не подошёл — держим цикл живым, иначе гирлянда
+                // не оживёт при открытии нужного чата до перезахода.
+                postInvalidateDelayed(300);
             }
         }
     }
@@ -679,6 +690,7 @@ public class TelegyouGarland extends View {
             protected void onDraw(Canvas c) {
                 int w = getWidth(), h = getHeight();
                 if (w <= 0 || h <= 0) {
+                    postInvalidateDelayed(200);
                     return;
                 }
                 float t = now();

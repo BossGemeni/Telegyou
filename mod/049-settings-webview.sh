@@ -20,7 +20,7 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     --text-muted: rgba(255, 255, 255, 0.62);
     --accent: #A98BFF;
     --accent-rgb: 169, 139, 255;
-    --dock-bg: rgba(22, 18, 32, 0.88);
+    --dock-bg: rgba(22, 18, 32, 0.97);
     --blur: 18px;
   }
 
@@ -48,7 +48,7 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     --card-border: rgba(0, 0, 0, 0.12);
     --text: #000000;
     --text-muted: rgba(0, 0, 0, 0.72);
-    --dock-bg: rgba(255, 255, 255, 0.92);
+    --dock-bg: rgba(255, 255, 255, 0.97);
   }
 
   body.light-mode,

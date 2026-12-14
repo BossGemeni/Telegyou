@@ -61,7 +61,16 @@ public final class TelegyouMotionBlur {
         // the configured maximum. dy is a per-frame delta from RecyclerView.
         state.target = Math.min(1f, Math.abs((float) dy) / 34f);
         state.lastScroll = SystemClock.uptimeMillis();
-        state.maxRadius = 0.45f + strength() * 0.62f;
+        // «Простое» размытие: мягкий радиус вместо сильного смаза.
+        state.maxRadius = 0.30f + strength() * 0.38f;
+        try {
+            // На светлых обоях/теме смаз убивает контраст — держим размытие слабым,
+            // чтобы текст списка чатов оставался читаемым.
+            if (!org.telegram.ui.Theme.isCurrentThemeDark()) {
+                state.maxRadius = Math.min(state.maxRadius, 1.2f);
+            }
+        } catch (Throwable ignored) {
+        }
         if (!state.running) {
             state.running = true;
             state.lastFrame = state.lastScroll;

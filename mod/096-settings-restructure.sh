@@ -172,7 +172,7 @@ else:
 
     tab2_new = (
         '      <div class="section-label">Стиль и разделы</div>\n'
-        + grid(tile("nativeOpen('appearance')", '\U0001f3a8', 'Стиль и чаты', 'Нативные цвета, тема, снег'),
+        + grid(tile("nativeOpen('appearance')", '\U0001f3a8', 'Внешний вид', 'Нативные цвета, тема, снег'),
                tile("nativeOpen('design')", '\U0001f9f1', 'Дизайн', 'Стиль интерфейса, тема, панель'))
         + grid(tile("nativeOpen('icon')", '✳️', 'Иконка', 'Значок приложения'),
                tile("nativeOpen('banner')", '\U0001f5bc️', 'Баннер', 'Картинка в профиле')))
@@ -256,10 +256,10 @@ else:
         '\n')
     reg = (
         'var SETTINGS_INDEX = [\n'
-        "  { t: 'Снег', s: 'полноэкранные снежинки, зимний эффект', k: 'снег зима snow', go: function(){ gotoSetting(2, 'Падающий снег'); } },\n"
-        "  { t: 'Гирлянда', s: 'праздничные огни на экране', k: 'гирлянда новогодние огни', go: function(){ gotoSetting(2, 'Гирлянда'); } },\n"
+        "  { t: 'Снег', s: 'полноэкранные снежинки, зимний эффект', k: 'снег зима snow', go: function(){ nativeOpen('appearance'); } },\n"
+        "  { t: 'Гирлянда', s: 'праздничные огни на экране', k: 'гирлянда новогодние огни', go: function(){ nativeOpen('appearance'); } },\n"
         "  { t: 'Цвета и фон', s: 'палитра и фон приложения', k: 'цвет фон палитра', go: function(){ gotoSetting(2, 'ЦВЕТ'); } },\n"
-        "  { t: 'Стиль и чаты', s: 'нативное оформление чатов', k: 'стиль чаты тема', go: function(){ nativeOpen('appearance'); } },\n"
+        "  { t: 'Внешний вид', s: 'цвета, тема, снег и эффекты', k: 'внешний вид цвета тема оформление', go: function(){ nativeOpen('appearance'); } },\n"
         "  { t: 'Дизайн', s: 'стиль интерфейса и тема', k: 'дизайн тема панель размытие', go: function(){ nativeOpen('design'); } },\n"
         "  { t: 'Иконка приложения', s: 'значок на рабочем столе', k: 'иконка значок', go: function(){ nativeOpen('icon'); } },\n"
         "  { t: 'Баннер профиля', s: 'картинка в профиле', k: 'баннер профиль', go: function(){ nativeOpen('banner'); } },\n"
@@ -348,7 +348,7 @@ else:
         assert good in t1, '096: таб1 без ' + good
     for bad in ('arch-clear', 'askClearArchive', 'Удалить всё'):
         assert bad not in t1, '096: таб1 всё ещё содержит ' + bad
-    for good in ('Падающий снег', 'Гирлянда', "nativeOpen('appearance')", "nativeOpen('design')",
+    for good in ("nativeOpen('appearance')", "nativeOpen('design')",
                  "nativeOpen('icon')", "nativeOpen('banner')"):
         assert good in t2, '096: таб2 без ' + good
     for good in ('toggleSeconds()', '${state.isOwner', 'channel-card', "nativeOpen('language')",

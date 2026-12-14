@@ -136,6 +136,9 @@ public class TelegyouSnow extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         prefs().registerOnSharedPreferenceChangeListener(changes);
+        // Повторное прикрепление (смена окна/активности) должно возобновить тик.
+        last = 0;
+        postInvalidateDelayed(50);
     }
 
     @Override
@@ -167,10 +170,18 @@ public class TelegyouSnow extends View {
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) {
+            // Не гасим цикл: без перепланирования тик умирает навсегда до перезахода.
+            postInvalidateDelayed(100);
             return;
         }
-        if (!isOn() || getWindowVisibility() != VISIBLE) {
+        if (!isOn()) {
             last = 0;
+            return;
+        }
+        if (getWindowVisibility() != VISIBLE) {
+            last = 0;
+            // Страховка: если событие видимости не придёт — тик продолжится сам.
+            postInvalidateDelayed(200);
             return;
         }
         long now = SystemClock.uptimeMillis();

@@ -1965,8 +1965,8 @@ public class TelegyouLookFragment extends TelegyouPage {
         list.addView(TelegyouUi.section(c, TelegyouLang.t("Дополнительная настройка оформления")));
         LinearLayout designCard = TelegyouUi.card(c);
         designCard.addView(TelegyouUi.arrowRow(c,
-                TelegyouLang.t("Дизайн, снег и размытие"),
-                TelegyouLang.t("Стиль чатов, скорость снега и плавность эффектов"),
+                TelegyouLang.t("Дизайн и размытие"),
+                TelegyouLang.t("Стиль чатов, вкладки и плавность эффектов"),
                 new TelegyouUi.OnClick() {
                     @Override public void run() {
                         presentFragment(new TelegyouDesignFragment());
