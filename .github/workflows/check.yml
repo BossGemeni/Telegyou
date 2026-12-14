@@ -61,6 +61,20 @@ jobs:
             exit 1
           fi
 
+      - name: "Hotfix (диаг): float-сигнатура drawFolderChips"
+        run: |
+          for F in mod/java/TelegyouExpressive.java TMessagesProj/src/main/java/org/telegram/messenger/TelegyouExpressive.java; do
+            if [ ! -f "$F" ]; then echo "skip: $F"; continue; fi
+            if grep -q 'ViewGroup listView, float indicatorX' "$F"; then
+              echo "already float: $F"
+            elif grep -q 'ViewGroup listView, int indicatorX, int indicatorW, float addW' "$F"; then
+              sed -i 's/ViewGroup listView, int indicatorX, int indicatorW, float addW/ViewGroup listView, float indicatorX, float indicatorW, float addW/' "$F"
+              echo "hotfix applied: $F"
+            else
+              echo "::error::hotfix anchor not found in $F"; exit 1
+            fi
+          done
+
       - name: Rename app to Telegyou
         run: |
           for f in $(grep -rl --include=strings.xml 'name=\"AppName' TMessagesProj TMessagesProj_App 2>/dev/null); do
