@@ -55,7 +55,12 @@ jobs:
           sed -i "s/APP_HASH = \"[0-9a-f]*\";/APP_HASH = \"$APP_HASH\";/" $F || true
 
       - name: Apply Telegyou mod
-        run: bash telegyou-mod.sh && bash telegyou-ui.sh
+        run: |
+          bash telegyou-mod.sh > /tmp/mod.log 2>&1
+          echo "mod exit=$?"
+          bash telegyou-ui.sh >> /tmp/mod.log 2>&1
+          echo "ui exit=$?"
+          tail -n 25 /tmp/mod.log
 
       - name: Rename app to Telegyou
         run: |
