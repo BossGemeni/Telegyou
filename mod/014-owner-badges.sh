@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 MSG="TMessagesProj/src/main/java/org/telegram/messenger"
-REPO="${GITHUB_REPOSITORY:-faermeng-design/Telegram}"
+REPO="${GITHUB_REPOSITORY:-faermeng-design/Telegyou}"
 BRANCH="${GITHUB_REF_NAME:-master}"
 BASE_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}/"
 

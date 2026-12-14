@@ -23,10 +23,20 @@ public class TelegyouArchiveFragment extends TelegyouPage {
     private ArrayList<JSONObject> items;
     private String filter = "all";
     private int seenArchVer;
+    private long dialogFilter;
+
+    /** Показывает архив только указанного чата; 0 — все чаты. */
+    public void setDialog(long dialog) {
+        this.dialogFilter = dialog;
+    }
 
     @Override
     protected String pageTitle() {
-        return "Архив удалённых и изменений";
+        if (dialogFilter == 0) {
+            return "Архив удалённых и изменений";
+        }
+        String name = TelegyouDeletedArchive.nameOf(currentAccount, dialogFilter);
+        return name.length() > 0 ? name : "Архив чата";
     }
 
     private void add(LinearLayout list, View v, int topDp) {
@@ -107,7 +117,8 @@ public class TelegyouArchiveFragment extends TelegyouPage {
     @Override
     public boolean onFragmentCreate() {
         Utilities.globalQueue.postRunnable(() -> {
-            final ArrayList<JSONObject> r = TelegyouDeletedArchive.latest(300);
+            final long dlg = dialogFilter;
+            final ArrayList<JSONObject> r = dlg == 0 ? TelegyouDeletedArchive.latest(300) : TelegyouDeletedArchive.latestForDialog(dlg, 300);
             org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
                 items = r;
                 rebuild();
@@ -194,7 +205,11 @@ public class TelegyouArchiveFragment extends TelegyouPage {
         }
         if (shown.isEmpty()) {
             add(list, TelegyouKit.empty(c, TelegyouUi.ARCHIVE, items.isEmpty() ? "Архив пуст" : "Здесь пусто",
-                    items.isEmpty() ? "Сюда попадёт копия того, что удалят или изменят собеседники: текст и уже скачанные фото, видео и голосовые." : "По этому фильтру записей нет."), 16);
+                    items.isEmpty()
+                            ? (dialogFilter == 0
+                                    ? "Сюда попадёт копия того, что удалят или изменят собеседники: текст и уже скачанные фото, видео и голосовые."
+                                    : "Сюда попадёт копия того, что удалит или изменит собеседник в этом чате.")
+                                : "По этому фильтру записей нет."), 16);
         } else {
             add(list, TelegyouUi.note(c, "Нажми на запись, чтобы открыть чат. Смахни влево, чтобы удалить."), 12);
         }
@@ -314,12 +329,21 @@ public class TelegyouArchiveFragment extends TelegyouPage {
     private void askClear() {
         try {
             org.telegram.ui.ActionBar.AlertDialog.Builder b = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
-            b.setTitle("Удалить всё из архива?");
-            b.setMessage("Копии удалённых и изменённых сообщений и файлов будут стёрты. Пометки в чатах останутся.");
+            if (dialogFilter == 0) {
+                b.setTitle("Удалить всё из архива?");
+                b.setMessage("Копии удалённых и изменённых сообщений и файлов будут стёрты. Пометки в чатах останутся.");
+            } else {
+                b.setTitle("Удалить всё из архива этого чата?");
+                b.setMessage("Копии удалённых и изменённых сообщений и файлов из этого чата будут стёрты.");
+            }
             b.setPositiveButton("Удалить всё", new org.telegram.ui.ActionBar.AlertDialog.OnButtonClickListener() {
                 @Override
                 public void onClick(org.telegram.ui.ActionBar.AlertDialog dialog, int which) {
-                    TelegyouDeletedArchive.clear();
+                    if (dialogFilter == 0) {
+                        TelegyouDeletedArchive.clear();
+                    } else {
+                        TelegyouDeletedArchive.removeDialog(dialogFilter);
+                    }
                     items = new ArrayList<>();
                     rebuild();
                 }
