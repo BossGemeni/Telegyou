@@ -24,7 +24,8 @@ else:
 n = 0
 for f in glob.glob(B + "*/Telegyou*.java"):
     s = open(f, encoding="utf-8").read()
-    t = s.replace("Typeface.DEFAULT_BOLD", "org.telegram.messenger.AndroidUtilities.bold()")
+    t = s.replace("android.graphics.Typeface.DEFAULT_BOLD", "org.telegram.messenger.AndroidUtilities.bold()")
+    t = t.replace("Typeface.DEFAULT_BOLD", "org.telegram.messenger.AndroidUtilities.bold()")
     if t != s:
         open(f, "w", encoding="utf-8").write(t)
         n += 1

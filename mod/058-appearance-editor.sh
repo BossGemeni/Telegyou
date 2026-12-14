@@ -165,7 +165,7 @@ function render() {
 
 p = "TMessagesProj/src/main/java/org/telegram/ui/TelegyouWebFragment.java"
 s = open(p, encoding="utf-8").read()
-if "telegyou look" not in s:
+if "telegyou look" not in s and "public boolean isLightStatusBar" not in s:
     s = patch(s, "import org.telegram.messenger.AndroidUtilities;", """import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
