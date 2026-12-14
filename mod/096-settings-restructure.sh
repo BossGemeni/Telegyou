@@ -256,31 +256,41 @@ else:
         '\n')
     reg = (
         'var SETTINGS_INDEX = [\n'
-        "  { t: 'Снег', s: 'полноэкранные снежинки, зимний эффект', k: 'снег зима snow', go: function(){ nativeOpen('appearance'); } },\n"
-        "  { t: 'Гирлянда', s: 'праздничные огни на экране', k: 'гирлянда новогодние огни', go: function(){ nativeOpen('appearance'); } },\n"
-        "  { t: 'Цвета и фон', s: 'палитра и фон приложения', k: 'цвет фон палитра', go: function(){ gotoSetting(2, 'ЦВЕТ'); } },\n"
-        "  { t: 'Внешний вид', s: 'цвета, тема, снег и эффекты', k: 'внешний вид цвета тема оформление', go: function(){ nativeOpen('appearance'); } },\n"
-        "  { t: 'Дизайн', s: 'стиль интерфейса и тема', k: 'дизайн тема панель размытие', go: function(){ nativeOpen('design'); } },\n"
-        "  { t: 'Иконка приложения', s: 'значок на рабочем столе', k: 'иконка значок', go: function(){ nativeOpen('icon'); } },\n"
-        "  { t: 'Баннер профиля', s: 'картинка в профиле', k: 'баннер профиль', go: function(){ nativeOpen('banner'); } },\n"
-        "  { t: 'Языки', s: 'больше 50 языков интерфейса', k: 'язык перевод', go: function(){ nativeOpen('language'); } },\n"
-        "  { t: 'Кто печатает', s: 'подсказка, когда тебе пишут', k: 'печатает набирает', go: function(){ nativeOpen('typing'); } },\n"
-        "  { t: 'Расшифровка голоса', s: 'голос в текст: Telegyou', k: 'голос расшифровка аудио', go: function(){ nativeOpen('voice'); } },\n"
-        "  { t: 'Плагины', s: 'exteraGram', k: 'плагин', go: function(){ nativeOpen('plugins'); } },\n"
-        "  { t: 'Питомец', s: 'милый питомец на главной', k: 'питомец зверь', go: function(){ nativeOpen('pet'); } },\n"
-        "  { t: 'Прокси', s: 'бесплатный прокси Telegram', k: 'прокси', go: function(){ nativeOpen('proxy'); } },\n"
-        "  { t: 'Статистика', s: 'активность и цифры', k: 'статистика цифры', go: function(){ nativeOpen('stats'); } },\n"
-        "  { t: 'Квесты', s: 'награды за активность', k: 'квест награда', go: function(){ nativeOpen('quests'); } },\n"
-        "  { t: 'Режим призрака', s: 'призрак в списке чатов', k: 'призрак невидимость ghost', go: function(){ gotoSub(1, 'ghost'); } },\n"
-        "  { t: 'Вид удалённых', s: 'пометка и прозрачность', k: 'пометка прозрачность удалённые', go: function(){ gotoSub(1, 'deletedView'); } },\n"
-        "  { t: 'Сохранять удалённые', s: 'копии и сгорающие чаты', k: 'сохранять копии сгорание', go: function(){ gotoSetting(1, 'Сохранять'); } },\n"
-        "  { t: 'Уведомления мода', s: 'последние события', k: 'уведомления', go: function(){ openNotifications(); } },\n"
-        "  { t: 'Настройки архива чатов', s: 'что сохранять и о чём уведомлять', k: 'архив настройки', go: function(){ nativeOpen('archive_settings'); } },\n"
-        "  { t: 'Архив удалённых', s: 'список и поиск', k: 'архив список', go: function(){ switchTab(1); } },\n"
-        "  { t: 'Все настройки', s: 'остальные разделы', k: 'все настройки ещё', go: function(){ switchTab(3); } },\n"
-        "  { t: 'Секунды везде', s: 'секунды в статусах', k: 'секунды время', go: function(){ gotoSetting(3, 'Секунды'); } },\n"
-        "  { t: 'Панель владельца', s: 'бейджи и проверка', k: 'админ бейдж владельца', go: function(){ nativeOpen('badges'); } },\n"
-        "  { t: 'Админ-панель', s: 'скрытые разработчика', k: 'админ admin панель', go: function(){ nativeOpen('admin'); } }\n"
+        "  { t: 'Снег', s: 'полноэкранные снежинки, зимний эффект', k: 'снег снежинки падающий зима зимний новогодний snow эффект', go: function(){ nativeOpen('appearance'); } },\n"
+        "  { t: 'Гирлянда', s: 'ёлка, лампочки, новогоднее оформление', k: 'гирлянда ёлка лампочки огни новогодний праздничный garland', go: function(){ nativeOpen('appearance'); } },\n"
+        "  { t: 'Сугроб у поля ввода', s: 'снег наметает при нажатии', k: 'сугроб поле ввода снег нажатие клавиатура', go: function(){ nativeOpen('appearance'); } },\n"
+        "  { t: 'Цвета и фон', s: 'палитра и фон приложения', k: 'цвет цвета акцент палитра фон сменить оформление', go: function(){ gotoSetting(2, 'ЦВЕТ'); } },\n"
+        "  { t: 'Внешний вид', s: 'цвета, тема, снег и эффекты', k: 'внешний вид цвета тема оформление стиль эффекты снег', go: function(){ nativeOpen('appearance'); } },\n"
+        "  { t: 'Дизайн', s: 'стиль интерфейса: стекло или Material', k: 'дизайн стиль стекло glassmorphism m3 expressive материал панель размытие blur', go: function(){ nativeOpen('design'); } },\n"
+        "  { t: 'Лёгкий режим', s: 'меньше анимаций для слабых телефонов', k: 'лёгкий легкий слабый слабые телефон производительность скорость тормозит режим экономия', go: function(){ nativeOpen('lite'); } },\n"
+        "  { t: 'Иконка приложения', s: 'значок на рабочем столе', k: 'иконка значок сменить launcher обои рабочего стола', go: function(){ nativeOpen('icon'); } },\n"
+        "  { t: 'Баннер профиля', s: 'картинка в профиле', k: 'баннер картинка шапка профиль фото', go: function(){ nativeOpen('banner'); } },\n"
+        "  { t: 'Языки', s: 'больше 50 языков интерфейса', k: 'язык языки перевод интерфейс английский українська', go: function(){ nativeOpen('language'); } },\n"
+        "  { t: 'Кто печатает', s: 'подсказка, когда тебе пишут', k: 'печатает набирает статус набор текста подсказка', go: function(){ nativeOpen('typing'); } },\n"
+        "  { t: 'Расшифровка голоса', s: 'голос в текст: Telegyou', k: 'голос расшифровка аудио транскрибация диктовка', go: function(){ nativeOpen('voice'); } },\n"
+        "  { t: 'Плагины', s: 'exteraGram, Python-плагины', k: 'плагин плагины extera exteraGram python py пакет расширение', go: function(){ nativeOpen('plugins'); } },\n"
+        "  { t: 'Питомец', s: 'милый питомец на главной', k: 'питомец зверь животное кормить гладить настроение', go: function(){ nativeOpen('pet'); } },\n"
+        "  { t: 'Прокси', s: 'бесплатный прокси Telegram', k: 'прокси proxy сервер соединение адрес', go: function(){ nativeOpen('proxy'); } },\n"
+        "  { t: 'VPN', s: 'быстрое подключение Telegyou', k: 'vpn впн туннель подключение сервер защита', go: function(){ nativeOpen('proxy'); } },\n"
+        "  { t: 'Статистика', s: 'активность и цифры', k: 'статистика цифры активность счётчики аналитика', go: function(){ nativeOpen('stats'); } },\n"
+        "  { t: 'Квесты', s: 'награды за активность', k: 'квест награда задание ежедневный', go: function(){ nativeOpen('quests'); } },\n"
+        "  { t: 'Режим призрака', s: 'онлайн, «печатает», прочитано — скрыты', k: 'призрак невидимость ghost скрыть онлайн в сети прочитано печатает статус истории', go: function(){ gotoSub(1, 'ghost'); } },\n"
+        "  { t: 'Вид удалённых', s: 'пометка и прозрачность', k: 'пометка прозрачность удалённые изменённые стиль', go: function(){ gotoSub(1, 'deletedView'); } },\n"
+        "  { t: 'Сохранять удалённые', s: 'копии и сгорающие чаты', k: 'сохранять копии сгорание исчезающие ttl сохранить удалённое', go: function(){ gotoSetting(1, 'Сохранять'); } },\n"
+        "  { t: 'Уведомления мода', s: 'последние события', k: 'уведомления пуши события оповещения мод', go: function(){ openNotifications(); } },\n"
+        "  { t: 'Настройки архива чатов', s: 'что сохранять и о чём уведомлять', k: 'архив настройки чатов уведомления сохранять', go: function(){ nativeOpen('archive_settings'); } },\n"
+        "  { t: 'Архив удалённых', s: 'список и поиск', k: 'архив удалённые скопированное список поиск', go: function(){ switchTab(1); } },\n"
+        "  { t: 'Все настройки', s: 'остальные разделы', k: 'все настройки ещё разделы', go: function(){ switchTab(3); } },\n"
+        "  { t: 'Секунды везде', s: 'секунды в статусах', k: 'секунды время статус часы', go: function(){ gotoSetting(3, 'Секунды'); } },\n"
+        "  { t: 'Панель владельца', s: 'бейджи и проверка стриков', k: 'админ бейдж владельца панель стрик', go: function(){ nativeOpen('badges'); } },\n"
+        "  { t: 'Админ-панель', s: 'скрытая панель разработчика', k: 'админ admin панель разработчик dev', go: function(){ nativeOpen('admin'); } },\n"
+        "  { t: 'Уведомления', s: 'звуки, баннеры и оповещения Telegram', k: 'уведомления звук баннер push оповещения звуки молчать режим', go: function(){ nativeOpen('notifications'); } },\n"
+        "  { t: 'Данные и память', s: 'трафик, кэш и автозагрузка', k: 'данные память трафик кэш загрузка медиа автозагрузка хранение', go: function(){ nativeOpen('data'); } },\n"
+        "  { t: 'Конфиденциальность', s: 'кто видит твой профиль и статус', k: 'конфиденциальность приватность приватный номер телефон блокировка последний раз двойная проверка пароль', go: function(){ nativeOpen('privacy'); } },\n"
+        "  { t: 'Папки', s: 'фильтры чатов и вкладки', k: 'папки фильтры вкладки чаты архив папка', go: function(){ nativeOpen('folders'); } },\n"
+        "  { t: 'Устройства', s: 'активные сессии и выход', k: 'устройства сессии сеансы активные устройства выход аккаунт безопасность', go: function(){ nativeOpen('sessions'); } },\n"
+        "  { t: 'Темы', s: 'оформление Telegram', k: 'темы тема оформление ночная дневная night day сменить тему', go: function(){ nativeOpen('theme'); } },\n"
+        "  { t: 'Обои', s: 'фон списка и чатов', k: 'обои фон обои чата картинка фона сменить фон', go: function(){ nativeOpen('wallpaper'); } }\n"
         '];')
     a = 'var SETTINGS_INDEX = ['
     must(h, a, 1, 'registry start')
@@ -375,4 +385,32 @@ else:
     w = w[:ls] + ins + w[ls:]
     open(W, 'w', encoding='utf-8').write(w)
     print('096: bridge +stats case (TelegyouStatsFragment)')
+PY
+
+# ---------- обычный поиск настроек Telegram находит и настройки мода ----------
+python3 - <<'PY'
+P = "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
+s = open(P, encoding="utf-8").read()
+if "telegyou:settings-search" in s:
+    print("stock-search: уже готово")
+else:
+    last = ('                    new SearchResult(404, getString(R.string.PrivacyPolicy), getString(R.string.SettingsHelp), '
+            'R.drawable.msg2_help, () -> Browser.openUrl(f.getParentActivity(), getString(R.string.PrivacyPolicyUrl))).withLink("tg://settings/privacy-policy"),')
+    assert s.count(last) == 1, "stock-search: якорь не найден"
+    entries = [
+        "                    // telegyou:settings-search",
+        '                    new SearchResult(990101, "Режим призрака", 0, () -> f.presentFragment(new TelegyouSecurityFragment())),',
+        '                    new SearchResult(990102, "Снег и гирлянда", 0, () -> f.presentFragment(new TelegyouLookFragment())),',
+        '                    new SearchResult(990103, "Баннер профиля", 0, () -> f.presentFragment(new TelegyouBannerFragment())),',
+        '                    new SearchResult(990104, "Плагины Telegyou", 0, () -> f.presentFragment(new TelegyouPluginsFragment())),',
+        '                    new SearchResult(990105, "Питомец", 0, () -> f.presentFragment(new TelegyouPetFragment())),',
+        '                    new SearchResult(990106, "Прокси и VPN", 0, () -> f.presentFragment(new TelegyouProxyFragment())),',
+        '                    new SearchResult(990107, "Статистика Telegyou", 0, () -> f.presentFragment(new TelegyouStatsFragment())),',
+        '                    new SearchResult(990108, "Настройки архива", 0, () -> f.presentFragment(new TelegyouArchiveSettingsFragment())),',
+        '                    new SearchResult(990109, "Кто печатает", 0, () -> f.presentFragment(new TelegyouTypingFragment())),',
+        '                    new SearchResult(990110, "Расшифровка голоса", 0, () -> f.presentFragment(new TelegyouDesignFragment.Voice())),',
+    ]
+    s = s.replace(last, last + "\n" + "\n".join(entries), 1)
+    open(P, "w", encoding="utf-8").write(s)
+    print("stock-search: настройки мода добавлены в обычный поиск Telegram (10 пунктов)")
 PY

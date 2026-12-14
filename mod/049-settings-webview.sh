@@ -111,6 +111,24 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     background: #1B132B;
   }
 
+  .bell-btn.search-main {
+    width: auto;
+    height: 42px;
+    padding: 0 16px;
+    gap: 8px;
+    border-radius: 21px;
+    background: rgba(var(--accent-rgb), 0.18);
+    border: 1.5px solid rgba(var(--accent-rgb), 0.65);
+    box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.25);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  body.light-mode .bell-btn.search-main {
+    background: rgba(var(--accent-rgb), 0.14);
+    border-color: rgba(var(--accent-rgb), 0.75);
+    color: var(--text);
+  }
   .bell-btn {
     position: relative;
     width: 42px;
@@ -1206,8 +1224,9 @@ function render() {
     screen.innerHTML = `
       <div class="top-row">
         <div class="mini-avatar">${renderAvatarSVG(state.avatar, 40)}</div>
-        <button class="bell-btn" onclick="openSettingsSearch()" title="Поиск настроек">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <button class="bell-btn search-main" onclick="openSettingsSearch()" title="Поиск настроек">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span>Поиск настроек</span>
         </button>
       </div>
 
@@ -1848,6 +1867,22 @@ public class TelegyouWebFragment extends BaseFragment {
                     presentFragment(new TelegyouArchiveFragment());
                 } else if ("admin".equals(page)) {
                     presentFragment(new TelegyouAdminFragment());
+                } else if ("notifications".equals(page)) {
+                    presentFragment(new NotificationsSettingsActivity());
+                } else if ("data".equals(page)) {
+                    presentFragment(new DataSettingsActivity());
+                } else if ("privacy".equals(page)) {
+                    presentFragment(new PrivacySettingsActivity());
+                } else if ("folders".equals(page)) {
+                    presentFragment(new FiltersSetupActivity());
+                } else if ("sessions".equals(page)) {
+                    presentFragment(new SessionsActivity(0));
+                } else if ("theme".equals(page)) {
+                    presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
+                } else if ("wallpaper".equals(page)) {
+                    presentFragment(new WallpapersListActivity(WallpapersListActivity.TYPE_ALL));
+                } else if ("lite".equals(page)) {
+                    presentFragment(new LiteModeSettingsActivity());
                 } else if ("channel".equals(page)) {
                     Browser.openUrl(getParentActivity(), "https://t.me/telegyoumod");
                 } else if ("chat".equals(page)) {

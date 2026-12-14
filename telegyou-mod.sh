@@ -48,6 +48,26 @@ public class GhostMode {
             prefs().edit().putBoolean(key, value).apply();
         } catch (Throwable ignored) {
         }
+        if ("no_online".equals(key) && value) {
+            sendOfflineNow();
+        }
+    }
+
+    /** Сразу сообщаем серверу «не в сети» — не ждём следующего heartbeat (до 55 с). */
+    private static void sendOfflineNow() {
+        try {
+            Class<?> cls;
+            try {
+                cls = Class.forName("org.telegram.tgnet.tl.TL_account$updateStatus");
+            } catch (Throwable e1) {
+                cls = Class.forName("org.telegram.tgnet.TLRPC$TL_account_updateStatus");
+            }
+            TLObject r = (TLObject) cls.newInstance();
+            cls.getField("offline").setBoolean(r, true);
+            org.telegram.tgnet.ConnectionsManager.getInstance(UserConfig.selectedAccount)
+                    .sendRequest(r, (org.telegram.tgnet.RequestDelegate) null);
+        } catch (Throwable ignored) {
+        }
     }
 
     public static boolean keepDeleted() {
@@ -87,13 +107,19 @@ public class GhostMode {
             block = get("no_stories");
         } else if (n.contains("messages_settyping")) {
             block = get("no_typing");
-               } else if (n.contains("account_updatestatus")) {
+        } else if (n.contains("account_updatestatus")) {
             if (get("no_online")) {
+                boolean rewritten = false;
                 try {
                     request.getClass().getField("offline").setBoolean(request, true);
+                    rewritten = true;
                 } catch (Throwable ignored) {
                 }
                 bump();
+                if (!rewritten) {
+                    // Переписать не удалось — не даём запросу уйти с пометкой «в сети».
+                    block = true;
+                }
             }
         }
                 if (block) {
