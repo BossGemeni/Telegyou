@@ -73,7 +73,15 @@ jobs:
       - name: Build APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug
+          set -o pipefail
+          ./gradlew --no-daemon --max-workers=2 --console=plain --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug 2>&1 | tee build-apk.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Telegyou-apk-log
+          path: build-apk.log
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
         with:
