@@ -75,6 +75,12 @@ jobs:
           chmod +x gradlew
           set -o pipefail
           ./gradlew --no-daemon --max-workers=2 --console=plain --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug 2>&1 | tee build-apk.log
+          rc=${PIPESTATUS[0]}
+          echo "### Сборка: exit $rc" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 80 build-apk.log >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
 
       - uses: actions/upload-artifact@v4
         if: always()
