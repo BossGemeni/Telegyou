@@ -135,7 +135,7 @@ def add_card():
         });
         add(list, vpnButton, 8);
         LinearLayout vpnAutoCard = TelegyouUi.card(c);
-        vpnAutoCard.addView(new TelegyouUi.SwitchRow(c, "Автовключение", "Если Telegram не может подключиться 15 секунд, VPN включится сам", TelegyouVpn.autoEnabled(), new TelegyouUi.OnBool() {
+        vpnAutoCard.addView(new TelegyouUi.SwitchRow(c, "Автовключение", "Если Telegram не может подключиться 8 секунд, VPN включится сам", TelegyouVpn.autoEnabled(), new TelegyouUi.OnBool() {
             @Override
             public void on(boolean v) {
                 TelegyouVpn.setAutoEnabled(v);
@@ -221,9 +221,9 @@ T = {
         ["Couldn't find a working server. Check your internet and try again",
          "Не знайшов робочий сервер. Перевір інтернет і спробуй ще раз"],
     "Автовключение": ["Turn on automatically", "Автоувімкнення"],
-    "Если Telegram не может подключиться 15 секунд, VPN включится сам":
-        ["If Telegram can't connect for 15 seconds, VPN turns on by itself",
-         "Якщо Telegram не може підключитися 15 секунд, VPN увімкнеться сам"],
+    "Если Telegram не может подключиться 8 секунд, VPN включится сам":
+        ["If Telegram can't connect for 8 seconds, VPN turns on by itself",
+         "Якщо Telegram не може підключитися 8 секунд, VPN увімкнеться сам"],
     "Telegram не мог подключиться, VPN включён сам": ["Telegram couldn't connect, so VPN turned on by itself", "Telegram не міг підключитися, VPN увімкнувся сам"],
     "Серверы VPN перестали отвечать, подобрал новые": ["VPN servers stopped responding, picked new ones", "Сервери VPN перестали відповідати, підібрав нові"],
 }
