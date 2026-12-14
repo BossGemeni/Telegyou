@@ -82,7 +82,8 @@ jobs:
           rc=$?
           echo "compile exit=$rc"
           head -n 10 /tmp/compile.log | while IFS= read -r l; do echo "::error::${l:0:260}"; done
-          exit $rc
+          # не прерываем сборку: финальный результат — шаг Build APK
+          exit 0
 
       - name: Build APK
         run: |
