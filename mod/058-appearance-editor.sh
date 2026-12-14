@@ -165,7 +165,7 @@ function render() {
 
 p = "TMessagesProj/src/main/java/org/telegram/ui/TelegyouWebFragment.java"
 s = open(p, encoding="utf-8").read()
-if "telegyou look" not in s and "public boolean isLightStatusBar" not in s:
+if "telegyou look" not in s:
     s = patch(s, "import org.telegram.messenger.AndroidUtilities;", """import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
@@ -185,11 +185,6 @@ import org.telegram.ui.ActionBar.Theme;""", "imports")
             return false;
         }
         return super.onBackPressed(invoked);
-    }
-
-    @Override
-    public boolean isLightStatusBar() {
-        return lightPage;
     }
 
     private void useBlackTheme() {
@@ -229,6 +224,13 @@ import org.telegram.ui.ActionBar.Theme;""", "imports")
 
     @Override
     public void onResume() {""", "methods")
+    if "public boolean isLightStatusBar" not in s:
+        s = patch(s, "    private void useBlackTheme() {", """    @Override
+    public boolean isLightStatusBar() {
+        return lightPage;
+    }
+
+    private void useBlackTheme() {""", "light status bar")
     s = patch(s, '                o.put("blocked", GhostMode.blocked());', """                o.put("blocked", GhostMode.blocked());
                 o.put("icon", TelegyouIconFragment.currentIndex(ApplicationLoader.applicationContext));""", "load icon")
     s = patch(s, "        @JavascriptInterface\n        public void open(final String page) {", """        @JavascriptInterface
