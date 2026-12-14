@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       plugins:
-        description: 'Also build Telegyou + plugins'
+        description: 'Build Telegyou + plugins (выключено до доработки плагинов; включать только явным plugins=true)'
         type: boolean
-        default: true
+        default: false
 
 jobs:
   build:
@@ -83,7 +83,8 @@ jobs:
           path: TMessagesProj_App/build/outputs/apk/**/*.apk
 
   plugins:
-    # Second build in parallel: Telegyou + plugins (feature of exteraGram, exteraSquad)
-    if: ${{ github.event_name == 'push' || inputs.plugins }}
+    # Вторая сборка: Telegyou + plugins (feature of exteraGram, exteraSquad).
+    # Пока плагины не доработаны — только явный запуск dispatch с plugins=true.
+    if: ${{ inputs.plugins }}
     uses: ./.github/workflows/build-plugins.yml
     secrets: inherit
