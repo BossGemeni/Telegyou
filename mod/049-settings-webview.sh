@@ -894,12 +894,12 @@ const BACKGROUNDS = [
 ];
 
 const MARKS = [
-  { id: 'off', label: 'Выкл', icon: 'Выкл' },
-  { id: 'trash', label: 'Корзина', icon: '🗑️' },
-  { id: 'cross', label: 'Крестик', icon: '❌' },
-  { id: 'ghost', label: 'Призрак', icon: '👻' },
-  { id: 'ban', label: 'Запрет', icon: '🚫' },
-  { id: 'stop', label: 'Кирпич', icon: '⛔' }
+  { id: 'off', label: 'Выкл', icon: '' },
+  { id: 'trash', label: 'Корзина', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3M3 7h18"/></svg>' },
+  { id: 'cross', label: 'Крестик', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' },
+  { id: 'ghost', label: 'Призрак', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 10h.01M16 10h.01M8 15c1.2 1.3 2.5 2 4 2s2.8-.7 4-2"/></svg>' },
+  { id: 'ban', label: 'Запрет', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M5.6 5.6l12.8 12.8"/></svg>' },
+  { id: 'stop', label: 'Стоп', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l4 4v10l-4 4H7l-4-4V7z"/></svg>' }
 ];
 
 const DEFAULT_NOTIFS = [];
@@ -1242,7 +1242,7 @@ function render() {
           <span class="accent-dot"></span>
           <span>${T(col.name)}</span>
         </div><br/>
-        <div class="version-trigger" onclick="handleVersionTap()">${T('Версия')} 2.1.0 • Telegyou Build</div>
+        <div class="version-trigger" onclick="handleVersionTap()">${T('Версия')} 2.2.0 • Telegyou Build</div>
       </div>
 
       <div class="grid-2">
@@ -1334,7 +1334,7 @@ function render() {
             ${MARKS.map(m => `
               <button class="mark-pill ${state.deletedMark === m.id ? 'active' : ''}"
                       onclick="setMark('${m.id}')">
-                ${m.icon}
+                ${m.icon || m.label}
               </button>
             `).join('')}
           </div>
