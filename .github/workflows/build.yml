@@ -73,7 +73,17 @@ jobs:
       - name: Compile check
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 --console=plain -q :TMessagesProj:compileAfatDebugJavaWithJavac 2>&1 | tail -n 60
+          set -o pipefail
+          ./gradlew --no-daemon --max-workers=2 --console=plain -q :TMessagesProj:compileAfatDebugJavaWithJavac 2>&1 | tee compile.log
+          rc=${PIPESTATUS[0]}
+          n=0
+          while IFS= read -r line; do
+            case "$line" in
+              *"error:"*) echo "::error::${line:0:260}"; n=$((n+1)) ;;
+            esac
+            [ "$n" -ge 8 ] && break
+          done < <(grep "error:" compile.log | head -n 8)
+          exit $rc
 
       - name: Build APK
         run: |
@@ -81,6 +91,15 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon --max-workers=2 --console=plain --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug 2>&1 | tee build-apk.log
           rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            n=0
+            while IFS= read -r line; do
+              case "$line" in
+                *"error:"*|*"FAILURE:"*|*"What went wrong"*) echo "::error::${line:0:260}"; n=$((n+1)) ;;
+              esac
+              [ "$n" -ge 8 ] && break
+            done < <(tail -n 120 build-apk.log | grep -E "error:|FAILURE:|What went wrong" | head -n 8)
+          fi
           echo "### Сборка: exit $rc" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           tail -n 80 build-apk.log >> "$GITHUB_STEP_SUMMARY"
