@@ -257,17 +257,25 @@ public class TelegyouVpn {
             toast("VPN выключен");
             return;
         }
-        toast("Включаю VPN…");
-        enable(new Listener() {
-            @Override
-            public void done(int connected, long bestMs, boolean hadServers) {
-                if (connected > 0) {
-                    toast("VPN включён: " + describe());
-                } else {
-                    toast("Не нашёл работающий сервер. Попробуй позже");
-                }
-            }
-        });
+        final android.app.Activity activity = org.telegram.ui.LaunchActivity.instance;
+        if (activity == null || activity.isFinishing()) {
+            toast("Открой Telegyou, чтобы подтвердить включение VPN");
+            return;
+        }
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(activity)
+                .setTitle("Включить VPN?")
+                .setMessage("VPN подключит Telegyou к прокси-серверу и работает только внутри приложения. Продолжить?")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Включить", (dialog, which) -> {
+                    toast("Включаю VPN…");
+                    enable(new Listener() {
+                        @Override
+                        public void done(int connected, long bestMs, boolean hadServers) {
+                            if (connected > 0) toast("VPN включён: " + describe());
+                            else toast("Не нашёл работающий сервер. Попробуй позже");
+                        }
+                    });
+                }).show();
     }
 
     private static void toast(String text) {

@@ -98,21 +98,26 @@ def add_card():
             toast("VPN выключен");
             return;
         }
-        TelegyouVpn.enable(new TelegyouVpn.Listener() {
-            @Override
-            public void done(int connected, long bestMs, boolean hadServers) {
-                refreshVpn();
-                refreshStatus();
-                if (connected > 0) {
-                    toast("VPN включён");
-                    // страна сервера приходит чуть позже
-                    org.telegram.messenger.AndroidUtilities.runOnUIThread(vpnRefresher, 3000);
-                } else {
-                    toast("Не нашёл работающий сервер. Проверь интернет и попробуй ещё раз");
-                }
-            }
-        });
-        refreshVpn();
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(getContext())
+                .setTitle("Включить VPN?")
+                .setMessage("Telegyou подключится к прокси-серверу. VPN действует только внутри приложения; оператор прокси может видеть сетевые метаданные. Продолжить?")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Включить", (dialog, which) -> {
+                    TelegyouVpn.enable(new TelegyouVpn.Listener() {
+                        @Override
+                        public void done(int connected, long bestMs, boolean hadServers) {
+                            refreshVpn();
+                            refreshStatus();
+                            if (connected > 0) {
+                                toast("VPN включён");
+                                org.telegram.messenger.AndroidUtilities.runOnUIThread(vpnRefresher, 3000);
+                            } else {
+                                toast("Не нашёл работающий сервер. Проверь интернет и попробуй ещё раз");
+                            }
+                        }
+                    });
+                    refreshVpn();
+                }).show();
     }
 
 """

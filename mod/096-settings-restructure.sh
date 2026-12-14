@@ -201,7 +201,12 @@ else:
         + seconds_row
         + owner_row
         + ch1
-        + ch2)
+        + ch2
+        + """      <div class="card row-card" onclick="nativeOpen('visual_gifts')" style="cursor:pointer;">
+        <div class="icon-badge" style="margin:0;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.2L20 10l-4.3 3.4.2 5.9L12 16.4l-3.9 2.9.2-5.9L4 10l5.8-1.8L12 3z"/></svg></div>
+        <div><div class="tile-title">${T('Визуальные подарки')}</div><p class="subtext">${T('Украшение профиля рядом с ником или аватаром')}</p></div>
+      </div>
+""")
     new_t3 = ('} else if (state.tab === 3) {\n'
               '    screen.innerHTML = `\n'
               + body +
