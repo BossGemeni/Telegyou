@@ -85,3 +85,38 @@ else:
     print("archive-link: ChatActivity уже обновлён")
 PY
 echo "archive-link: готово"
+
+# ---------- вход в архив поиском: «архив» / «archive» в поиске списка чатов ----------
+python3 - <<'PY'
+p = "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+s = open(p, encoding="utf-8").read()
+old = '''    public void setSearchString(String string) {
+        searchString = string;
+    }'''
+new = '''    public void setSearchString(String string) {
+        searchString = string;
+        try {
+            // Вход в скрытый архив поиском: ввёл «архив» — архив раскрывается в списке.
+            if (string != null && !onlySelect && folderId == 0 && org.telegram.messenger.SharedConfig.archiveHidden) {
+                String q = string.trim().toLowerCase(java.util.Locale.ROOT);
+                if ("архив".equals(q) || "archive".equals(q)) {
+                    org.telegram.messenger.SharedConfig.archiveHidden = false;
+                    org.telegram.messenger.MessagesController.getGlobalMainSettings().edit().putBoolean("archiveHidden", false).apply();
+                    org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.dialogsNeedReload, true);
+                    if (searchItem != null && searchItem.getSearchField() != null) {
+                        searchItem.getSearchField().setText("");
+                    }
+                    android.widget.Toast.makeText(getContext(), org.telegram.messenger.TelegyouLang.t("Архив открыт"), android.widget.Toast.LENGTH_SHORT).show();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }'''
+if 'telegyou:archive-search-entry' in s:
+    print("archive-search: уже есть")
+else:
+    assert s.count(old) == 1, "archive-search: якорь setSearchString не найден"
+    s = s.replace(old, new.replace('// Вход', '// telegyou:archive-search-entry // Вход'), 1)
+    open(p, "w", encoding="utf-8").write(s)
+    print("archive-search: вход в архив по слову «архив» подключён")
+PY

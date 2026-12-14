@@ -77,9 +77,9 @@ public class TelegyouVpn {
     public static final String MODE_FREE = "free";
 
     /** Сколько Telegram должен не подключаться, чтобы VPN включился сам. */
-    private static final long WATCH_STUCK_MS = 15000;
+    private static final long WATCH_STUCK_MS = 8000;
     /** Сколько ждать, если VPN уже включён, но сервер не отвечает, прежде чем искать новые. */
-    private static final long WATCH_PROXY_STUCK_MS = 25000;
+    private static final long WATCH_PROXY_STUCK_MS = 12000;
     /** Не чаще одной автопопытки за это время. */
     private static final long WATCH_COOLDOWN_MS = 10 * 60 * 1000;
     /** После ручного выключения VPN автовключение молчит это время. */
