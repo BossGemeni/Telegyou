@@ -368,12 +368,12 @@ else:
         print("WARNING: вкладка не добавлена", i, j, k)
     else:
         click = ("\n        if (item.id == 7777) {\n"
-                 "            getParentActivity().startActivity(new android.content.Intent(getParentActivity(), org.telegram.messenger.TelegyouSettingsActivity.class));\n"
+                 "            presentSettingFragment(new TelegyouWebFragment());\n"
                  "            return;\n"
                  "        }")
         s = s[:k + len(sig)] + click + s[k + len(sig):]
         new_item = ("items.add(SettingCell.Factory.of(7777, IconBackgroundColors.PURPLE.top, "
-                    "IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, "
+                    "IconBackgroundColors.PURPLE.bottom, R.drawable.settings_telegyou, "
                     "\"Telegyou\", \"\\u0420\\u0435\\u0436\\u0438\\u043c \\u043f\\u0440\\u0438\\u0437\\u0440\\u0430\\u043a\\u0430, \\u0437\\u043d\\u0430\\u0447\\u043a\\u0438\"));\n        ")
         s = s[:j] + new_item + s[j:]
         open(p, "w", encoding="utf-8").write(s)
