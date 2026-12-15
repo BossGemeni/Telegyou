@@ -66,7 +66,7 @@ public final class TelegyouMotionBlur {
         try {
             // На светлых обоях/теме смаз убивает контраст — держим размытие слабым,
             // чтобы текст списка чатов оставался читаемым.
-            if (!org.telegram.ui.Theme.isCurrentThemeDark()) {
+            if (!org.telegram.ui.ActionBar.Theme.isCurrentThemeDark()) {
                 state.maxRadius = Math.min(state.maxRadius, 1.2f);
             }
         } catch (Throwable ignored) {

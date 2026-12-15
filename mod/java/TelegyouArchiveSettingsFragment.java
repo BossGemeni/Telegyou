@@ -289,7 +289,6 @@ public class TelegyouArchiveSettingsFragment extends TelegyouPage {
         return row;
     }
 
-    @Override
     /** Скрыть/показать архив в списке чатов (та же настройка, что и свайпом по архиву). */
     private static void setArchiveHidden(boolean v) {
         try {
