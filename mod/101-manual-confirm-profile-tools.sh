@@ -61,10 +61,13 @@ block='''                } else if (id == 0x7e22) {
                     final int[] attempts = {0};
                     Runnable[] loadOlder = new Runnable[1];
                     loadOlder[0] = () -> {
-                        if (chatListView == null || chatLayoutManager == null || attempts[0]++ >= 100 || forwardEndReached[0]) return;
-                        chatLayoutManager.scrollToPosition(0);
+                        if (chatListView == null || chatLayoutManager == null || chatAdapter == null) return;
+                        // Position zero is the newest end in Telegram's reversed chat list.
+                        // The oldest edge is the last adapter position and is governed by endReached.
+                        chatLayoutManager.scrollToPosition(Math.max(0, chatAdapter.getItemCount() - 1));
+                        if (endReached[0] || attempts[0]++ >= 100) return;
                         checkScrollForLoad(true);
-                        if (!forwardEndReached[0]) AndroidUtilities.runOnUIThread(loadOlder[0], 180);
+                        AndroidUtilities.runOnUIThread(loadOlder[0], 220);
                     };
                     loadOlder[0].run();
                 } else if (id == translate) {'''
@@ -117,7 +120,7 @@ if 'telegyouJoinDateIcon' not in s:
         telegyouJoinDateIcon.setColorFilter(getThemedColor(Theme.key_actionBarDefaultSubtitle));
         telegyouJoinDateIcon.setPadding(dp(2), dp(2), dp(2), dp(2));
         telegyouJoinDateIcon.setContentDescription("Дата вступления");
-        telegyouJoinDateIcon.setVisibility(View.GONE);
+        telegyouJoinDateIcon.setVisibility(currentChat != null ? View.VISIBLE : View.GONE);
         FrameLayout.LayoutParams joinDateLp = LayoutHelper.createFrame(18, 18, Gravity.LEFT | Gravity.TOP);
         avatarContainer2.addView(telegyouJoinDateIcon, joinDateLp);
         nameTextView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
