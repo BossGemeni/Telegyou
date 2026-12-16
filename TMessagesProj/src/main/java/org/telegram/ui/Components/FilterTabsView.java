@@ -1528,9 +1528,12 @@ public class FilterTabsView extends FrameLayout {
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
+        if (child == listView && org.telegram.messenger.TelegyouExpressive.design()) {
+            drawSelector(canvas); // telegyou:chips-under
+        }
         boolean result = super.drawChild(canvas, child, drawingTime);
-        if (child == listView) {
-            drawSelector(canvas);
+        if (child == listView && !org.telegram.messenger.TelegyouExpressive.design()) {
+            drawSelector(canvas); // telegyou:chips-under
         }
         long newTime = SystemClock.elapsedRealtime();
         long dt = Math.min(17, newTime - lastEditingAnimationTime);
@@ -1646,10 +1649,12 @@ public class FilterTabsView extends FrameLayout {
 
             final float add = additionalTabWidth / 2f;
 
-            final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
-            selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));
-            selectorDrawable.setAlpha(31);
-            selectorDrawable.draw(canvas);
+            if (!org.telegram.messenger.TelegyouExpressive.drawFolderChips(canvas, listView, indicatorX, (float) indicatorWidth, add, (int) dp(TAB_INTERNAL_PADDING))) {
+                final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
+                selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));
+                selectorDrawable.setAlpha(31);
+                selectorDrawable.draw(canvas);
+            } // telegyou:m3e
             canvas.restore();
         }
     }
