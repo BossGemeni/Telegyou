@@ -76,7 +76,7 @@ jobs:
           # Release-вариант: debuggable=false (иначе Play Protect/Chrome помечают APK
           # как опасный). Подпись — штатный TMessagesProj/config/release.keystore.
           set +e
-          ./gradlew --no-daemon --max-workers=2 --stacktrace --console=plain -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug > /tmp/gradle-build.log 2>&1
+          ./gradlew --no-daemon --max-workers=2 --stacktrace --console=plain -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug --info > /tmp/gradle-build.log 2>&1
           result=$?
           if [ "$result" -ne 0 ]; then
             python3 - <<'PY'
