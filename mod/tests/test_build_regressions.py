@@ -23,11 +23,13 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertEqual(appearance.count("public boolean isLightStatusBar()"), 1)
         self.assertIn("return lightPage;", appearance)
 
-    def test_brand_font_rewrite_handles_fully_qualified_typeface(self):
-        brand_font = read("mod/late/10-brand-font.sh")
-        replacement = '"org.telegram.messenger.AndroidUtilities.bold()"'
-        self.assertIn('s.replace("android.graphics.Typeface.DEFAULT_BOLD", ' + replacement + ')', brand_font)
-        self.assertIn('t.replace("Typeface.DEFAULT_BOLD", ' + replacement + ')', brand_font)
+    def test_brand_text_module_does_not_rewrite_typefaces(self):
+        brand_text = read("mod/late/10-brand-text.sh")
+        self.assertIn("TelegyouBrand.java", brand_text)
+        self.assertIn("getStringV2Telegyou", brand_text)
+        self.assertNotIn("Typeface", brand_text)
+        self.assertNotIn("setTypeface", brand_text)
+        self.assertNotIn("glob", brand_text)
 
     def test_folder_chip_drawing_keeps_indicator_coordinates_as_floats(self):
         expressive = read("mod/java/TelegyouExpressive.java")

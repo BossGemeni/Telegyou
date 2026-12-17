@@ -1,7 +1,7 @@
 #!/bin/bash
-# Название Telegyou вместо Telegram в текстах (на всех языках) и шрифт Telegram в окнах мода.
+# Название Telegyou вместо Telegram в текстах интерфейса.
 python3 - <<'PY'
-import sys, glob
+import sys
 sys.path.insert(0, "mod")
 from _ascii import install
 B = "TMessagesProj/src/main/java/org/telegram/"
@@ -21,13 +21,4 @@ elif s.count(old) == 1:
 else:
     print("WARNING brand: getStringV2 не найден")
 
-n = 0
-for f in glob.glob(B + "*/Telegyou*.java"):
-    s = open(f, encoding="utf-8").read()
-    t = s.replace("android.graphics.Typeface.DEFAULT_BOLD", "org.telegram.messenger.AndroidUtilities.bold()")
-    t = t.replace("Typeface.DEFAULT_BOLD", "org.telegram.messenger.AndroidUtilities.bold()")
-    if t != s:
-        open(f, "w", encoding="utf-8").write(t)
-        n += 1
-print("font: шрифт Telegram в окнах мода, файлов =", n)
 PY

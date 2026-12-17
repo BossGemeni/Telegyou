@@ -106,7 +106,7 @@ without updating references. `late/` runs afterward, in its own lexical order.
 
 ## Late modules
 
-- `late/10-brand-font.sh` — branding and fonts
+- `late/10-brand-text.sh` — localized Telegyou branding in interface strings
 - `late/20-i18n.sh` — generated Telegyou translations
 - `late/25-keys.sh` — translations for resource strings
 - `late/30-i18n-static.sh` — static labels
