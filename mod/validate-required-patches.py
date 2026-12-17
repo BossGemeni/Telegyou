@@ -32,8 +32,12 @@ require(
 )
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
-    "telegyou:channelJoinDate",
-    "ImageView.ScaleType.FIT_CENTER",
-    "calendarIcon.setTranslationY(AndroidUtilities.dp(5))",
+    "telegyou:profile-date-line",
+    "setTelegyouDateLine(\"Начало переписки\"",
+    "setTelegyouDateLine(isGroup ? \"Зашёл\" : \"Подписался\"",
 )
-print("required patch validation passed: navigation and profile calendar")
+require(
+    "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java",
+    "getTelegyouOldestMessageDate",
+)
+print("required patch validation passed: settings navigation and profile dates")

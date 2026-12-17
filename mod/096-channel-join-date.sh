@@ -1,146 +1,189 @@
 #!/bin/bash
-# Telegyou: show the current user's channel join date as a full-size action next
-# to the public @username row; also keep a clear first-conversation label.
+# Profile date subtitle + independent visibility settings (no calendar row/icon).
 set -e
 python3 - <<'PY'
 import sys
 sys.path.insert(0, "mod")
-from _ascii import to_ascii
+from _ascii import install
 
-p = "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java"
-s = open(p, encoding="utf-8").read()
-marker = "telegyou:channelJoinDate"
-if marker in s:
-    print("join-date: ProfileActivity already patched")
-    raise SystemExit(0)
+B = "TMessagesProj/src/main/java/org/telegram/"
+install("TelegyouDateDisplay.java", B + "messenger/")
+install("TelegyouDateDisplayFragment.java", B + "ui/")
 
+profile_path = B + "ui/ProfileActivity.java"
+s = open(profile_path, encoding="utf-8").read()
+MARK = "telegyou:profile-date-line"
+if MARK not in s:
+    def patch(old, new, name):
+        global s
+        count = s.count(old)
+        if count != 1:
+            raise SystemExit("profile-date: expected one anchor for %s, found %d" % (name, count))
+        s = s.replace(old, new, 1)
 
-def patch(old, new, label):
-    global s
-    count = s.count(old)
-    if count != 1:
-        raise SystemExit("join-date: expected one anchor for %s, found %d" % (label, count))
-    s = s.replace(old, to_ascii(new), 1)
+    patch(
+        "    private TLRPC.ChannelParticipant currentChannelParticipant;",
+        "    private TLRPC.ChannelParticipant currentChannelParticipant;\n"
+        "    private CharSequence telegyouDateLine; // " + MARK + "\n"
+        "    private boolean telegyouDateRequestStarted;",
+        "date fields",
+    )
 
+    patch(
+        "        setActionsMode();\n\n        additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;",
+        "        setActionsMode();\n"
+        "        loadTelegyouProfileDate();\n\n"
+        "        additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;",
+        "load profile date",
+    )
 
-patch(
-    "    private TLRPC.ChannelParticipant currentChannelParticipant;",
-    "    private TLRPC.ChannelParticipant currentChannelParticipant;\n"
-    "    private int telegyouSelfJoinDate; // " + marker + "\n"
-    "    private int telegyouJoinDateRow = -1;",
-    "join date fields",
-)
+    patch(
+        "                chatInfo = chatFull;\n                if (mergeDialogId == 0 && chatInfo.migrated_from_chat_id != 0) {",
+        "                chatInfo = chatFull;\n"
+        "                loadTelegyouProfileDate();\n"
+        "                if (mergeDialogId == 0 && chatInfo.migrated_from_chat_id != 0) {",
+        "refresh group date after chat info",
+    )
 
-patch(
-    "                getMessagesController().loadFullChat(chatId, classGuid, true);",
-    """                getMessagesController().loadFullChat(chatId, classGuid, true);
-                final TLRPC.Chat telegyouJoinChat = currentChat;
-                final TLRPC.User telegyouSelf = getUserConfig().getCurrentUser();
-                if (telegyouSelf != null) {
-                    getMessagesController().getChannelParticipant(telegyouJoinChat, telegyouSelf, participant -> {
-                        if (participant == null || participant.left || participant.date <= 0) {
-                            return;
-                        }
-                        AndroidUtilities.runOnUIThread(() -> {
-                            if (getParentActivity() == null || currentChat == null || currentChat.id != chatId) {
-                                return;
-                            }
-                            telegyouSelfJoinDate = participant.date;
-                            if (listAdapter != null) {
-                                updateListAnimated(false);
-                            }
-                        });
-                    });
-                }""",
-    "fetch current user's channel join date",
-)
+    patch(
+        "        onlineTextView.setTextSizePx(dp(13.5f));\n        onlineTextView.setGravity(Gravity.LEFT);",
+        "        onlineTextView.setTextSizePx(dp(13.5f));\n"
+        "        onlineTextView.setMaxLines(2);\n"
+        "        onlineTextView.setGravity(Gravity.LEFT);",
+        "allow date subtitle line",
+    )
 
-patch(
-    "        channelInfoRow = -1;\n        usernameRow = -1;",
-    "        channelInfoRow = -1;\n        usernameRow = -1;\n        telegyouJoinDateRow = -1;",
-    "reset join date row",
-)
+    patch(
+        "    /** The status from the profile data, shown under the name. */\n    private CharSequence profileStatusText;",
+        """    /** The status from the profile data, shown under the name. */
+    private CharSequence profileStatusText;
 
-patch(
-    "                if (ChatObject.isPublic(currentChat)) {\n                    usernameRow = rowCount++;\n                }",
-    "                if (ChatObject.isPublic(currentChat)) {\n"
-    "                    usernameRow = rowCount++;\n"
-    "                    if (telegyouSelfJoinDate > 0) {\n"
-    "                        telegyouJoinDateRow = rowCount++;\n"
-    "                    }\n"
-    "                }",
-    "place join date row after public username",
-)
-
-# Add the join-date row at the top of the shared text-detail binding branch.
-patch(
-    "                    boolean containsQr = false;\n                    boolean containsGift = false;\n                    if (position == birthdayRow) {",
-    """                    boolean containsQr = false;
-                    boolean containsGift = false;
-                    if (position == telegyouJoinDateRow) {
-                        String joinDate = LocaleController.formatDateTime(telegyouSelfJoinDate, true);
-                        detailCell.setTextAndValue(
-                                org.telegram.messenger.TelegyouLang.t("Дата подписки на канал"),
-                                joinDate,
-                                true
-                        );
-                    } else if (position == birthdayRow) {""",
-    "bind join date text",
-)
-
-patch(
-    "                    if (containsGift) {\n                        Drawable drawable = ContextCompat.getDrawable(detailCell.getContext(), R.drawable.msg_input_gift);",
-    """                    if (position == telegyouJoinDateRow) {
-                        Drawable drawable = ContextCompat.getDrawable(detailCell.getContext(), R.drawable.msg_calendar);
-                        if (drawable != null) {
-                            drawable.setColorFilter(new PorterDuffColorFilter(dontApplyPeerColor(getThemedColor(Theme.key_actionBarDefaultIcon), false), PorterDuff.Mode.MULTIPLY));
-                        }
-                        detailCell.setImage(drawable, org.telegram.messenger.TelegyouLang.t("Показать дату подписки"));
-                        android.widget.ImageView calendarIcon = detailCell.getImageView();
-                        calendarIcon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-                        int calendarInset = AndroidUtilities.dp(7);
-                        calendarIcon.setPadding(calendarInset, calendarInset, calendarInset, calendarInset);
-                        calendarIcon.setTranslationY(AndroidUtilities.dp(5));
-                        detailCell.setImageClickListener(v -> showTelegyouJoinDate());
-                    } else if (containsGift) {
-                        Drawable drawable = ContextCompat.getDrawable(detailCell.getContext(), R.drawable.msg_input_gift);""",
-    "calendar icon and click target",
-)
-
-patch(
-    "            if (position == affiliateRow) {",
-    "            if (position == telegyouJoinDateRow) {\n"
-    "                showTelegyouJoinDate();\n"
-    "            } else if (position == affiliateRow) {",
-    "open join date from row",
-)
-
-patch(
-    "            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {",
-    "            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == telegyouJoinDateRow) {",
-    "assign text-detail row type",
-)
-
-patch(
-    "    private void onTextDetailCellImageClicked(View view) {",
-    """    private void showTelegyouJoinDate() {
-        if (telegyouSelfJoinDate <= 0 || getParentActivity() == null) {
+    private void loadTelegyouProfileDate() {
+        if (telegyouDateRequestStarted) {
             return;
         }
-        String date = LocaleController.formatDateTime(telegyouSelfJoinDate, true);
-        new AlertDialog.Builder(getParentActivity(), resourcesProvider)
-                .setTitle(org.telegram.messenger.TelegyouLang.t("Дата подписки на канал"))
-                .setMessage(date)
-                .setPositiveButton(LocaleController.getString(R.string.OK), null)
-                .show();
+        telegyouDateRequestStarted = true;
+        if (userId != 0) {
+            if (!TelegyouDateDisplay.showPrivate() || userId == getUserConfig().getClientUserId()) {
+                return;
+            }
+            final long directDialogId = arguments.getLong("dialog_id", userId);
+            getMessagesStorage().getTelegyouOldestMessageDate(directDialogId, date -> {
+                if (date > 0 && getParentActivity() != null) {
+                    setTelegyouDateLine("Начало переписки", date);
+                }
+            });
+            return;
+        }
+        if (currentChat == null) {
+            return;
+        }
+        if (ChatObject.isChannel(currentChat)) {
+            if (currentChat.megagroup) {
+                if (!TelegyouDateDisplay.showGroups()) {
+                    return;
+                }
+            } else if (!TelegyouDateDisplay.showChannels()) {
+                return;
+            }
+            final boolean isGroup = currentChat.megagroup;
+            final TLRPC.Chat chatForDate = currentChat;
+            final TLRPC.User self = getUserConfig().getCurrentUser();
+            if (self == null) {
+                return;
+            }
+            getMessagesController().getChannelParticipant(chatForDate, self, participant ->
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (participant != null && !participant.left && participant.date > 0
+                                && currentChat != null && currentChat.id == chatForDate.id) {
+                            setTelegyouDateLine(isGroup ? "Зашёл" : "Подписался", participant.date);
+                        }
+                    }));
+            return;
+        }
+        if (!TelegyouDateDisplay.showGroups()) {
+            return;
+        }
+        if (chatInfo == null || chatInfo.participants == null || chatInfo.participants.participants == null) {
+            telegyouDateRequestStarted = false;
+            return;
+        }
+        long selfId = getUserConfig().getClientUserId();
+        for (TLRPC.ChatParticipant participant : chatInfo.participants.participants) {
+            if (participant.user_id == selfId && participant.date > 0) {
+                setTelegyouDateLine("Зашёл", participant.date);
+                return;
+            }
+        }
     }
 
-    private void onTextDetailCellImageClicked(View view) {""",
-    "show join date dialog",
-)
+    private void setTelegyouDateLine(String label, int date) {
+        if (date <= 0) {
+            return;
+        }
+        telegyouDateLine = org.telegram.messenger.TelegyouLang.t(label) + " ("
+                + LocaleController.formatDateTime(date, true) + ")";
+        updateOnlineText(true);
+    }""",
+        "date subtitle helpers",
+    )
 
-open(p, "w", encoding="utf-8").write(s)
-print("join-date: ProfileActivity patched")
+    patch(
+        "        } else {\n            text = profileStatusText;\n        }\n        if (onlineTextView.setTextAnimated(text, animated && !openAnimationInProgress) && fragmentView != null) {",
+        """        } else {
+            if (telegyouDateLine != null && !TextUtils.isEmpty(profileStatusText)) {
+                text = new SpannableStringBuilder(profileStatusText).append("\\n").append(telegyouDateLine);
+            } else if (telegyouDateLine != null) {
+                text = telegyouDateLine;
+            } else {
+                text = profileStatusText;
+            }
+        }
+        if (onlineTextView.setTextAnimated(text, animated && !openAnimationInProgress) && fragmentView != null) {""",
+        "append date under status",
+    )
+    open(profile_path, "w", encoding="utf-8").write(s)
+    print("profile-date: subtitle data installed; calendar row removed")
+else:
+    print("profile-date: already patched")
+
+storage_path = B + "messenger/MessagesStorage.java"
+storage = open(storage_path, encoding="utf-8").read()
+STORAGE_MARK = "telegyou:oldest-dialog-message-date"
+if STORAGE_MARK not in storage:
+    anchor = "    public void getMessages(long dialogId, long mergeDialogId, boolean loadInfo, int count, int max_id, int offset_date, int minDate, int classGuid, int load_type, int mode, long replyMessageId, int loadIndex, boolean processMessages, boolean isTopic, Timer loaderLogger) {"
+    method = '''    /** Reads the oldest message date currently cached for a private dialog. */
+    public void getTelegyouOldestMessageDate(final long dialogId, final Utilities.Callback<Integer> callback) {
+        storageQueue.postRunnable(() -> {
+            int date = 0;
+            SQLiteCursor cursor = null;
+            try {
+                cursor = database.queryFinalized(String.format(Locale.US,
+                        "SELECT MIN(date) FROM messages_v2 WHERE uid = %d AND date > 0 AND mid > 0", dialogId));
+                if (cursor.next()) {
+                    date = cursor.intValue(0);
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            final int result = date;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (callback != null) callback.run(result);
+            });
+        });
+    } // telegyou:oldest-dialog-message-date
+
+'''
+    if storage.count(anchor) != 1:
+        raise SystemExit("profile-date: MessagesStorage anchor not found exactly once")
+    storage = storage.replace(anchor, method + anchor, 1)
+    open(storage_path, "w", encoding="utf-8").write(storage)
+    print("profile-date: local earliest private-message date query installed")
+else:
+    print("profile-date: local date query already installed")
 PY
 
-echo "join-date: готово"
+echo "profile-date: готово"

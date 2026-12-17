@@ -8,189 +8,72 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.telegram.messenger.GhostMode;
-import org.telegram.messenger.TelegyouDesignSwitch;
 import org.telegram.messenger.TelegyouTheme;
-import org.telegram.messenger.browser.Browser;
 
-/** Главная страница настроек мода Telegyou — сгруппированные блоки. */
+/** Дополнительные настройки, которых нет на главном экране Telegyou. */
 public class TelegyouSettingsFragment extends TelegyouPage {
-
-    private static final String CHANNEL = "https://t.me/telegyoumod";
-    private static final String[] GHOST_KEYS = {"no_online", "no_typing", "no_stories", "no_read"};
 
     @Override
     protected String pageTitle() {
-        return null;
+        return "Ещё";
     }
 
-    private int ghostCount() {
-        int n = 0;
-        for (int i = 0; i < GHOST_KEYS.length; i++) {
-            if (GhostMode.get(GHOST_KEYS[i])) {
-                n++;
-            }
-        }
-        return n;
-    }
+    private View tile(Context c, String icon, String title, String subtitle, final TelegyouUi.OnClick click) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(14), TelegyouUi.dp(16), TelegyouUi.dp(14));
+        row.setBackground(TelegyouUi.glass(22));
+        row.addView(TelegyouUi.iconBox(c, icon, 44));
 
-    private LinearLayout tile(Context c, String icon, String title, String sub, final TelegyouUi.OnClick click) {
-        LinearLayout t = new LinearLayout(c);
-        t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(18), TelegyouUi.dp(14), TelegyouUi.dp(18));
-        t.setBackground(TelegyouUi.glass(26));
-        t.addView(TelegyouUi.iconBox(c, icon, 46));
-        TextView tt = TelegyouUi.text(c, title, 18, Color.WHITE, true);
-        LinearLayout.LayoutParams tl = TelegyouUi.matchWrap();
-        tl.topMargin = TelegyouUi.dp(26);
-        t.addView(tt, tl);
-        TextView ts = TelegyouUi.text(c, sub, 13.5f, 0x99FFFFFF, false);
-        LinearLayout.LayoutParams sl = TelegyouUi.matchWrap();
-        sl.topMargin = TelegyouUi.dp(5);
-        t.addView(ts, sl);
-        t.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TelegyouUi.tick(v);
-                click.run();
-            }
+        LinearLayout text = new LinearLayout(c);
+        text.setOrientation(LinearLayout.VERTICAL);
+        TextView titleView = TelegyouUi.text(c, title, 16, Color.WHITE, true);
+        TextView subtitleView = TelegyouUi.text(c, subtitle, 13, 0xAFFFFFFF, false);
+        text.addView(titleView);
+        LinearLayout.LayoutParams sub = TelegyouUi.matchWrap();
+        sub.topMargin = TelegyouUi.dp(4);
+        text.addView(subtitleView, sub);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tp.leftMargin = TelegyouUi.dp(14);
+        row.addView(text, tp);
+        TelegyouUi.Icon arrow = new TelegyouUi.Icon(c, TelegyouUi.CHEV, TelegyouTheme.onAccent());
+        row.addView(arrow, new LinearLayout.LayoutParams(TelegyouUi.dp(20), TelegyouUi.dp(20)));
+        row.setOnClickListener(v -> {
+            TelegyouUi.tick(v);
+            click.run();
         });
-        TelegyouUi.press(t);
-        return t;
+        TelegyouUi.press(row);
+        return row;
     }
 
-    private LinearLayout row2(Context c, View a, View b) {
-        LinearLayout r = new LinearLayout(c);
-        r.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        ap.rightMargin = TelegyouUi.dp(6);
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        bp.leftMargin = TelegyouUi.dp(6);
-        r.addView(a, ap);
-        r.addView(b, bp);
-        LinearLayout.LayoutParams rp = TelegyouUi.matchWrap();
-        rp.leftMargin = TelegyouUi.dp(16);
-        rp.rightMargin = TelegyouUi.dp(16);
-        rp.topMargin = TelegyouUi.dp(12);
-        r.setLayoutParams(rp);
-        return r;
+    private void addTile(Context c, LinearLayout list, View tile) {
+        LinearLayout.LayoutParams lp = TelegyouUi.matchWrap();
+        lp.leftMargin = TelegyouUi.dp(16);
+        lp.rightMargin = TelegyouUi.dp(16);
+        lp.topMargin = TelegyouUi.dp(10);
+        list.addView(tile, lp);
     }
 
     @Override
     protected void build(final Context c, LinearLayout list) {
         TelegyouTheme.touch();
+        list.addView(TelegyouUi.section(c, "Дополнительные настройки"));
 
-        // ---- шапка: аватарка, название, версия
-        LinearLayout hero = new LinearLayout(c);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setGravity(Gravity.CENTER_HORIZONTAL);
-
-        LinearLayout.LayoutParams av = new LinearLayout.LayoutParams(TelegyouUi.dp(156), TelegyouUi.dp(156));
-        av.topMargin = TelegyouUi.dp(8);
-        av.bottomMargin = TelegyouUi.dp(18);
-        hero.addView(TelegyouKit.avatar(c), av);
-
-        TextView name = TelegyouUi.text(c, "Telegyou", 38, Color.WHITE, true);
-        hero.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        TextView ver = TelegyouUi.text(c, TelegyouTheme.VERSION, 16, 0xA0FFFFFF, false);
-        ver.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(8), TelegyouUi.dp(18), TelegyouUi.dp(8));
-        hero.addView(ver, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        list.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        // ---- группа: Защита
-        View g1 = tile(c, TelegyouUi.GHOST, "Защита", "Призрак, удалённые, изменённые", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouSecurityFragment());
-            }
-        });
-        View g2 = tile(c, TelegyouUi.TRASH, "Архив", "Удалённые и изменения", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouArchiveFragment());
-            }
-        });
-        list.addView(row2(c, g1, g2));
-
-        // ---- группа: Внешний вид
-        View g3 = tile(c, TelegyouUi.PALETTE, "Внешний вид", TelegyouTheme.ACCENT_NAMES[TelegyouTheme.accentIndex()], new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouLookFragment());
-            }
-        });
-        list.addView(g3, TelegyouUi.matchWrap());
-
-        // ---- группа: баннер и язык
-        View gb = tile(c, TelegyouUi.DASH, "Баннер", "Картинка в твоём профиле", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouBannerFragment());
-            }
-        });
-        View gl = tile(c, TelegyouUi.STAR, "Языки", "Больше 50 языков", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouLanguageFragment());
-            }
-        });
-        list.addView(row2(c, gb, gl));
-
-        View gt = tile(c, TelegyouUi.EYE, "Кто печатает", "Подсказка, когда тебе пишут", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouTypingFragment());
-            }
-        });
-        View g6 = tile(c, TelegyouUi.SEND, "Наш канал", "t.me/telegyoumod", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                Browser.openUrl(getParentActivity(), CHANNEL);
-            }
-        });
-        list.addView(row2(c, gt, g6));
-
-        View gChat = tile(c, TelegyouUi.SEND, "Наш чат", "t.me/+VvfmgwAyxYM4Njcy", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                Browser.openUrl(getParentActivity(), "https://t.me/+VvfmgwAyxYM4Njcy");
-            }
-        });
-        list.addView(gChat, TelegyouUi.matchWrap());
-
-        // ---- Расшифровка
-        View g7 = tile(c, TelegyouUi.DASH, "Расшифровка", "Голос в текст: Telegyou", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouDesignFragment.Voice());
-            }
-        });
-        View g8 = tile(c, TelegyouUi.PALETTE, "Плагины", "exteraGram", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouPluginsFragment());
-            }
-        });
-        list.addView(row2(c, g7, g8));
-
-        // Keep these entries in the canonical settings source: later modules install
-        // this file over the earlier generated fragment.
-        View pet = tile(c, TelegyouUi.PALETTE, "Питомец", TelegyouPetFragment.shortStatus(), new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouPetFragment());
-            }
-        });
-        list.addView(pet, TelegyouUi.matchWrap());
-
-        View developer = tile(c, TelegyouUi.DASH, "Меню разработчика", "Панель мода", new TelegyouUi.OnClick() {
-            @Override
-            public void run() {
-                presentFragment(new TelegyouAdminFragment());
-            }
-        });
-        list.addView(developer, TelegyouUi.matchWrap());
+        addTile(c, list, tile(c, TelegyouUi.CALENDAR, "Показатель даты",
+                "Подписка, вход в чат и начало переписки", () ->
+                presentFragment(new TelegyouDateDisplayFragment())));
+        addTile(c, list, tile(c, TelegyouUi.KEY, "Прокси и VPN",
+                TelegyouProxyFragment.shortStatus(), () ->
+                presentFragment(new TelegyouProxyFragment())));
+        addTile(c, list, tile(c, TelegyouUi.CHART, "Статистика",
+                "Стрик и показатели Telegyou", () ->
+                presentFragment(new TelegyouStatsFragment())));
+        addTile(c, list, tile(c, TelegyouUi.PAW, "Питомец",
+                TelegyouPetFragment.shortStatus(), () ->
+                presentFragment(new TelegyouPetFragment())));
+        addTile(c, list, tile(c, TelegyouUi.DASH, "Меню разработчика",
+                "Панель управления модом", () ->
+                presentFragment(new TelegyouAdminFragment())));
     }
 }

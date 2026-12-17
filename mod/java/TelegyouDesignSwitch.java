@@ -30,10 +30,53 @@ public class TelegyouDesignSwitch {
 
     public static void setMode(String mode) {
         try {
+            if (EXPRESSIVE.equals(mode)) {
+                Theme.ThemeInfo active = Theme.getActiveTheme();
+                if (active != null && !isExpressiveTheme(active.name)) {
+                    prefs().edit()
+                            .putString("m3_base_theme", active.getKey())
+                            .putBoolean("m3_base_night", Theme.isCurrentThemeNight())
+                            .apply();
+                }
+            }
             prefs().edit().putString("design_mode", EXPRESSIVE.equals(mode) ? EXPRESSIVE : LOOK).apply();
         } catch (Throwable ignored) {
         }
         version++;
+    }
+
+    private static boolean isExpressiveTheme(String name) {
+        return name != null && name.toLowerCase(java.util.Locale.ROOT).startsWith("telegyou expressive");
+    }
+
+    private static void restoreM3BaseThemeIfNeeded() {
+        try {
+            Theme.ThemeInfo active = Theme.getActiveTheme();
+            if (active == null || !isExpressiveTheme(active.name)) {
+                return;
+            }
+            SharedPreferences p = prefs();
+            String key = p.getString("m3_base_theme", "");
+            Theme.ThemeInfo restore = key.length() == 0 ? null : Theme.getTheme(key);
+            boolean systemDark = (ApplicationLoader.applicationContext.getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            if (restore == null || isExpressiveTheme(restore.name)) {
+                SharedPreferences themeConfig = ApplicationLoader.applicationContext
+                        .getSharedPreferences("themeconfig", Context.MODE_PRIVATE);
+                String saved = themeConfig.getString(systemDark ? "lastDarkTheme" : "lastDayTheme", "");
+                restore = saved.length() == 0 ? null : Theme.getTheme(saved);
+                if (restore == null || isExpressiveTheme(restore.name)) {
+                    restore = Theme.getTheme(systemDark ? "Dark Blue" : "Blue");
+                }
+            }
+            if (restore != null) {
+                boolean night = p.contains("m3_base_night") ? p.getBoolean("m3_base_night", false) : systemDark;
+                Theme.applyTheme(restore, true, night);
+            }
+        } catch (Throwable t) {
+            org.telegram.messenger.FileLog.e(t);
+        }
     }
 
     public static boolean expressive() {
@@ -47,15 +90,19 @@ public class TelegyouDesignSwitch {
     /** Растёт при смене дизайна, чтобы страницы перерисовывались. */
     public static int version = 0;
 
-    /** Применить выбранный дизайн: для look — тему Telegyou Black, для expressive — тему Telegyou Expressive. */
+    /**
+     * M3 переопределяет цвета поверх активной темы. Не применять expressive.attheme:
+     * тот asset светлый и раньше сбрасывал тёмную тему пользователя.
+     */
     public static void apply() {
         try {
             if (look()) {
                 applyAsset("black.attheme", "telegyou-black-source.attheme", "Telegyou Black");
             } else {
-                applyAsset("expressive.attheme", "telegyou-expressive-source.attheme", "Telegyou Expressive");
+                restoreM3BaseThemeIfNeeded();
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            org.telegram.messenger.FileLog.e(t);
         }
     }
 

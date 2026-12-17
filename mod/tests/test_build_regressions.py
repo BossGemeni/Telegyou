@@ -44,12 +44,37 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn('presentFragment(new TelegyouSettingsFragment());', layout)
         self.assertIn('presentFragment(new TelegyouSecurityFragment());', layout)
 
-    def test_channel_calendar_icon_is_larger_lower_and_opens_date(self):
+    def test_profile_date_is_a_subtitle_and_calendar_row_is_removed(self):
         patch = read("mod/096-channel-join-date.sh")
-        self.assertIn("ImageView.ScaleType.FIT_CENTER", patch)
-        self.assertIn("AndroidUtilities.dp(7)", patch)
-        self.assertIn("calendarIcon.setTranslationY(AndroidUtilities.dp(5))", patch)
-        self.assertIn("detailCell.setImageClickListener(v -> showTelegyouJoinDate())", patch)
+        self.assertIn("onlineTextView.setMaxLines(2)", patch)
+        self.assertIn("telegyouDateLine", patch)
+        self.assertIn("Подписался", patch)
+        self.assertIn("Зашёл", patch)
+        self.assertIn("Начало переписки", patch)
+        self.assertNotIn("R.drawable.msg_calendar", patch)
+        self.assertNotIn("telegyouJoinDateRow", patch)
+
+    def test_proxy_page_opens_android_vpn_settings_instead_of_faking_a_toggle(self):
+        proxy = read("mod/038-proxy-ui.sh")
+        self.assertIn('return "Прокси и VPN";', proxy)
+        self.assertIn("Settings.ACTION_VPN_SETTINGS", proxy)
+        self.assertIn("NetworkCapabilities.TRANSPORT_VPN", proxy)
+        self.assertIn('systemVpnActive() ? "VPN включён · настройки" : "Включить VPN"', proxy)
+        self.assertIn("VPN подключается средствами Android", proxy)
+
+    def test_m3_switch_preserves_the_active_dark_or_light_theme(self):
+        switch = read("mod/java/TelegyouDesignSwitch.java")
+        self.assertIn("restoreM3BaseThemeIfNeeded();", switch)
+        self.assertNotIn('applyAsset("expressive.attheme"', switch)
+        self.assertIn('Theme.getTheme(systemDark ? "Dark Blue" : "Blue")', switch)
+
+    def test_custom_garland_editor_does_not_stack_or_duplicate_unplaced_wires(self):
+        garland = read("mod/java/TelegyouGarland.java")
+        self.assertIn("private static View activeHangEditor;", garland)
+        self.assertIn("activeHangEditor.bringToFront();", garland)
+        self.assertIn("if (now - lastAddClick[0] < 450)", garland)
+        self.assertIn("boolean untouched = !last.anchored", garland)
+        self.assertIn("activeHangEditor = null;", garland)
 
     def test_folder_chip_drawing_keeps_indicator_coordinates_as_floats(self):
         expressive = read("mod/java/TelegyouExpressive.java")

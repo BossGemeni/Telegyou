@@ -28,6 +28,17 @@ class SettingsNavigationTest(unittest.TestCase):
         self.assertIn("} else if (state.tab === 1) {", html)
         self.assertRegex(html, r"function switchTab\(idx\)\s*\{[^}]*state\.tab = idx;[^}]*render\(\);")
 
+    def test_more_route_opens_additional_settings_and_has_svg_icon(self):
+        layout = read("mod/085-settings-layout.sh")
+        settings = read("mod/java/TelegyouSettingsFragment.java")
+        self.assertIn('data-tgy-route="more"', layout)
+        self.assertIn('<svg width="20" height="20"', layout)
+        self.assertIn('presentFragment(new TelegyouSettingsFragment());', layout)
+        for title in ("Показатель даты", "Прокси и VPN", "Статистика", "Питомец"):
+            self.assertIn(title, settings)
+        self.assertNotIn("TelegyouSecurityFragment", settings)
+        self.assertNotIn("TelegyouLookFragment", settings)
+
     def test_legacy_more_route_survives_settings_layout_rewrite(self):
         layout = read("mod/085-settings-layout.sh")
         route_start = layout.index("NEW = '''} else if")

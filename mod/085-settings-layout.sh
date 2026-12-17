@@ -47,7 +47,7 @@ t_typing = tile("nativeOpen('typing')", EYE, "${T('Кто печатает')}", 
 t_voice = tile("nativeOpen('voice')", MIC, "${T('Расшифровка')}", "${T('Голос в текст: Telegyou')}")
 t_plugins = tile("nativeOpen('plugins')", PUZZLE, "${T('Плагины')}", "exteraGram")
 t_more = '''<div class="card row-card" data-tgy-route="more">
-        <div class="icon-badge" style="margin:0;">⚙️</div>
+        <div class="icon-badge" style="margin:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.78.58l-.05.07h-3.4l-.03-.08a1.7 1.7 0 0 0-1.38-1.14l-.08-.01-1.7-2.94.06-.06A1.7 1.7 0 0 0 10 14.4l-.08-.03v-3.4l.08-.03a1.7 1.7 0 0 0 .34-1.88l-.06-.06 1.7-2.94.08.02a1.7 1.7 0 0 0 1.78-.58l.05-.07h3.4l.03.08a1.7 1.7 0 0 0 1.38 1.14l.08.01 1.7 2.94-.06.06A1.7 1.7 0 0 0 20 11.6l.08.03v3.4z"/></svg></div>
         <div><div class="tile-title">${T('Ещё')}</div><p class="subtext">${T('Дополнительные настройки Telegyou')}</p></div>
       </div>'''
 

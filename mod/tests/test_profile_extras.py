@@ -11,14 +11,20 @@ def read(path):
 
 
 class ProfileExtrasTest(unittest.TestCase):
-    def test_channel_join_date_is_attached_to_username_row_as_a_large_action(self):
+    def test_profile_dates_are_independently_configurable_and_shown_under_name(self):
         patch = read("mod/096-channel-join-date.sh")
-        self.assertIn("getChannelParticipant(telegyouJoinChat, telegyouSelf", patch)
-        self.assertIn("telegyouJoinDateRow = rowCount++;", patch)
-        self.assertIn("R.drawable.msg_calendar", patch)
-        self.assertIn("detailCell.setImageClickListener(v -> showTelegyouJoinDate())", patch)
-        self.assertIn("showTelegyouJoinDate();", patch)
-        self.assertIn("TelegyouLang.t(\"Дата подписки на канал\")", patch)
+        settings = read("mod/java/TelegyouDateDisplayFragment.java")
+        helper = read("mod/java/TelegyouDateDisplay.java")
+        self.assertIn("getChannelParticipant(chatForDate, self", patch)
+        self.assertIn("setTelegyouDateLine(isGroup ? \"Зашёл\" : \"Подписался\"", patch)
+        self.assertIn("getTelegyouOldestMessageDate", patch)
+        self.assertIn("onlineTextView.setMaxLines(2)", patch)
+        self.assertNotIn("telegyouJoinDateRow", patch)
+        self.assertNotIn("R.drawable.msg_calendar", patch)
+        for title in ("Каналы и Telegram-каналы", "Общие чаты", "Личные сообщения"):
+            self.assertIn(title, settings)
+        for option in ("showChannels", "showGroups", "showPrivate"):
+            self.assertIn(option, helper)
 
     def test_user_info_shows_first_known_message_as_conversation_start(self):
         source = read("mod/java/TelegyouUserInfoFragment.java")

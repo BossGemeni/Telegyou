@@ -25,7 +25,12 @@ java = r'''package org.telegram.ui;
 
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.provider.Settings;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.SystemClock;
@@ -91,7 +96,41 @@ public class TelegyouProxyFragment extends TelegyouPage {
 
     @Override
     protected String pageTitle() {
-        return "Прокси";
+        return "Прокси и VPN";
+    }
+
+    private boolean systemVpnActive() {
+        try {
+            ConnectivityManager manager = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (manager == null) return false;
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                Network active = manager.getActiveNetwork();
+                NetworkCapabilities capabilities = active == null ? null : manager.getNetworkCapabilities(active);
+                return capabilities != null && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
+            }
+            for (Network network : manager.getAllNetworks()) {
+                NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+                if (capabilities != null && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private void openSystemVpnSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_VPN_SETTINGS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+        } catch (Throwable error) {
+            try {
+                Intent intent = new Intent(Settings.ACTION_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(intent);
+            } catch (Throwable ignored) {
+                toast("Не удалось открыть настройки VPN Android");
+            }
+        }
     }
 
     private void refreshStatus() {
@@ -451,6 +490,15 @@ public class TelegyouProxyFragment extends TelegyouPage {
         status.addView(statusInfo, ip);
         add(list, status, 4);
         refreshStatus();
+
+        View vpn = pill(c, systemVpnActive() ? "VPN включён · настройки" : "Включить VPN", false, new TelegyouUi.OnClick() {
+            @Override
+            public void run() {
+                openSystemVpnSettings();
+            }
+        });
+        add(list, vpn, 10);
+        add(list, TelegyouUi.note(c, "VPN подключается средствами Android. Для включения в системе должен быть настроен VPN-провайдер."), 4);
 
         add(list, TelegyouUi.section(c, "Добавить прокси"), 18);
 

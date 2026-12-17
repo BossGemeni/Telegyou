@@ -417,6 +417,7 @@ public class TelegyouGarland extends View {
     private static final java.util.ArrayList<CustomItem> CUSTOM = new java.util.ArrayList<>();
     private static boolean customLoaded;
     private static CustomOverlay overlayRef;
+    private static View activeHangEditor;
 
     private static SharedPreferences customPrefs() {
         return org.telegram.messenger.ApplicationLoader.applicationContext.getSharedPreferences("telegyou_garlands", Context.MODE_PRIVATE);
@@ -531,6 +532,11 @@ public class TelegyouGarland extends View {
     }
 
     public static void openHangEditor(final org.telegram.ui.ActionBar.BaseFragment fragment) {
+        if (activeHangEditor != null && activeHangEditor.getParent() != null) {
+            activeHangEditor.bringToFront();
+            return;
+        }
+        activeHangEditor = null;
         android.app.Activity a = LaunchActivity.instance;
         if (a == null || a.getWindow() == null) {
             return;
@@ -541,7 +547,9 @@ public class TelegyouGarland extends View {
         }
         loadCustom();
         final android.widget.FrameLayout editor = new android.widget.FrameLayout(a);
+        activeHangEditor = editor;
         editor.setBackgroundColor(0x55000000);
+        final long[] lastAddClick = {0};
         final int[] sel = {CUSTOM.isEmpty() ? -1 : CUSTOM.size() - 1};
         final Painter ep = new Painter();
         final Path epath = new Path();
@@ -645,6 +653,26 @@ public class TelegyouGarland extends View {
             btn.setPadding((int) dp(14), (int) dp(8), (int) dp(14), (int) dp(8));
             btn.setOnClickListener(v -> {
                 if (act == 0) {
+                    long now = SystemClock.uptimeMillis();
+                    if (now - lastAddClick[0] < 450) {
+                        return;
+                    }
+                    lastAddClick[0] = now;
+                    if (!CUSTOM.isEmpty()) {
+                        int lastIndex = CUSTOM.size() - 1;
+                        CustomItem last = CUSTOM.get(lastIndex);
+                        boolean untouched = !last.anchored
+                                && Math.abs(last.x1 - 0.25f) < 0.002f
+                                && Math.abs(last.y1 - 0.35f) < 0.002f
+                                && Math.abs(last.x2 - 0.75f) < 0.002f
+                                && Math.abs(last.y2 - 0.35f) < 0.002f;
+                        if (untouched) {
+                            sel[0] = lastIndex;
+                            android.widget.Toast.makeText(a, "Перетащи концы выбранной гирлянды, чтобы разместить её", android.widget.Toast.LENGTH_SHORT).show();
+                            canvasView.invalidate();
+                            return;
+                        }
+                    }
                     CustomItem it = new CustomItem();
                     it.x1 = 0.25f; it.y1 = 0.35f;
                     it.x2 = 0.75f; it.y2 = 0.35f;
@@ -674,6 +702,9 @@ public class TelegyouGarland extends View {
                     saveCustom();
                     if (editor.getParent() instanceof ViewGroup) {
                         ((ViewGroup) editor.getParent()).removeView(editor);
+                    }
+                    if (activeHangEditor == editor) {
+                        activeHangEditor = null;
                     }
                 }
             });
