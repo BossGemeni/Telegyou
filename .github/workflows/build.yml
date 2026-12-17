@@ -73,7 +73,16 @@ jobs:
       - name: Build APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug
+          set +e
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" assembleAfatDebug > build.log 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Gradle APK build failed; key diagnostics follow"
+            awk '/What went wrong:/{show=1; count=0} show {print; count++} count==30 {exit}' build.log | while IFS= read -r line; do echo "::error::$line"; done
+            grep -iE '(FAILURE:|error:|cannot find symbol|Execution failed for task|Could not resolve|Could not find|No matching variant|A problem occurred|Caused by:)' build.log | tail -30 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -30 build.log | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$result"
 
       - uses: actions/upload-artifact@v4
         with:
