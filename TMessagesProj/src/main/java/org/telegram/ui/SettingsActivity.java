@@ -947,13 +947,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new LanguageSelectActivity());
                 break;
             case 28:
-                presentFragment(new TelegyouIconFragment());
+                presentSettingFragment(new TelegyouIconFragment());
                 break;
             case 29:
-                presentFragment(new CalendarActivity());
+                presentSettingFragment(new CalendarActivity());
                 break;
             case 30:
-                presentFragment(new ArchiveSettingsActivity());
+                presentSettingFragment(new ArchiveSettingsActivity());
                 break;
 
             case 11:
