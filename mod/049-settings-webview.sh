@@ -892,7 +892,30 @@ function T(s) {
   }
 }
 
-function nativeOpen(page) { if (NATIVE) NATIVE.open(page); else showToast(T('Доступно внутри Telegram')); }
+function nativeOpen(page) {
+  if (!NATIVE || typeof NATIVE.open !== 'function') {
+    showToast(T('Не удалось открыть раздел. Перезапусти экран настроек.'));
+    return;
+  }
+  try {
+    NATIVE.open(page);
+  } catch (e) {
+    showToast(T('Не удалось открыть раздел. Перезапусти экран настроек.'));
+  }
+}
+
+// Keep navigation taps reliable even when Android WebView retargets nested div clicks.
+document.addEventListener('click', function (e) {
+  const routeTarget = e.target.closest('[data-tgy-route]');
+  if (!routeTarget) return;
+  e.preventDefault();
+  const route = routeTarget.getAttribute('data-tgy-route');
+  if (route === 'tab:deleted') {
+    switchTab(1);
+  } else {
+    nativeOpen(route);
+  }
+}, true);
 
 function syncFromNative() {
   if (!NATIVE) return;

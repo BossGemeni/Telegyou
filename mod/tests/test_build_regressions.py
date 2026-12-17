@@ -31,6 +31,26 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertNotIn("setTypeface", brand_text)
         self.assertNotIn("glob", brand_text)
 
+    def test_web_home_routes_deleted_and_more_taps_explicitly(self):
+        webview = read("mod/049-settings-webview.sh")
+        layout = read("mod/085-settings-layout.sh")
+        self.assertIn("document.addEventListener('click', function (e)", webview)
+        self.assertIn("route === 'tab:deleted'", webview)
+        self.assertIn("switchTab(1);", webview)
+        self.assertIn("old_deleted_tile = '<div class=\"tile-card\" onclick=\"switchTab(1)\">'", layout)
+        self.assertIn('data-tgy-route="tab:deleted"', layout)
+        self.assertIn('data-tgy-route="more"', layout)
+        self.assertIn("${T('Ещё')}", layout)
+        self.assertIn('presentFragment(new TelegyouSettingsFragment());', layout)
+        self.assertIn('presentFragment(new TelegyouSecurityFragment());', layout)
+
+    def test_channel_calendar_icon_is_larger_lower_and_opens_date(self):
+        patch = read("mod/096-channel-join-date.sh")
+        self.assertIn("ImageView.ScaleType.FIT_CENTER", patch)
+        self.assertIn("AndroidUtilities.dp(7)", patch)
+        self.assertIn("calendarIcon.setTranslationY(AndroidUtilities.dp(5))", patch)
+        self.assertIn("detailCell.setImageClickListener(v -> showTelegyouJoinDate())", patch)
+
     def test_folder_chip_drawing_keeps_indicator_coordinates_as_floats(self):
         expressive = read("mod/java/TelegyouExpressive.java")
         module = read("mod/093-m3-expressive-overhaul.sh")

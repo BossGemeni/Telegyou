@@ -46,6 +46,10 @@ t_lang = tile("nativeOpen('language')", GLOBE, "${T('Языки')}", "${T('Бо�
 t_typing = tile("nativeOpen('typing')", EYE, "${T('Кто печатает')}", "${T('Подсказка, когда тебе пишут')}")
 t_voice = tile("nativeOpen('voice')", MIC, "${T('Расшифровка')}", "${T('Голос в текст: Telegyou')}")
 t_plugins = tile("nativeOpen('plugins')", PUZZLE, "${T('Плагины')}", "exteraGram")
+t_more = '''<div class="card row-card" data-tgy-route="more">
+        <div class="icon-badge" style="margin:0;">⚙️</div>
+        <div><div class="tile-title">${T('Ещё')}</div><p class="subtext">${T('Дополнительные настройки Telegyou')}</p></div>
+      </div>'''
 
 NEW = '''      <div class="grid-2">
         ''' + t_security + '''
@@ -69,9 +73,15 @@ NEW = '''      <div class="grid-2">
         ''' + t_voice + '''
       </div>
 
+      ''' + t_more + '''
+
       <!-- ''' + MARK + ''' -->'''
 
 h = h.replace(OLD, NEW, 1)
+old_deleted_tile = '<div class="tile-card" onclick="switchTab(1)">'
+if h.count(old_deleted_tile) != 1:
+    raise SystemExit("settingsmerge: tile «Удалённые» not found exactly once")
+h = h.replace(old_deleted_tile, '<div class="tile-card" data-tgy-route="tab:deleted">', 1)
 open(P, "w", encoding="utf-8").write(h)
 print("settingsmerge: плитки перенесены на главный экран")
 PY

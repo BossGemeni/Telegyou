@@ -96,6 +96,11 @@ patch(
                             drawable.setColorFilter(new PorterDuffColorFilter(dontApplyPeerColor(getThemedColor(Theme.key_actionBarDefaultIcon), false), PorterDuff.Mode.MULTIPLY));
                         }
                         detailCell.setImage(drawable, org.telegram.messenger.TelegyouLang.t("Показать дату подписки"));
+                        android.widget.ImageView calendarIcon = detailCell.getImageView();
+                        calendarIcon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+                        int calendarInset = AndroidUtilities.dp(7);
+                        calendarIcon.setPadding(calendarInset, calendarInset, calendarInset, calendarInset);
+                        calendarIcon.setTranslationY(AndroidUtilities.dp(5));
                         detailCell.setImageClickListener(v -> showTelegyouJoinDate());
                     } else if (containsGift) {
                         Drawable drawable = ContextCompat.getDrawable(detailCell.getContext(), R.drawable.msg_input_gift);""",
