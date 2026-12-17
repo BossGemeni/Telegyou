@@ -1,7 +1,7 @@
 #!/bin/bash
-# Telegyou: пункты нативной страницы «Все настройки» (TelegyouSettingsFragment)
-# переехали прямо на главный экран веб-страницы мода. Сама страница
-# «Все настройки» больше никуда не ведёт — до неё нельзя дойти из приложения.
+# Telegyou: основные плитки настроек вынесены на главный экран WebView.
+# Старый маршрут «Все настройки» оставляем рабочим для совместимости: его
+# могут вызывать старые assets, диплинки и сторонние переходы.
 set -e
 python3 - <<'PY'
 P = "TMessagesProj/src/main/assets/telegyou/index.html"
@@ -84,7 +84,9 @@ OLD = '''} else if ("more".equals(page)) {
                     presentFragment(new TelegyouSettingsFragment());
                 } else if ("archive".equals(page)) {'''
 
-NEW = '''} else if ("security".equals(page)) {
+NEW = '''} else if ("deleted".equals(page) || "deleted_messages".equals(page)) {
+                    presentFragment(new TelegyouSecurityFragment());
+                } else if ("security".equals(page)) {
                     presentFragment(new TelegyouSecurityFragment());
                 } else if ("appearance".equals(page)) {
                     presentFragment(new TelegyouLookFragment());
@@ -100,6 +102,8 @@ NEW = '''} else if ("security".equals(page)) {
                     presentFragment(new TelegyouDesignFragment.Voice());
                 } else if ("plugins".equals(page)) {
                     presentFragment(new TelegyouPluginsFragment());
+                } else if ("more".equals(page)) {
+                    presentFragment(new TelegyouSettingsFragment());
                 } else if ("archive".equals(page)) {'''
 
 if "security\".equals(page)" in s:
@@ -107,7 +111,7 @@ if "security\".equals(page)" in s:
 elif s.count(OLD) == 1:
     s = s.replace(OLD, NEW, 1)
     open(p, "w", encoding="utf-8").write(s)
-    print("settingsmerge: мост подключён, «Все настройки» больше никуда не ведёт")
+    print("settingsmerge: маршруты настроек подключены; legacy-маршрут more сохранён")
 else:
     raise SystemExit("settingsmerge: место моста не найдено")
 PY

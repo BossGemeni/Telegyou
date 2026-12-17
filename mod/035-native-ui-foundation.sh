@@ -1927,8 +1927,8 @@ public class TelegyouLookFragment extends TelegyouPage {
         // ---- иконка приложения
         list.addView(TelegyouUi.section(c, TelegyouLang.t("Иконка приложения")));
         LinearLayout iconCard = TelegyouUi.card(c);
-        iconCard.addView(TelegyouUi.arrowRow(c, "Сменить иконку",
-                TelegyouIconFragment.name(TelegyouIconFragment.currentIndex(c)),
+        iconCard.addView(TelegyouUi.arrowRow(c, TelegyouLang.t("Выбрать иконку приложения"),
+                TelegyouLang.t("Текущий вариант") + ": " + TelegyouIconFragment.name(TelegyouIconFragment.currentIndex(c)),
                 new TelegyouUi.OnClick() {
             @Override
             public void run() {

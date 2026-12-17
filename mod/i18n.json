@@ -1115,9 +1115,25 @@
   "First message",
   "Перше повідомлення"
  ],
+ "Переписка началась": [
+  "Conversation started",
+  "Переписка почалася"
+ ],
+ "Дата подписки на канал": [
+  "Channel join date",
+  "Дата підписки на канал"
+ ],
+ "Показать дату подписки": [
+  "Show join date",
+  "Показати дату підписки"
+ ],
  "Последнее сообщение": [
   "Last message",
   "Останнє повідомлення"
+ ],
+ "Счётчики и дата начала переписки берутся из сообщений, уже загруженных на этот телефон. Если старых сообщений нет в истории на устройстве, дата может быть позднее реального начала. Дата регистрации — примерная оценка по номеру ID.": [
+  "Counts and the conversation start date use messages already downloaded to this device. If older messages are missing from local history, the date may be later than the actual start. The registration date is an estimate based on the ID.",
+  "Лічильники й дата початку листування беруться з повідомлень, уже завантажених на цей пристрій. Якщо старих повідомлень немає в історії, дата може бути пізнішою за фактичний початок. Дата реєстрації — приблизна оцінка за ID."
  ],
  "Счётчики берутся из сообщений, которые уже загружены на этот телефон. Дата регистрации — примерная оценка по номеру ID. Рейтинг пользователей появится, когда у мода будет свой сервер.": [
   "Counters use messages already loaded on this phone. The registration date is a rough estimate by ID. User ratings will appear when the mod has its own server.",

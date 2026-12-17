@@ -94,6 +94,15 @@ without updating references. `late/` runs afterward, in its own lexical order.
 - `085-settings-layout.sh`)
 - `086-web-settings-features.sh`)
 - `087-request-12-integration.sh`)
+- `088-read-time-and-checkmarks.sh` — timestamps and read indicators
+- `089-message-summary.sh` — message summaries
+- `090-archive-edits-and-push.sh` — edit history in archive and notifications
+- `091-stability-and-seconds.sh` — stability fixes and seconds in timestamps
+- `092-settings-deeplinks.sh` — deep links to mod settings
+- `093-m3-expressive-overhaul.sh` — Material 3 Expressive styling
+- `094-password-shapes-and-seconds.sh` — password visuals and timestamp details
+- `095-archive-granular-settings.sh` — granular archive configuration
+- `096-channel-join-date.sh` — channel join date and profile navigation
 
 ## Late modules
 
