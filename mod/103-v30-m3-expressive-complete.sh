@@ -1390,45 +1390,84 @@ patch_once(
     "TelegyouPage M3 navigation bar color",
 )
 
-# 6d) GhostMode: O(1) in-memory volatile boolean cache for network request hot-path (ConnectionsManager)
-ghost_path = Path(MSG + "GhostMode.java")
-gs = ghost_path.read_text(encoding="utf-8")
-if "cLoaded" not in gs:
-    new_ghost = '''package org.telegram.messenger;
+# 6d) GhostMode: O(1) in-memory volatile boolean cache patched IN-PLACE
+#     (preserves IconGuard in init, refreshUi in markDeleted, afterSend, setKeepMine, takeKeepMine, selfStatus)
+patch_once(
+    MSG + "GhostMode.java",
+    "cLoaded",
+    """    public static boolean get(String key) {
+        try {
+            return prefs().getBoolean(key, true);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
 
-import android.content.Context;
-import android.content.SharedPreferences;
+    public static void set(String key, boolean value) {
+        try {
+            prefs().edit().putBoolean(key, value).apply();
+        } catch (Throwable ignored) {
+        }
+    }
 
-import org.telegram.tgnet.TLObject;
+    public static boolean keepDeleted() {
+        return get("keep_deleted");
+    }
 
-import java.util.HashSet;
-import java.util.Set;
+    private static synchronized void bump() {
+        try {
+            if (blockedCount < 0) {
+                blockedCount = prefs().getInt("blocked", 0);
+            }
+            blockedCount++;
+            prefs().edit().putInt("blocked", blockedCount).apply();
+        } catch (Throwable ignored) {
+        }
+    }
 
-/** Telegyou 3.0.0: O(1) cached GhostMode & deleted message protection. */
-public class GhostMode {
+    public static int blocked() {
+        try {
+            return prefs().getInt("blocked", 0);
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
 
-    private static final String PREFS = "telegyou";
-    private static Context appContext;
-    private static Set<String> deleted;
-    private static volatile int blockedCount = -1;
-
-    private static volatile boolean cLoaded;
+    /** true = этот запрос нельзя отправлять на сервер. */
+    public static boolean shouldBlock(TLObject request) {
+        if (request == null) {
+            return false;
+        }
+        String n = request.getClass().getName().toLowerCase().replace('$', '_').replace('.', '_');
+        boolean block = false;
+        if (n.contains("messages_readhistory") || n.contains("channels_readhistory")
+                || n.contains("readmessagecontents")) {
+            block = get("no_read");
+        } else if (n.contains("readstories") || n.contains("incrementstoryviews")) {
+            block = get("no_stories");
+        } else if (n.contains("messages_settyping")) {
+            block = get("no_typing");
+               } else if (n.contains("account_updatestatus")) {
+            if (get("no_online")) {
+                try {
+                    request.getClass().getField("offline").setBoolean(request, true);
+                } catch (Throwable ignored) {
+                }
+                bump();
+            }
+        }
+                if (block) {
+            bump();
+        }
+        return block;
+    }""",
+    """    private static volatile boolean cLoaded;
     private static volatile boolean cNoRead = true;
     private static volatile boolean cNoStories = true;
     private static volatile boolean cNoTyping = true;
     private static volatile boolean cNoOnline = true;
     private static volatile boolean cKeepDeleted = true;
     private static volatile boolean cKeepBurn = true;
-
-    public static void init(Context context) {
-        appContext = context;
-        ensureCache();
-    }
-
-    private static SharedPreferences prefs() {
-        Context c = appContext != null ? appContext : ApplicationLoader.applicationContext;
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
 
     private static void ensureCache() {
         if (cLoaded) {
@@ -1499,7 +1538,7 @@ public class GhostMode {
         return Math.max(0, blockedCount);
     }
 
-    /** Fast O(1) hot-path check on outgoing TLObject requests without lowercasing full class paths. */
+    /** Fast O(1) hot-path check on outgoing TLObject requests without full class-path normalization. */
     public static boolean shouldBlock(TLObject request) {
         if (request == null) {
             return false;
@@ -1508,15 +1547,15 @@ public class GhostMode {
         if (!cNoRead && !cNoStories && !cNoTyping && !cNoOnline) {
             return false;
         }
-        String simple = request.getClass().getSimpleName();
+        String n = request.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
         boolean block = false;
-        if (simple.contains("readHistory") || simple.contains("readMessageContents")) {
+        if (n.contains("readhistory") || n.contains("readmessagecontents")) {
             block = cNoRead;
-        } else if (simple.contains("readStories") || simple.contains("incrementStoryViews")) {
+        } else if (n.contains("readstories") || n.contains("incrementstoryviews")) {
             block = cNoStories;
-        } else if (simple.contains("setTyping")) {
+        } else if (n.contains("settyping")) {
             block = cNoTyping;
-        } else if (simple.contains("updateStatus")) {
+        } else if (n.contains("updatestatus")) {
             if (cNoOnline) {
                 try {
                     request.getClass().getField("offline").setBoolean(request, true);
@@ -1529,66 +1568,9 @@ public class GhostMode {
             bump();
         }
         return block;
-    }
-
-    private static synchronized Set<String> deletedSet() {
-        if (deleted == null) {
-            deleted = new HashSet<>();
-            try {
-                Set<String> saved = prefs().getStringSet("deleted_ids", null);
-                if (saved != null) {
-                    deleted.addAll(saved);
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-        return deleted;
-    }
-
-    private static String key(long channelId, int messageId) {
-        return channelId + "_" + messageId;
-    }
-
-    public static synchronized void markDeleted(long channelId, int messageId) {
-        Set<String> set = deletedSet();
-        if (set.add(key(channelId, messageId))) {
-            try {
-                prefs().edit().putStringSet("deleted_ids", new HashSet<>(set)).apply();
-            } catch (Throwable ignored) {
-            }
-        }
-    }
-
-    public static synchronized boolean isDeleted(long channelId, int messageId) {
-        return deletedSet().contains(key(channelId, messageId));
-    }
-
-    private static boolean keepMineFlag = false;
-
-    public static synchronized void setKeepMine(boolean value) {
-        keepMineFlag = value;
-    }
-
-    public static synchronized boolean takeKeepMine() {
-        boolean r = keepMineFlag;
-        keepMineFlag = false;
-        return r;
-    }
-
-    public static String selfStatus(String original) {
-        try {
-            if (get("no_online")) {
-                return "Онлайн?";
-            }
-        } catch (Throwable ignored) {
-        }
-        return original;
-    }
-}
-'''
-    ghost_path.write_text(to_ascii(new_ghost), encoding="ascii")
-    print("v30: GhostMode upgraded with O(1) volatile cache")
-
+    }""",
+    "GhostMode O(1) volatile cache in-place",
+)
 
 # ==============================================================================
 # 7) WebView Mod Settings (TelegyouWebFragment + assets/telegyou/index.html)

@@ -300,8 +300,8 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn('case "visual_gifts":', deep_link)
 
         v30 = read("mod/103-v30-m3-expressive-complete.sh")
-        for method in ("selfStatus(", "setKeepMine(", "takeKeepMine("):
-            self.assertIn(method, v30)
+        self.assertIn("GhostMode O(1) volatile cache in-place", v30)
+        self.assertNotIn("ghost_path.write_text", v30)
 
 
 if __name__ == "__main__":
