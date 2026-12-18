@@ -157,7 +157,7 @@ public class TelegyouReadTime {
             } else {
                 time = LocaleController.getInstance().getFormatterDay().format((long) readAtSec * 1000L);
             }
-            return " · " + TelegyouLang.t("проч.") + " " + time;
+            return " · " + time;
         } catch (Throwable t) {
             return "";
         }

@@ -76,6 +76,40 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn("boolean untouched = !last.anchored", garland)
         self.assertIn("activeHangEditor = null;", garland)
 
+    def test_read_receipt_time_does_not_append_the_word_proch(self):
+        read_time = read("mod/java/TelegyouReadTime.java")
+        self.assertIn('return " · " + time;', read_time)
+        self.assertNotIn('TelegyouLang.t("проч.")', read_time)
+
+    def test_deleted_message_mark_uses_svg_instead_of_emoji(self):
+        patch = read("mod/026-deleted-message-style.sh")
+        self.assertIn("labelWithSvg(Context context)", patch)
+        self.assertIn("TelegyouSvg.render", patch)
+        self.assertIn("labelWithSvg(getContext())", patch)
+        for emoji in ("🗑", "❌", "👻"):
+            self.assertNotIn(emoji, patch)
+
+    def test_release_note_gap_patch_adds_history_jump_and_hides_proxy_promo(self):
+        patch = read("mod/097-release-note-fixes.sh")
+        self.assertIn("jumpToDate(1);", patch)
+        self.assertIn('"Вернуться в начало"', patch)
+        self.assertIn("promoDialogType == PROMO_TYPE_PROXY", patch)
+        self.assertIn("promoDialogType != PROMO_TYPE_PROXY", patch)
+        archive = read("mod/java/TelegyouArchiveFragment.java")
+        self.assertIn("TelegyouArchiveFragment(long dialogId)", archive)
+        self.assertIn('item.optLong("dialog") == filteredDialogId', archive)
+        self.assertIn("new TelegyouArchiveFragment(dialog_id)", patch)
+        self.assertIn("TelegyouDeletedArchive.latest(filteredDialogId == 0 ? 300 : 5000)", archive)
+        self.assertIn("exclude-proxy-promo-unread-count", patch)
+
+    def test_more_settings_menu_has_search_and_proxy_probe_has_8_12_timeouts(self):
+        settings = read("mod/java/TelegyouSettingsFragment.java")
+        proxy_probe = read("mod/java/TelegyouFreeProxy.java")
+        self.assertIn('search.setHint("Поиск по настройкам")', settings)
+        self.assertIn("filterRows(s.toString())", settings)
+        self.assertIn("c.setConnectTimeout(8000)", proxy_probe)
+        self.assertIn("c.setReadTimeout(12000)", proxy_probe)
+
     def test_folder_chip_drawing_keeps_indicator_coordinates_as_floats(self):
         expressive = read("mod/java/TelegyouExpressive.java")
         module = read("mod/093-m3-expressive-overhaul.sh")

@@ -125,7 +125,7 @@ public class TelegyouFreeProxy {
             try {
                 c = (HttpURLConnection) new URL(source).openConnection();
                 c.setConnectTimeout(8000);
-                c.setReadTimeout(8000);
+                c.setReadTimeout(12000);
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
                     String line;
                     int count = 0;

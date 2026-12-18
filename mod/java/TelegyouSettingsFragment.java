@@ -2,16 +2,24 @@ package org.telegram.ui;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.telegram.messenger.TelegyouTheme;
 
+import java.util.ArrayList;
+import java.util.Locale;
+
 /** Дополнительные настройки, которых нет на главном экране Telegyou. */
 public class TelegyouSettingsFragment extends TelegyouPage {
+
+    private final ArrayList<View> searchableRows = new ArrayList<>();
 
     @Override
     protected String pageTitle() {
@@ -24,6 +32,7 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(14), TelegyouUi.dp(16), TelegyouUi.dp(14));
         row.setBackground(TelegyouUi.glass(22));
+        row.setTag((title + " " + subtitle).toLowerCase(Locale.ROOT));
         row.addView(TelegyouUi.iconBox(c, icon, 44));
 
         LinearLayout text = new LinearLayout(c);
@@ -53,12 +62,47 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         lp.rightMargin = TelegyouUi.dp(16);
         lp.topMargin = TelegyouUi.dp(10);
         list.addView(tile, lp);
+        searchableRows.add(tile);
+    }
+
+    private void filterRows(String rawQuery) {
+        String query = rawQuery == null ? "" : rawQuery.trim().toLowerCase(Locale.ROOT);
+        for (View row : searchableRows) {
+            Object tag = row.getTag();
+            String haystack = tag instanceof String ? (String) tag : "";
+            row.setVisibility(query.isEmpty() || haystack.contains(query) ? View.VISIBLE : View.GONE);
+        }
     }
 
     @Override
     protected void build(final Context c, LinearLayout list) {
         TelegyouTheme.touch();
+        searchableRows.clear();
         list.addView(TelegyouUi.section(c, "Дополнительные настройки"));
+
+        EditText search = new EditText(c);
+        search.setSingleLine(true);
+        search.setTextSize(15);
+        search.setTextColor(Color.WHITE);
+        search.setHintTextColor(0x99FFFFFF);
+        search.setHint("Поиск по настройкам");
+        search.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(12), TelegyouUi.dp(16), TelegyouUi.dp(12));
+        search.setBackground(TelegyouUi.glass(18));
+        LinearLayout.LayoutParams searchLp = TelegyouUi.matchWrap();
+        searchLp.leftMargin = TelegyouUi.dp(16);
+        searchLp.rightMargin = TelegyouUi.dp(16);
+        searchLp.bottomMargin = TelegyouUi.dp(4);
+        list.addView(search, searchLp);
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterRows(s.toString());
+            }
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
 
         addTile(c, list, tile(c, TelegyouUi.CALENDAR, "Показатель даты",
                 "Подписка, вход в чат и начало переписки", () ->
