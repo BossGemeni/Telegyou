@@ -102,6 +102,16 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn("TelegyouDeletedArchive.latest(filteredDialogId == 0 ? 300 : 5000)", archive)
         self.assertIn("exclude-proxy-promo-unread-count", patch)
 
+    def test_nft_style_avatar_decoration_is_device_only_and_owner_only(self):
+        decoration = read("mod/java/TelegyouLocalAvatarDecoration.java")
+        patch = read("mod/098-local-avatar-decoration.sh")
+        self.assertIn('getSharedPreferences(PREFS, Context.MODE_PRIVATE)', decoration)
+        self.assertNotIn("ConnectionsManager", decoration)
+        self.assertNotIn("sendRequest", decoration)
+        self.assertIn("userId == getUserConfig().getClientUserId()", patch)
+        self.assertIn("не реальный NFT", patch)
+        self.assertIn("0x7e40", patch)
+
     def test_more_settings_menu_has_search_and_proxy_probe_has_8_12_timeouts(self):
         settings = read("mod/java/TelegyouSettingsFragment.java")
         proxy_probe = read("mod/java/TelegyouFreeProxy.java")
