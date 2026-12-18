@@ -1562,6 +1562,28 @@ public class GhostMode {
     public static synchronized boolean isDeleted(long channelId, int messageId) {
         return deletedSet().contains(key(channelId, messageId));
     }
+
+    private static boolean keepMineFlag = false;
+
+    public static synchronized void setKeepMine(boolean value) {
+        keepMineFlag = value;
+    }
+
+    public static synchronized boolean takeKeepMine() {
+        boolean r = keepMineFlag;
+        keepMineFlag = false;
+        return r;
+    }
+
+    public static String selfStatus(String original) {
+        try {
+            if (get("no_online")) {
+                return "Онлайн?";
+            }
+        } catch (Throwable ignored) {
+        }
+        return original;
+    }
 }
 '''
     ghost_path.write_text(to_ascii(new_ghost), encoding="ascii")

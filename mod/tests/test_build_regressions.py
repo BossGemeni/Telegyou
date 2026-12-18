@@ -299,6 +299,10 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn("Collections.synchronizedSet", banner_net)
         self.assertIn('case "visual_gifts":', deep_link)
 
+        v30 = read("mod/103-v30-m3-expressive-complete.sh")
+        for method in ("selfStatus(", "setKeepMine(", "takeKeepMine("):
+            self.assertIn(method, v30)
+
 
 if __name__ == "__main__":
     unittest.main()
