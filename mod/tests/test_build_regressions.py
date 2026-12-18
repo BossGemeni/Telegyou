@@ -221,6 +221,51 @@ class BuildRegressionTest(unittest.TestCase):
             module,
         )
 
+    def test_v30_m3_expressive_sliders_button_groups_and_changelog(self):
+        props = read("gradle.properties")
+        expressive = read("mod/java/TelegyouExpressive.java")
+        design_frag = read("mod/java/TelegyouDesignFragment.java")
+        v30 = read("mod/103-v30-m3-expressive-complete.sh")
+
+        self.assertIn("APP_VERSION_NAME=3.0.0", props)
+        self.assertIn("APP_VERSION_CODE=7374", props)
+
+        # M3 Sliders everywhere + zero-allocation list card sorting
+        self.assertIn("class M3SliderView extends View", expressive)
+        self.assertIn("drawM3SliderFull(", expressive)
+        self.assertIn("drawM3SlideChoose(", expressive)
+        self.assertNotIn("Arrays.sort", expressive)
+        self.assertNotIn("android.widget.SeekBar", design_frag)
+        self.assertIn("M3SliderView", design_frag)
+        for target in (
+            "Components/SeekBarView.java",
+            "Cells/SlideIntChooseView.java",
+            "Components/SlideChooseView.java",
+            "Components/SeekBar.java",
+            "Components/PhotoEditorSeekBar.java",
+            "Components/VideoSeekBarView.java",
+            "Components/VideoPlayerSeekBar.java",
+            "ActionBar/ActionBarMenuSlider.java",
+            "TelegyouLookFragment.java",
+            "TelegyouMarksFragment.java",
+        ):
+            self.assertIn(target, v30)
+
+        # Connected Button Groups + localized tab labels + '+' folder addition
+        self.assertIn("drawConnectedMainTabs(", expressive)
+        self.assertIn("drawConnectedFolderBar(", expressive)
+        self.assertIn("class ConnectedButtonGroupView extends View", expressive)
+        self.assertIn("buildCookie12Path(", expressive)
+        self.assertIn("resolveTabTitle(", expressive)
+        self.assertIn("AddFolderView", v30)
+        self.assertIn("setOnAddFolderClick", v30)
+        for key in ("MainTabsChats", "MainTabsContacts", "MainTabsCalls", "MainTabsProfile", "MainTabsSettings", "NewsTitle"):
+            self.assertIn(key, v30)
+
+        # Version 3.0.0 + combined What's New (preserving 2.3.0 notes)
+        self.assertIn("Что нового · 3.0.0", v30)
+        self.assertIn("localStorage.setItem('telegyou_whats_new_version','3.0.0')", v30)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,13 +23,12 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
-
-import androidx.core.graphics.PathParser;
 
 public class TelegyouSettingsActivity extends Activity {
 
@@ -53,7 +52,7 @@ public class TelegyouSettingsActivity extends Activity {
                     "M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z"},
     };
 
-    private int surface, onSurface, onSurfaceVariant, primary, onPrimary, outlineVariant, container;
+    private int surface, surfaceLow, onSurface, onSurfaceVariant, primary, onPrimary, primaryContainer, onPrimaryContainer, outlineVariant, container;
     private TextView info;
 
     @Override
@@ -65,49 +64,77 @@ public class TelegyouSettingsActivity extends Activity {
         GhostMode.init(getApplicationContext());
         initColors();
         try {
-            getWindow().setStatusBarColor(surface);
-            getWindow().setNavigationBarColor(surface);
+            getWindow().setStatusBarColor(surfaceLow);
+            getWindow().setNavigationBarColor(surfaceLow);
         } catch (Throwable ignored) {
         }
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(surface);
+        root.setBackgroundColor(surfaceLow);
         root.setFitsSystemWindows(true);
 
-        // верхняя панель
+        // M3 Expressive Top App Bar
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(12), dp(6), dp(16), dp(6));
+
+        FrameLayout backWrap = new FrameLayout(this);
+        GradientDrawable backBg = new GradientDrawable();
+        backBg.setColor(container);
+        backBg.setCornerRadius(dp(22));
+        backWrap.setBackground(backBg);
         ImageView back = new ImageView(this);
         back.setImageDrawable(new PathIcon(ARROW, onSurface));
-        back.setPadding(dp(16), dp(16), dp(16), dp(16));
-        back.setOnClickListener(v -> finish());
-        bar.addView(back, new LinearLayout.LayoutParams(dp(56), dp(56)));
-        TextView title = text("Telegyou", 22, onSurface, true);
-        bar.addView(title);
+        back.setPadding(dp(10), dp(10), dp(10), dp(10));
+        backWrap.addView(back, new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER));
+        backWrap.setOnClickListener(v -> finish());
+        bar.addView(backWrap, new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        TextView title = text("Telegyou 3.0.0", 22, onSurface, true);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.leftMargin = dp(14);
+        bar.addView(title, tlp);
         root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(0, 0, 0, dp(24));
 
-        // карточка с информацией
+        // Hero M3 Expressive Card with 12-Sided Cookie
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(20), dp(16), dp(20), dp(16));
+        card.setPadding(dp(20), dp(18), dp(20), dp(18));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(container);
+        bg.setColor(primaryContainer);
         bg.setCornerRadius(dp(24));
         card.setBackground(bg);
-        info = text("", 15, onSurface, false);
-        card.addView(info);
+
+        LinearLayout heroTop = new LinearLayout(this);
+        heroTop.setOrientation(LinearLayout.HORIZONTAL);
+        heroTop.setGravity(Gravity.CENTER_VERTICAL);
+
+        FrameLayout cookieBox = new FrameLayout(this);
+        View cookie = TelegyouExpressive.createCookie12Backdrop(this, 48);
+        cookieBox.addView(cookie, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER));
+        ImageView sp = new ImageView(this);
+        sp.setImageDrawable(new PathIcon(TelegyouExpressive.SVG_SPARKLES, primary));
+        cookieBox.addView(sp, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        heroTop.addView(cookieBox, new LinearLayout.LayoutParams(dp(48), dp(48)));
+
+        info = text("", 14, onPrimaryContainer, false);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        ilp.leftMargin = dp(14);
+        heroTop.addView(info, ilp);
+        card.addView(heroTop);
 
         TextView refresh = text("Обновить значки", 14, onPrimary, true);
         refresh.setGravity(Gravity.CENTER);
-        refresh.setPadding(dp(20), dp(10), dp(20), dp(10));
+        refresh.setPadding(dp(22), dp(11), dp(22), dp(11));
         GradientDrawable pill = new GradientDrawable();
         pill.setColor(primary);
-        pill.setCornerRadius(dp(40));
+        pill.setCornerRadius(dp(999));
         refresh.setBackground(pill);
         refresh.setOnClickListener(v -> {
             BadgeManager.forceRefresh();
@@ -116,28 +143,34 @@ public class TelegyouSettingsActivity extends Activity {
         });
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rp.topMargin = dp(12);
+        rp.topMargin = dp(14);
         card.addView(refresh, rp);
 
         LinearLayout.LayoutParams cardP = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardP.setMargins(dp(16), dp(8), dp(16), dp(12));
+        cardP.setMargins(dp(16), dp(8), dp(16), dp(14));
         content.addView(card, cardP);
 
+        // M3 Expressive Grouped List Cards (20dp outer, 4dp inner, 2dp vertical gap)
         for (int i = 0; i < ITEMS.length; i++) {
             String[] it = ITEMS[i];
-            content.addView(row(it[0], it[1], it[2], it[3]));
-            if (i < ITEMS.length - 1) {
-                View line = new View(this);
-                line.setBackgroundColor(outlineVariant);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
-                lp.setMargins(dp(16), 0, dp(16), 0);
-                content.addView(line, lp);
-            }
+            boolean first = (i == 0);
+            boolean last = (i == ITEMS.length - 1);
+            View r = row(it[0], it[1], it[2], it[3]);
+            float topR = dp(first ? 20 : 4);
+            float botR = dp(last ? 20 : 4);
+            GradientDrawable rbg = new GradientDrawable();
+            rbg.setColor(container);
+            rbg.setCornerRadii(new float[]{topR, topR, topR, topR, botR, botR, botR, botR});
+            r.setBackground(rbg);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.setMargins(dp(16), first ? 0 : dp(2), dp(16), 0);
+            content.addView(r, rlp);
         }
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -157,31 +190,47 @@ public class TelegyouSettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(24), dp(14), dp(24), dp(14));
-        row.setMinimumHeight(dp(76));
+        row.setPadding(dp(18), dp(14), dp(18), dp(14));
+        row.setMinimumHeight(dp(74));
 
+        FrameLayout icBox = new FrameLayout(this);
+        GradientDrawable icBg = new GradientDrawable();
+        icBg.setColor(primaryContainer);
+        icBg.setCornerRadius(dp(14));
+        icBox.setBackground(icBg);
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(new PathIcon(iconPath, primary));
-        row.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        icBox.addView(icon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        row.addView(icBox, new LinearLayout.LayoutParams(dp(42), dp(42)));
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(text(title, 16, onSurface, false));
-        col.addView(text(desc, 14, onSurfaceVariant, false));
+        col.addView(text(title, 16, onSurface, true));
+        col.addView(text(desc, 13, onSurfaceVariant, false));
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cp.leftMargin = dp(22);
+        cp.leftMargin = dp(14);
         cp.rightMargin = dp(12);
         row.addView(col, cp);
 
-        final Switch sw = new Switch(this);
-        sw.setChecked(GhostMode.get(key));
-        int[][] states = {{android.R.attr.state_checked}, new int[0]};
-        sw.setThumbTintList(new ColorStateList(states, new int[]{onPrimary, onSurfaceVariant}));
-        sw.setTrackTintList(new ColorStateList(states, new int[]{primary, outlineVariant}));
-        sw.setOnCheckedChangeListener((v, checked) -> GhostMode.set(key, checked));
-        row.addView(sw);
-        row.setOnClickListener(v -> sw.toggle());
+        if (TelegyouExpressive.design()) {
+            final org.telegram.ui.TelegyouUi.Sw sw = new org.telegram.ui.TelegyouUi.Sw(this, GhostMode.get(key));
+            row.addView(sw);
+            row.setOnClickListener(v -> {
+                boolean next = !sw.isChecked();
+                sw.setChecked(next, true);
+                GhostMode.set(key, next);
+            });
+        } else {
+            final Switch sw = new Switch(this);
+            sw.setChecked(GhostMode.get(key));
+            int[][] states = {{android.R.attr.state_checked}, new int[0]};
+            sw.setThumbTintList(new ColorStateList(states, new int[]{onPrimary, onSurfaceVariant}));
+            sw.setTrackTintList(new ColorStateList(states, new int[]{primary, outlineVariant}));
+            sw.setOnCheckedChangeListener((v, checked) -> GhostMode.set(key, checked));
+            row.addView(sw);
+            row.setOnClickListener(v -> sw.toggle());
+        }
         return row;
     }
 
@@ -192,7 +241,7 @@ public class TelegyouSettingsActivity extends Activity {
         } catch (Throwable ignored) {
         }
         String badge = BadgeManager.badgeOf(myId);
-        info.setText("Твой Telegram ID: " + myId + "\nТвой значок: "
+        info.setText("Telegram ID: " + myId + "\nЗначок: "
                 + (badge == null ? "нет" : BadgeManager.iconOf(badge) + " " + BadgeManager.labelOf(badge))
                 + "\nЗаблокировано запросов: " + GhostMode.blocked());
     }
@@ -212,55 +261,36 @@ public class TelegyouSettingsActivity extends Activity {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private int c(int res) {
-        return getResources().getColor(res, getTheme());
-    }
-
     private void initColors() {
-        boolean dark = (getResources().getConfiguration().uiMode
+        boolean sysDark = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        if (Build.VERSION.SDK_INT >= 31) {
-            if (dark) {
-                surface = c(android.R.color.system_neutral1_900);
-                onSurface = c(android.R.color.system_neutral1_100);
-                onSurfaceVariant = c(android.R.color.system_neutral2_200);
-                primary = c(android.R.color.system_accent1_200);
-                onPrimary = c(android.R.color.system_accent1_800);
-                outlineVariant = c(android.R.color.system_neutral2_700);
-                container = c(android.R.color.system_neutral1_800);
-            } else {
-                surface = c(android.R.color.system_neutral1_10);
-                onSurface = c(android.R.color.system_neutral1_900);
-                onSurfaceVariant = c(android.R.color.system_neutral2_700);
-                primary = c(android.R.color.system_accent1_600);
-                onPrimary = c(android.R.color.system_accent1_0);
-                outlineVariant = c(android.R.color.system_neutral2_200);
-                container = c(android.R.color.system_accent2_100);
-            }
-        } else {
-            surface = 0xFF121214;
-            onSurface = 0xFFEDEDF0;
-            onSurfaceVariant = 0xFFA0A0AA;
-            primary = 0xFFB79CFF;
-            onPrimary = 0xFF2A1A55;
-            outlineVariant = 0xFF3A3A42;
-            container = 0xFF1E1E24;
+        boolean dark = sysDark;
+        try {
+            dark = org.telegram.ui.ActionBar.Theme.isCurrentThemeDark();
+        } catch (Throwable ignored) {
         }
+        TelegyouExpressive.Palette pal = TelegyouExpressive.palette(dark);
+        surface = pal.surface;
+        surfaceLow = pal.surfaceContainerLow;
+        onSurface = pal.onSurface;
+        onSurfaceVariant = pal.onSurfaceVariant;
+        primary = pal.primary;
+        onPrimary = pal.onPrimary;
+        primaryContainer = pal.primaryContainer;
+        onPrimaryContainer = pal.onPrimaryContainer;
+        outlineVariant = pal.outlineVariant;
+        container = pal.card;
     }
 
-    /** Иконка из строки пути (сетка 24x24). */
+    /** Иконка из кэшированного SVG пути (сетка 24x24). */
     private static class PathIcon extends Drawable {
-        private Path path;
+        private final Path path;
         private final Path out = new Path();
         private final Matrix matrix = new Matrix();
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         PathIcon(String d, int color) {
-            try {
-                path = PathParser.createPathFromPathData(d);
-            } catch (Throwable t) {
-                path = null;
-            }
+            path = TelegyouExpressive.svgPath(d);
             paint.setColor(color);
         }
 
@@ -310,7 +340,7 @@ for ch in s:
         o -= 0x10000
         out.append("\\u%04x\\u%04x" % (0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF)))
 open(p, "w", encoding="ascii").write("".join(out))
-print("UI: экран настроек Material You готов")
+print("UI: экран настроек Material 3 Expressive 3.0.0 готов")
 PY
 
 # Поздние правки (после всех файлов мода): название и перевод интерфейса мода

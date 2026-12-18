@@ -13,10 +13,11 @@ import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.TelegyouExpressive;
 import org.telegram.messenger.TelegyouLang;
 import org.telegram.messenger.TelegyouTheme;
 
-/** Telegyou: общие детали новых страниц. */
+/** Telegyou 3.0.0: общие детали новых страниц с поддержкой Material 3 Expressive и SVG иконок. */
 public class TelegyouKit {
 
     /** Круглая аватарка Telegyou; нажатие — поворот. */
@@ -37,12 +38,9 @@ public class TelegyouKit {
         v.setClipToOutline(true);
         v.setElevation(TelegyouUi.dp(8));
         v.setContentDescription("Telegyou");
-        v.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View x) {
-                TelegyouUi.tick(x);
-                x.animate().rotationBy(360).setDuration(700).start();
-            }
+        v.setOnClickListener(x -> {
+            TelegyouUi.tick(x);
+            x.animate().rotationBy(360).setDuration(700).start();
         });
         return v;
     }
@@ -57,13 +55,19 @@ public class TelegyouKit {
         TextView t = new TextView(c);
         t.setText(l);
         t.setTextSize(17);
-        t.setTextColor(Color.WHITE);
         t.setTypeface(AndroidUtilities.bold());
         t.setGravity(Gravity.CENTER);
-        int[] colors = {0xFF7E57C2, 0xFF26A69A, 0xFF42A5F5, 0xFFEF6C00, 0xFFEC407A, 0xFF66BB6A};
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        g.setColor(colors[(int) (Math.abs(seed) % colors.length)]);
+        if (TelegyouExpressive.design()) {
+            TelegyouExpressive.Palette pal = TelegyouExpressive.palette();
+            g.setColor(pal.primaryContainer);
+            t.setTextColor(pal.onPrimaryContainer);
+        } else {
+            int[] colors = {0xFF7E57C2, 0xFF26A69A, 0xFF42A5F5, 0xFFEF6C00, 0xFFEC407A, 0xFF66BB6A};
+            g.setColor(colors[(int) (Math.abs(seed) % colors.length)]);
+            t.setTextColor(Color.WHITE);
+        }
         t.setBackground(g);
         return t;
     }
@@ -80,18 +84,19 @@ public class TelegyouKit {
         list.addView(v, p);
     }
 
-    /** Кнопка во всю ширину с боковыми отступами. */
+    /** Кнопка во всю ширину с боковыми отступами (M3 Filled Pill Button). */
     public static TextView button(Context c, String label, boolean danger, final TelegyouUi.OnClick click) {
-        TextView t = TelegyouUi.text(c, label, 17, danger ? 0xFFFEFEFF : TelegyouTheme.onAccent(), true);
+        boolean m3 = TelegyouExpressive.design();
+        TelegyouExpressive.Palette pal = TelegyouExpressive.palette();
+        int fg = danger ? 0xFFFEFEFF : (m3 ? pal.onPrimary : TelegyouTheme.onAccent());
+        TextView t = TelegyouUi.text(c, label, 16.5f, fg, true);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(16), TelegyouUi.dp(16), TelegyouUi.dp(16));
+        t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        t.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(15), TelegyouUi.dp(16), TelegyouUi.dp(15));
         t.setBackground(danger ? TelegyouUi.round(0xFFD32F2F, 999) : TelegyouUi.accentGrad(999));
-        t.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TelegyouUi.tick(v);
-                click.run();
-            }
+        t.setOnClickListener(v -> {
+            TelegyouUi.tick(v);
+            click.run();
         });
         TelegyouUi.press(t);
         LinearLayout.LayoutParams p = TelegyouUi.matchWrap();
@@ -103,18 +108,20 @@ public class TelegyouKit {
 
     /** Пустое состояние: большой значок, заголовок и пояснение. */
     public static View empty(Context c, String icon, String title, String sub) {
+        boolean m3 = TelegyouExpressive.design();
+        TelegyouExpressive.Palette pal = TelegyouExpressive.palette();
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(TelegyouUi.dp(28), TelegyouUi.dp(38), TelegyouUi.dp(28), TelegyouUi.dp(38));
         box.setBackground(TelegyouUi.glass(26));
         box.addView(TelegyouUi.iconBox(c, icon, 64));
-        TextView t = TelegyouUi.text(c, title, 19, Color.WHITE, true);
+        TextView t = TelegyouUi.text(c, title, 19, m3 ? pal.onSurface : Color.WHITE, true);
         t.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tp = TelegyouUi.matchWrap();
         tp.topMargin = TelegyouUi.dp(18);
         box.addView(t, tp);
-        TextView s = TelegyouUi.text(c, sub, 14, 0x99FFFFFF, false);
+        TextView s = TelegyouUi.text(c, sub, 14, m3 ? pal.onSurfaceVariant : 0x99FFFFFF, false);
         s.setGravity(Gravity.CENTER);
         s.setLineSpacing(0, 1.15f);
         LinearLayout.LayoutParams sp = TelegyouUi.matchWrap();
@@ -127,28 +134,21 @@ public class TelegyouKit {
         return box;
     }
 
-    /** Кнопка «три точки» справа вверху, напротив стрелки «назад». */
+    /** Кнопка «три точки» (SVG Material Symbols more_vert) справа вверху, напротив стрелки «назад». */
     public static View dots(FrameLayout root, final TelegyouUi.OnClick click) {
         Context c = root.getContext();
+        boolean m3 = TelegyouExpressive.design();
+        TelegyouExpressive.Palette pal = TelegyouExpressive.palette();
         FrameLayout b = new FrameLayout(c);
-        b.setBackground(TelegyouUi.glass(22));
-        TextView d = new TextView(c);
-        d.setText("⋮");
-        d.setTextSize(26);
-        d.setTextColor(Color.WHITE);
-        d.setTypeface(AndroidUtilities.bold());
-        d.setGravity(Gravity.CENTER);
-        d.setIncludeFontPadding(false);
-        b.addView(d, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(TelegyouUi.dp(48), TelegyouUi.dp(48), Gravity.TOP | Gravity.RIGHT);
+        b.setBackground(m3 ? TelegyouUi.round(pal.secondaryContainer, 22) : TelegyouUi.glass(22));
+        TelegyouUi.Icon more = new TelegyouUi.Icon(c, TelegyouExpressive.SVG_MORE, m3 ? pal.onSecondaryContainer : Color.WHITE);
+        b.addView(more, new FrameLayout.LayoutParams(TelegyouUi.dp(22), TelegyouUi.dp(22), Gravity.CENTER));
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(TelegyouUi.dp(44), TelegyouUi.dp(44), Gravity.TOP | Gravity.RIGHT);
         l.rightMargin = TelegyouUi.dp(14);
         l.topMargin = AndroidUtilities.statusBarHeight + TelegyouUi.dp(10);
-        b.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TelegyouUi.tick(v);
-                click.run();
-            }
+        b.setOnClickListener(v -> {
+            TelegyouUi.tick(v);
+            click.run();
         });
         TelegyouUi.press(b);
         root.addView(b, l);
@@ -160,12 +160,7 @@ public class TelegyouKit {
             org.telegram.ui.ActionBar.AlertDialog.Builder b = new org.telegram.ui.ActionBar.AlertDialog.Builder(f.getParentActivity());
             b.setTitle(TelegyouLang.t(title));
             b.setMessage(TelegyouLang.t(message));
-            b.setPositiveButton(TelegyouLang.t(ok), new org.telegram.ui.ActionBar.AlertDialog.OnButtonClickListener() {
-                @Override
-                public void onClick(org.telegram.ui.ActionBar.AlertDialog dialog, int which) {
-                    run.run();
-                }
-            });
+            b.setPositiveButton(TelegyouLang.t(ok), (dialog, which) -> run.run());
             b.setNegativeButton(TelegyouLang.t("Отмена"), null);
             f.showDialog(b.create());
         } catch (Throwable t) {
@@ -198,7 +193,7 @@ public class TelegyouKit {
                             cancel.setAction(MotionEvent.ACTION_CANCEL);
                             v.onTouchEvent(cancel);
                             cancel.recycle();
-                            v.setBackground(TelegyouUi.round(0xFFC62828, 22));
+                            v.setBackground(TelegyouUi.round(0xFFC62828, 20));
                         }
                         if (swiping) {
                             v.setTranslationX(Math.min(0, dx));
@@ -214,12 +209,7 @@ public class TelegyouKit {
                             v.setEnabled(false);
                             v.animate().translationX(-v.getWidth()).alpha(0f).setDuration(180).withEndAction(delete).start();
                         } else {
-                            v.animate().translationX(0).setDuration(180).withEndAction(new Runnable() {
-                                @Override
-                                public void run() {
-                                    v.setBackground(normal);
-                                }
-                            }).start();
+                            v.animate().translationX(0).setDuration(180).withEndAction(() -> v.setBackground(normal)).start();
                         }
                         return true;
                 }
