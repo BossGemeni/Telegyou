@@ -83,11 +83,15 @@ class BuildRegressionTest(unittest.TestCase):
 
     def test_deleted_message_mark_uses_svg_instead_of_emoji(self):
         patch = read("mod/026-deleted-message-style.sh")
+        final_style = read("mod/099-svg-deleted-message-label.sh")
         self.assertIn("labelWithSvg(Context context)", patch)
         self.assertIn("TelegyouSvg.render", patch)
         self.assertIn("labelWithSvg(getContext())", patch)
+        self.assertIn("labelWithSvg(Context context)", final_style)
+        self.assertIn("LABEL_NAMES.clone()", final_style)
         for emoji in ("🗑", "❌", "👻"):
             self.assertNotIn(emoji, patch)
+            self.assertNotIn(emoji, final_style)
 
     def test_release_note_gap_patch_adds_history_jump_and_hides_proxy_promo(self):
         patch = read("mod/097-release-note-fixes.sh")
