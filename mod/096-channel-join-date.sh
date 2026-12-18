@@ -64,7 +64,7 @@ if MARK not in s:
         }
         telegyouDateRequestStarted = true;
         if (userId != 0) {
-            if (!TelegyouDateDisplay.showPrivate() || userId == getUserConfig().getClientUserId()) {
+            if (!org.telegram.messenger.TelegyouDateDisplay.showPrivate() || userId == getUserConfig().getClientUserId()) {
                 return;
             }
             final long directDialogId = arguments.getLong("dialog_id", userId);
@@ -80,10 +80,10 @@ if MARK not in s:
         }
         if (ChatObject.isChannel(currentChat)) {
             if (currentChat.megagroup) {
-                if (!TelegyouDateDisplay.showGroups()) {
+                if (!org.telegram.messenger.TelegyouDateDisplay.showGroups()) {
                     return;
                 }
-            } else if (!TelegyouDateDisplay.showChannels()) {
+            } else if (!org.telegram.messenger.TelegyouDateDisplay.showChannels()) {
                 return;
             }
             final boolean isGroup = currentChat.megagroup;
@@ -101,7 +101,7 @@ if MARK not in s:
                     }));
             return;
         }
-        if (!TelegyouDateDisplay.showGroups()) {
+        if (!org.telegram.messenger.TelegyouDateDisplay.showGroups()) {
             return;
         }
         if (chatInfo == null || chatInfo.participants == null || chatInfo.participants.participants == null) {

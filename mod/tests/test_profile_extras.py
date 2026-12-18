@@ -21,6 +21,9 @@ class ProfileExtrasTest(unittest.TestCase):
         self.assertIn("onlineTextView.setMaxLines(2)", patch)
         self.assertNotIn("telegyouJoinDateRow", patch)
         self.assertNotIn("R.drawable.msg_calendar", patch)
+        self.assertIn("org.telegram.messenger.TelegyouDateDisplay.showPrivate()", patch)
+        self.assertIn("org.telegram.messenger.TelegyouDateDisplay.showGroups()", patch)
+        self.assertIn("org.telegram.messenger.TelegyouDateDisplay.showChannels()", patch)
         for title in ("Каналы и Telegram-каналы", "Общие чаты", "Личные сообщения"):
             self.assertIn(title, settings)
         for option in ("showChannels", "showGroups", "showPrivate"):
