@@ -29,6 +29,12 @@ public class TelegyouColors {
             0xFF000000, 0xFF111113, 0xFF1B1C1F, 0xFF070B1E, 0xFF1A080E, 0xFF06140D, 0xFF0F0828,
             0xFF05141C, 0xFF16100C, 0xFF241033, 0xFF0B2230, 0xFF2A0F18};
 
+    public static volatile int version = 0;
+    private static final String[] KEYS = {
+            "g0", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11"
+    };
+    private static final int[] GROUP_CACHE = new int[KEYS.length];
+    private static volatile boolean cacheLoaded;
     private static volatile SparseIntArray map;
     private static volatile int appBg;
     /** Защита от повторного входа: override вызывается изнутри Theme.getColor. */
@@ -47,23 +53,55 @@ public class TelegyouColors {
         return ApplicationLoader.applicationContext.getSharedPreferences("telegyou_colors", Context.MODE_PRIVATE);
     }
 
-    public static int get(int group) {
+    private static void ensureCache() {
+        if (cacheLoaded || ApplicationLoader.applicationContext == null) {
+            return;
+        }
         try {
-            return prefs().getInt("g" + group, 0);
-        } catch (Throwable t) {
-            return 0;
+            SharedPreferences p = prefs();
+            for (int i = 0; i < KEYS.length; i++) {
+                GROUP_CACHE[i] = p.getInt(KEYS[i], 0);
+            }
+            cacheLoaded = true;
+        } catch (Throwable ignored) {
         }
     }
 
+    public static int get(int group) {
+        if (group < 0 || group >= KEYS.length) {
+            return 0;
+        }
+        ensureCache();
+        return GROUP_CACHE[group];
+    }
+
     public static void set(int group, int color) {
-        prefs().edit().putInt("g" + group, color).apply();
+        if (group >= 0 && group < KEYS.length) {
+            ensureCache();
+            GROUP_CACHE[group] = color;
+            try {
+                prefs().edit().putInt(KEYS[group], color).apply();
+            } catch (Throwable ignored) {
+            }
+        }
+        version++;
         map = null;
+        TelegyouExpressive.invalidatePaletteCache();
         Theme.refreshThemeColors();
     }
 
     public static void reset() {
-        prefs().edit().clear().apply();
+        for (int i = 0; i < KEYS.length; i++) {
+            GROUP_CACHE[i] = 0;
+        }
+        cacheLoaded = true;
+        try {
+            prefs().edit().clear().apply();
+        } catch (Throwable ignored) {
+        }
+        version++;
         map = null;
+        TelegyouExpressive.invalidatePaletteCache();
         Theme.refreshThemeColors();
     }
 

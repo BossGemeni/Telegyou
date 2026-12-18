@@ -90,57 +90,93 @@ public class TelegyouSnow extends View {
         try { prefs().edit().putBoolean("snow_accum", on).apply(); } catch (Throwable ignored) { }
     }
 
+    private static volatile float cachedSpeed = -1f;
+    private static volatile float cachedSize = -1f;
+    private static volatile int cachedIntensity = -1;
+    private static volatile int cachedFps = -1;
+    private static volatile int cachedOpacity = -1;
+
     public static float snowSpeed() {
-        try { return Math.max(0.25f, Math.min(2.5f, prefs().getFloat("snow_speed", 1f))); }
-        catch (Throwable ignored) { return 1f; }
+        float s = cachedSpeed;
+        if (s < 0f) {
+            try { s = Math.max(0.25f, Math.min(2.5f, prefs().getFloat("snow_speed", 1f))); }
+            catch (Throwable ignored) { s = 1f; }
+            cachedSpeed = s;
+        }
+        return s;
     }
 
     public static void setSnowSpeed(float speed) {
-        try { prefs().edit().putFloat("snow_speed", Math.max(0.25f, Math.min(2.5f, speed))).apply(); }
+        float clamped = Math.max(0.25f, Math.min(2.5f, speed));
+        cachedSpeed = clamped;
+        try { prefs().edit().putFloat("snow_speed", clamped).apply(); }
         catch (Throwable ignored) { }
     }
 
     public static float snowSize() {
-        try { return Math.max(0.5f, Math.min(2.2f, prefs().getFloat("snow_size", 1f))); }
-        catch (Throwable ignored) { return 1f; }
+        float s = cachedSize;
+        if (s < 0f) {
+            try { s = Math.max(0.5f, Math.min(2.2f, prefs().getFloat("snow_size", 1f))); }
+            catch (Throwable ignored) { s = 1f; }
+            cachedSize = s;
+        }
+        return s;
     }
 
     public static void setSnowSize(float size) {
-        try { prefs().edit().putFloat("snow_size", Math.max(0.5f, Math.min(2.2f, size))).apply(); }
+        float clamped = Math.max(0.5f, Math.min(2.2f, size));
+        cachedSize = clamped;
+        try { prefs().edit().putFloat("snow_size", clamped).apply(); }
         catch (Throwable ignored) { }
     }
 
     public static int snowIntensity() {
-        int value;
-        try { value = Math.max(15, Math.min(COUNT, prefs().getInt("snow_intensity", 55))); }
-        catch (Throwable ignored) { value = 55; }
+        int value = cachedIntensity;
+        if (value < 0) {
+            try { value = Math.max(15, Math.min(COUNT, prefs().getInt("snow_intensity", 55))); }
+            catch (Throwable ignored) { value = 55; }
+            cachedIntensity = value;
+        }
         return org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? Math.min(15, value) : value;
     }
 
     public static void setSnowIntensity(int count) {
-        try { prefs().edit().putInt("snow_intensity", Math.max(15, Math.min(COUNT, count))).apply(); }
+        int clamped = Math.max(15, Math.min(COUNT, count));
+        cachedIntensity = clamped;
+        try { prefs().edit().putInt("snow_intensity", clamped).apply(); }
         catch (Throwable ignored) { }
     }
 
     public static int snowFps() {
-        int value;
-        try { value = prefs().getInt("snow_fps", 30); } catch (Throwable ignored) { value = 30; }
-        if (value != 24 && value != 30 && value != 60 && value != 90 && value != 120) value = 30;
+        int value = cachedFps;
+        if (value < 0) {
+            try { value = prefs().getInt("snow_fps", 30); } catch (Throwable ignored) { value = 30; }
+            if (value != 24 && value != 30 && value != 60 && value != 90 && value != 120) value = 30;
+            cachedFps = value;
+        }
         return org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? Math.min(24, value) : value;
     }
 
     public static void setSnowFps(int fps) {
         if (fps != 24 && fps != 30 && fps != 60 && fps != 90 && fps != 120) fps = 30;
+        cachedFps = fps;
         try { prefs().edit().putInt("snow_fps", fps).apply(); } catch (Throwable ignored) { }
     }
 
     public static int snowOpacity() {
-        try { return Math.max(0, Math.min(100, prefs().getInt("snow_opacity", 100))); }
-        catch (Throwable ignored) { return 100; }
+        int op = cachedOpacity;
+        if (op < 0) {
+            try { op = Math.max(0, Math.min(100, prefs().getInt("snow_opacity", 100))); }
+            catch (Throwable ignored) { op = 100; }
+            cachedOpacity = op;
+        }
+        return op;
     }
 
     public static void setSnowOpacity(int opacity) {
-        try { prefs().edit().putInt("snow_opacity", Math.max(0, Math.min(100, opacity))).apply(); }
+        int clamped = Math.max(0, Math.min(100, opacity));
+        cachedOpacity = clamped;
+        try { prefs().edit().putInt("snow_opacity", clamped).apply(); }
         catch (Throwable ignored) { }
     }
 

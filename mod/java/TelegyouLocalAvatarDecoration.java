@@ -14,8 +14,14 @@ public final class TelegyouLocalAvatarDecoration extends View {
 
     private static final String PREFS = "telegyou_local_avatar_decoration";
     private static final int[] AURORA = {0xFFDBB8FF, 0xFF8E4DDB, 0xFF6A36B7, 0xFFFFC8F0, 0xFFDBB8FF};
+    private static final int[] CROWN_COLORS = {0xFF8B61FF, 0xFF54E4ED, 0xFFED7AD4, 0xFF8B61FF};
+    private static final int[] SELECTED_CACHE = {-1, -1, -1, -1, -1, -1, -1, -1};
     private final int account;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path diamondPath = new Path();
+    private SweepGradient cachedAuroraShader;
+    private SweepGradient cachedCrownShader;
+    private float shaderCx = -1f, shaderCy = -1f;
 
     public TelegyouLocalAvatarDecoration(Context context, int account) {
         super(context);
@@ -32,16 +38,30 @@ public final class TelegyouLocalAvatarDecoration extends View {
     }
 
     public static int selected(int account) {
+        if (account >= 0 && account < SELECTED_CACHE.length) {
+            int c = SELECTED_CACHE[account];
+            if (c >= 0) {
+                return c;
+            }
+        }
         try {
-            return Math.max(0, Math.min(3, prefs().getInt("style_" + account, 0)));
+            int v = Math.max(0, Math.min(3, prefs().getInt("style_" + account, 0)));
+            if (account >= 0 && account < SELECTED_CACHE.length) {
+                SELECTED_CACHE[account] = v;
+            }
+            return v;
         } catch (Throwable ignored) {
             return 0;
         }
     }
 
     public static void select(int account, int style) {
+        int clamped = Math.max(0, Math.min(3, style));
+        if (account >= 0 && account < SELECTED_CACHE.length) {
+            SELECTED_CACHE[account] = clamped;
+        }
         try {
-            prefs().edit().putInt("style_" + account, Math.max(0, Math.min(3, style))).apply();
+            prefs().edit().putInt("style_" + account, clamped).apply();
         } catch (Throwable ignored) {
         }
     }
@@ -65,13 +85,13 @@ public final class TelegyouLocalAvatarDecoration extends View {
         paint.setColor(color);
         canvas.save();
         canvas.rotate(rotation, x, y);
-        Path diamond = new Path();
-        diamond.moveTo(x, y - radius);
-        diamond.lineTo(x + radius * .68f, y);
-        diamond.lineTo(x, y + radius);
-        diamond.lineTo(x - radius * .68f, y);
-        diamond.close();
-        canvas.drawPath(diamond, paint);
+        diamondPath.rewind();
+        diamondPath.moveTo(x, y - radius);
+        diamondPath.lineTo(x + radius * .68f, y);
+        diamondPath.lineTo(x, y + radius);
+        diamondPath.lineTo(x - radius * .68f, y);
+        diamondPath.close();
+        canvas.drawPath(diamondPath, paint);
         canvas.restore();
     }
 
@@ -85,6 +105,12 @@ public final class TelegyouLocalAvatarDecoration extends View {
         float cx = getWidth() * .5f;
         float cy = getHeight() * .5f;
         float radius = Math.min(getWidth(), getHeight()) * .465f;
+        if (cx != shaderCx || cy != shaderCy) {
+            shaderCx = cx;
+            shaderCy = cy;
+            cachedAuroraShader = null;
+            cachedCrownShader = null;
+        }
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
@@ -98,7 +124,10 @@ public final class TelegyouLocalAvatarDecoration extends View {
 
         if (style == 1) {
             paint.setStrokeWidth(Math.max(1f, radius * .022f));
-            paint.setShader(new SweepGradient(cx, cy, AURORA, null));
+            if (cachedAuroraShader == null) {
+                cachedAuroraShader = new SweepGradient(cx, cy, AURORA, null);
+            }
+            paint.setShader(cachedAuroraShader);
             canvas.drawCircle(cx, cy, radius * .90f, paint);
             paint.setShader(null);
             for (int i = 0; i < 8; i++) {
@@ -121,7 +150,10 @@ public final class TelegyouLocalAvatarDecoration extends View {
         } else {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1f, radius * .02f));
-            paint.setShader(new SweepGradient(cx, cy, new int[]{0xFF8B61FF, 0xFF54E4ED, 0xFFED7AD4, 0xFF8B61FF}, null));
+            if (cachedCrownShader == null) {
+                cachedCrownShader = new SweepGradient(cx, cy, CROWN_COLORS, null);
+            }
+            paint.setShader(cachedCrownShader);
             canvas.drawCircle(cx, cy, radius * .85f, paint);
             paint.setShader(null);
             for (int i = 0; i < 5; i++) {

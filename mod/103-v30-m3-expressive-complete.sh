@@ -432,6 +432,7 @@ patch_once(
     "        return hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();\n"
     "    }\n",
     "    private int telegyouStringRes;\n"
+    "    private String telegyouLastLang;\n"
     "    public float getTelegyouSelectedFactor() {\n"
     "        return hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();\n"
     "    }\n"
@@ -455,6 +456,7 @@ patch_once(
     "        tab.textView.setText(LocaleController.getString(stringRes));\n"
     "        tab.checkPlayAnimation(false);\n",
     "        tab.telegyouStringRes = stringRes;\n"
+    "        tab.telegyouLastLang = org.telegram.messenger.TelegyouExpressive.currentLangKey();\n"
     "        tab.textView.setText(org.telegram.messenger.TelegyouExpressive.resolveTabTitle(stringRes, LocaleController.getString(stringRes)));\n"
     "        tab.checkPlayAnimation(false);\n",
     "GlassTabView.createMainTab localized title resolution",
@@ -469,6 +471,7 @@ patch_once(
     "    public static GlassTabView createAvatar(Context context, Theme.ResourcesProvider resourcesProvider, int currentAccount, @StringRes int stringRes) {\n"
     "        GlassTabView tab = new GlassTabView(context);\n"
     "        tab.telegyouStringRes = stringRes;\n"
+    "        tab.telegyouLastLang = org.telegram.messenger.TelegyouExpressive.currentLangKey();\n"
     "        tab.textView.setText(org.telegram.messenger.TelegyouExpressive.resolveTabTitle(stringRes, LocaleController.getString(stringRes))); // telegyou:v30-avatar-title\n",
     "GlassTabView.createAvatar localized title resolution",
 )
@@ -481,9 +484,13 @@ patch_once(
     "        final int colorText = ColorUtils.blendARGB(colorDefault, colorSelectedText, isSelectedAnimator.getFloatValue());\n",
     "    private void applyColors() {\n"
     "        if (telegyouStringRes != 0) {\n"
-    "            CharSequence resolved = org.telegram.messenger.TelegyouExpressive.resolveTabTitle(telegyouStringRes, LocaleController.getString(telegyouStringRes));\n"
-    "            if (!TextUtils.equals(textView.getText(), resolved)) {\n"
-    "                textView.setText(resolved);\n"
+    "            String curLang = org.telegram.messenger.TelegyouExpressive.currentLangKey();\n"
+    "            if (!TextUtils.equals(telegyouLastLang, curLang)) {\n"
+    "                telegyouLastLang = curLang;\n"
+    "                CharSequence resolved = org.telegram.messenger.TelegyouExpressive.resolveTabTitle(telegyouStringRes, LocaleController.getString(telegyouStringRes));\n"
+    "                if (!TextUtils.equals(textView.getText(), resolved)) {\n"
+    "                    textView.setText(resolved);\n"
+    "                }\n"
     "            }\n"
     "        }\n"
     "        final boolean m3Group = telegyouStringRes != 0 && org.telegram.messenger.TelegyouExpressive.useConnectedTabs();\n"
@@ -587,11 +594,12 @@ patch_once(
     }
 
     public class TabView extends View {
+        private int telegyouEmojiColor = Integer.MIN_VALUE;
 """,
     "FilterTabsView AddFolderView class",
 )
 
-# TabView: contrast-matched text & unread badge on Connected Button Group segments
+# TabView: contrast-matched text & unread badge on Connected Button Group segments (zero per-frame ColorFilter allocs)
 patch_once(
     UI + "Components/FilterTabsView.java",
     "TelegyouExpressive.folderTextColor",
@@ -602,7 +610,11 @@ patch_once(
     "                telegyouFolderSel = org.telegram.messenger.TelegyouExpressive.folderSelectionFactor(currentPosition, tabs.size(), FilterTabsView.this.currentPosition, previousPosition, manualScrollingToPosition, animatingIndicatorProgress, animatingIndicator);\n"
     "                textPaint.setColor(org.telegram.messenger.TelegyouExpressive.folderTextColor(telegyouFolderSel));\n"
     "            }\n"
-    "            emojiColorFilter = new PorterDuffColorFilter(textPaint.getColor(), PorterDuff.Mode.SRC_IN);\n",
+    "            int telegyouCurTextCol = textPaint.getColor();\n"
+    "            if (emojiColorFilter == null || telegyouEmojiColor != telegyouCurTextCol) {\n"
+    "                telegyouEmojiColor = telegyouCurTextCol;\n"
+    "                emojiColorFilter = new PorterDuffColorFilter(telegyouCurTextCol, PorterDuff.Mode.SRC_IN);\n"
+    "            }\n",
     "FilterTabsView.TabView Connected Button Group text contrast",
 )
 
@@ -1004,13 +1016,288 @@ patch_once(
 # 6) Deep Performance Optimizations + Mod Foundation M3 Polish + Version 3.0.0
 # ==============================================================================
 
-# 6a) TelegyouTheme: bump VERSION to "Telegyou 3.0.0"
+# 6a) TelegyouTheme: bump VERSION to "Telegyou 3.0.0", eliminate slow JNI Resources.getIdentifier("system_accent1_500"),
+#     and cache accent/bg/glass per TelegyouTheme.version!
 patch_once(
     MSG + "TelegyouTheme.java",
     '"Telegyou 3.0.0"',
     '    public static final String VERSION = "Telegyou 2.3.0";',
     '    public static final String VERSION = "Telegyou 3.0.0";',
     "TelegyouTheme VERSION 3.0.0",
+)
+
+patch_once(
+    MSG + "TelegyouTheme.java",
+    "telegyou:v30-fast-theme-cache",
+    """    public static int accentIndex() {
+        try {
+            return clamp(prefs().getInt("accent", 0), ACCENTS.length);
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    public static boolean accentAuto() {
+        try {
+            return prefs().getBoolean("accent_auto", true);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    public static void setAccentAuto(boolean on) {
+        try {
+            prefs().edit().putBoolean("accent_auto", on).apply();
+        } catch (Throwable ignored) {
+        }
+        version++;
+        TelegyouDesignSwitch.version++;
+    }
+
+    /** Акцент, подходящий текущей теме (тёмная/светлая). */
+    public static int autoAccent() {
+        try {
+            android.content.res.Resources res = ApplicationLoader.applicationContext.getResources();
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                int id = res.getIdentifier("system_accent1_500", "color", "android");
+                if (id != 0) {
+                    return res.getColor(id, ApplicationLoader.applicationContext.getTheme());
+                }
+            }
+            boolean dark = (res.getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            return dark ? 0xFF9B5CFF : 0xFF38BDF8;
+        } catch (Throwable t) {
+            return ACCENTS[0];
+        }
+    }""",
+    """    private static volatile int cVer = Integer.MIN_VALUE;
+    private static volatile int cAccentIdx;
+    private static volatile boolean cAccentAuto = true;
+    private static volatile int cBgIdx;
+    private static volatile boolean cGlass = true;
+
+    private static void syncCache() { // telegyou:v30-fast-theme-cache
+        int v = version;
+        if (cVer == v || ApplicationLoader.applicationContext == null) {
+            return;
+        }
+        try {
+            SharedPreferences p = prefs();
+            cAccentIdx = clamp(p.getInt("accent", 0), ACCENTS.length);
+            cAccentAuto = p.getBoolean("accent_auto", true);
+            cBgIdx = clamp(p.getInt("bg", 0), BGS.length);
+            cGlass = p.getBoolean("glass", true);
+            cVer = v;
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static int accentIndex() {
+        syncCache();
+        return cAccentIdx;
+    }
+
+    public static boolean accentAuto() {
+        syncCache();
+        return cAccentAuto;
+    }
+
+    public static void setAccentAuto(boolean on) {
+        try {
+            prefs().edit().putBoolean("accent_auto", on).apply();
+        } catch (Throwable ignored) {
+        }
+        version++;
+        TelegyouDesignSwitch.version++;
+    }
+
+    /** Акцент, подходящий текущей теме (тёмная/светлая) без медленного JNI Resources.getIdentifier. */
+    public static int autoAccent() {
+        try {
+            Context ctx = ApplicationLoader.applicationContext;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                return ctx.getColor(android.R.color.system_accent1_500);
+            }
+            boolean dark = (ctx.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            return dark ? 0xFF9B5CFF : 0xFF38BDF8;
+        } catch (Throwable t) {
+            return ACCENTS[0];
+        }
+    }""",
+    "TelegyouTheme O(1) volatile cache & direct system_accent1_500 lookup",
+)
+
+patch_once(
+    MSG + "TelegyouTheme.java",
+    "telegyou:v30-fast-bg-glass",
+    """    public static int bgIndex() {
+        try {
+            return clamp(prefs().getInt("bg", 0), BGS.length);
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    public static void setBgIndex(int i) {
+        try {
+            prefs().edit().putInt("bg", clamp(i, BGS.length)).apply();
+        } catch (Throwable ignored) {
+        }
+        version++;
+        TelegyouDesignSwitch.version++;
+    }
+
+    public static int bgColor() {
+        return BGS[bgIndex()];
+    }
+
+    public static boolean glass() {
+        try {
+            return prefs().getBoolean("glass", true);
+        } catch (Throwable t) {
+            return true;
+        }
+    }""",
+    """    public static int bgIndex() { // telegyou:v30-fast-bg-glass
+        syncCache();
+        return cBgIdx;
+    }
+
+    public static void setBgIndex(int i) {
+        try {
+            prefs().edit().putInt("bg", clamp(i, BGS.length)).apply();
+        } catch (Throwable ignored) {
+        }
+        version++;
+        TelegyouDesignSwitch.version++;
+    }
+
+    public static int bgColor() {
+        return BGS[bgIndex()];
+    }
+
+    public static boolean glass() {
+        syncCache();
+        return cGlass;
+    }""",
+    "TelegyouTheme O(1) bgIndex & glass cache",
+)
+
+# 6a-2) TelegyouStyle: cache labelStyle(), dimPercent(), and rendered SVG bitmaps for zero-lag ChatMessageCell scrolling
+patch_once(
+    MSG + "TelegyouStyle.java",
+    "telegyou:v30-fast-style-cache",
+    """    public static int labelStyle() {
+        try {
+            return clamp(prefs().getInt("label", 1), LABEL_TEXT.length);
+        } catch (Throwable t) {
+            return 1;
+        }
+    }
+
+    public static void setLabelStyle(int v) {
+        try {
+            prefs().edit().putInt("label", clamp(v, LABEL_TEXT.length)).apply();
+        } catch (Throwable ignored) {
+        }
+    }""",
+    """    private static volatile int cachedLabelStyle = -1;
+    private static volatile int cachedDimPct = -1;
+    private static final Bitmap[] CACHED_SVG_BITMAPS = new Bitmap[16];
+
+    public static int labelStyle() { // telegyou:v30-fast-style-cache
+        int s = cachedLabelStyle;
+        if (s < 0) {
+            try {
+                s = clamp(prefs().getInt("label", 1), LABEL_TEXT.length);
+            } catch (Throwable t) {
+                s = 1;
+            }
+            cachedLabelStyle = s;
+        }
+        return s;
+    }
+
+    public static void setLabelStyle(int v) {
+        int clamped = clamp(v, LABEL_TEXT.length);
+        cachedLabelStyle = clamped;
+        try {
+            prefs().edit().putInt("label", clamped).apply();
+        } catch (Throwable ignored) {
+        }
+    }""",
+    "TelegyouStyle O(1) labelStyle cache",
+)
+
+patch_once(
+    MSG + "TelegyouStyle.java",
+    "telegyou:v30-fast-dim-cache",
+    """    public static int dimPercent() {
+        try {
+            SharedPreferences p = prefs();
+            int v = p.getInt("dim_pct", -1);
+            if (v < 0) {
+                v = OLD_DIM[clamp(p.getInt("dim", 0), OLD_DIM.length)];
+            }
+            return v < 10 ? 10 : (v > 100 ? 100 : v);
+        } catch (Throwable t) {
+            return 100;
+        }
+    }
+
+    public static void setDimPercent(int v) {
+        try {
+            int x = v < 10 ? 10 : (v > 100 ? 100 : v);
+            prefs().edit().putInt("dim_pct", x).apply();
+        } catch (Throwable ignored) {
+        }
+    }""",
+    """    public static int dimPercent() { // telegyou:v30-fast-dim-cache
+        int cached = cachedDimPct;
+        if (cached >= 10) {
+            return cached;
+        }
+        try {
+            SharedPreferences p = prefs();
+            int v = p.getInt("dim_pct", -1);
+            if (v < 0) {
+                v = OLD_DIM[clamp(p.getInt("dim", 0), OLD_DIM.length)];
+            }
+            cached = v < 10 ? 10 : (v > 100 ? 100 : v);
+            cachedDimPct = cached;
+            return cached;
+        } catch (Throwable t) {
+            return 100;
+        }
+    }
+
+    public static void setDimPercent(int v) {
+        int x = v < 10 ? 10 : (v > 100 ? 100 : v);
+        cachedDimPct = x;
+        try {
+            prefs().edit().putInt("dim_pct", x).apply();
+        } catch (Throwable ignored) {
+        }
+    }""",
+    "TelegyouStyle O(1) dimPercent cache",
+)
+
+patch_once(
+    MSG + "TelegyouStyle.java",
+    "CACHED_SVG_BITMAPS[style]",
+    """            String svg = "<svg width=\\"24\\" height=\\"24\\" viewBox=\\"0 0 24 24\\"><path fill=\\"#E1C7FF\\" d=\\"" + path + "\\"/></svg>";
+            Bitmap bitmap = TelegyouSvg.render(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)), 48);""",
+    """            Bitmap bitmap = (style >= 0 && style < CACHED_SVG_BITMAPS.length) ? CACHED_SVG_BITMAPS[style] : null;
+            if (bitmap == null) {
+                String svg = "<svg width=\\"24\\" height=\\"24\\" viewBox=\\"0 0 24 24\\"><path fill=\\"#E1C7FF\\" d=\\"" + path + "\\"/></svg>";
+                bitmap = TelegyouSvg.render(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)), 48);
+                if (bitmap != null && style >= 0 && style < CACHED_SVG_BITMAPS.length) {
+                    CACHED_SVG_BITMAPS[style] = bitmap;
+                }
+            }""",
+    "TelegyouStyle O(1) SVG bitmap cache",
 )
 
 # 6b) TelegyouUi: cache SVG Paths via TelegyouExpressive.svgPath & pause 26s infinite Bg ValueAnimator in M3 mode

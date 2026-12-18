@@ -24,23 +24,41 @@ public final class TelegyouVisualCustomization {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    private static volatile int cachedNameStyle = Integer.MIN_VALUE;
+    private static volatile int cachedWallpaperStyle = Integer.MIN_VALUE;
+    private static volatile String cachedEmoji;
+
     public static int nameStyle() {
-        try { return Math.max(0, Math.min(NAME_STYLES.length - 1, prefs().getInt("name_style", 0))); }
-        catch (Throwable ignored) { return 0; }
+        int s = cachedNameStyle;
+        if (s == Integer.MIN_VALUE) {
+            try { s = Math.max(0, Math.min(NAME_STYLES.length - 1, prefs().getInt("name_style", 0))); }
+            catch (Throwable ignored) { s = 0; }
+            cachedNameStyle = s;
+        }
+        return s;
     }
 
     public static void setNameStyle(int value) {
-        try { prefs().edit().putInt("name_style", Math.max(0, Math.min(NAME_STYLES.length - 1, value))).apply(); }
+        int clamped = Math.max(0, Math.min(NAME_STYLES.length - 1, value));
+        cachedNameStyle = clamped;
+        try { prefs().edit().putInt("name_style", clamped).apply(); }
         catch (Throwable ignored) { }
     }
 
     public static int wallpaperStyle() {
-        try { return Math.max(-1, Math.min(WALLPAPERS.length - 1, prefs().getInt("wallpaper_style", -1))); }
-        catch (Throwable ignored) { return -1; }
+        int s = cachedWallpaperStyle;
+        if (s == Integer.MIN_VALUE) {
+            try { s = Math.max(-1, Math.min(WALLPAPERS.length - 1, prefs().getInt("wallpaper_style", -1))); }
+            catch (Throwable ignored) { s = -1; }
+            cachedWallpaperStyle = s;
+        }
+        return s;
     }
 
     public static void setWallpaperStyle(int value) {
-        try { prefs().edit().putInt("wallpaper_style", Math.max(-1, Math.min(WALLPAPERS.length - 1, value))).apply(); }
+        int clamped = Math.max(-1, Math.min(WALLPAPERS.length - 1, value));
+        cachedWallpaperStyle = clamped;
+        try { prefs().edit().putInt("wallpaper_style", clamped).apply(); }
         catch (Throwable ignored) { }
     }
 
@@ -65,13 +83,19 @@ public final class TelegyouVisualCustomization {
     }
 
     public static String customEmoji() {
-        try { return prefs().getString("emoji", ""); }
-        catch (Throwable ignored) { return ""; }
+        String e = cachedEmoji;
+        if (e == null) {
+            try { e = prefs().getString("emoji", ""); }
+            catch (Throwable ignored) { e = ""; }
+            cachedEmoji = e;
+        }
+        return e;
     }
 
     public static void setCustomEmoji(String value) {
         String clean = value == null ? "" : value.trim();
         if (clean.length() > 16) clean = clean.substring(0, 16);
+        cachedEmoji = clean;
         try { prefs().edit().putString("emoji", clean).apply(); }
         catch (Throwable ignored) { }
     }

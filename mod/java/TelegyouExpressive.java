@@ -629,42 +629,54 @@ public class TelegyouExpressive {
 
     private static volatile Palette cachedLightPalette;
     private static volatile Palette cachedDarkPalette;
-    private static volatile long cachedLightSig = Long.MIN_VALUE;
-    private static volatile long cachedDarkSig = Long.MIN_VALUE;
+    private static volatile int cachedLightEpoch = Integer.MIN_VALUE;
+    private static volatile int cachedDarkEpoch = Integer.MIN_VALUE;
+    private static volatile int manualEpochBump = 0;
 
     public static void invalidatePaletteCache() {
-        cachedLightSig = Long.MIN_VALUE;
-        cachedDarkSig = Long.MIN_VALUE;
+        manualEpochBump++;
+        cachedLightEpoch = Integer.MIN_VALUE;
+        cachedDarkEpoch = Integer.MIN_VALUE;
     }
 
     public static Palette palette(boolean isDark) {
-        int acc = TelegyouTheme.accent();
-        int bg = TelegyouTheme.bgColor();
-        boolean auto = TelegyouTheme.accentAuto();
-        int cOut = TelegyouColors.get(TelegyouColors.OUT);
-        int cIn = TelegyouColors.get(TelegyouColors.IN);
-        int cSend = TelegyouColors.get(TelegyouColors.SEND);
-        int cChat = TelegyouColors.get(TelegyouColors.CHAT_BG);
-        long sig = (((long) acc) & 0xFFFFFFFFL)
-                ^ (((long) bg) << 16)
-                ^ (auto ? 0x10000000000L : 0L)
-                ^ (((long) (cOut * 31 + cIn * 17 + cSend * 13 + cChat * 7)) << 24)
-                ^ (((long) (TelegyouTheme.version * 31 + TelegyouDesignSwitch.version)) << 40);
+        int epoch = (TelegyouTheme.version * 997)
+                + (TelegyouDesignSwitch.version * 31)
+                + (TelegyouColors.version * 7)
+                + manualEpochBump;
         if (isDark) {
             Palette p = cachedDarkPalette;
-            if (p == null || cachedDarkSig != sig) {
-                p = new Palette(true, acc, bg, auto, cOut, cIn, cSend, cChat);
-                cachedDarkPalette = p;
-                cachedDarkSig = sig;
+            if (p != null && cachedDarkEpoch == epoch) {
+                return p;
             }
+            p = new Palette(
+                    true,
+                    TelegyouTheme.accent(),
+                    TelegyouTheme.bgColor(),
+                    TelegyouTheme.accentAuto(),
+                    TelegyouColors.get(TelegyouColors.OUT),
+                    TelegyouColors.get(TelegyouColors.IN),
+                    TelegyouColors.get(TelegyouColors.SEND),
+                    TelegyouColors.get(TelegyouColors.CHAT_BG));
+            cachedDarkPalette = p;
+            cachedDarkEpoch = epoch;
             return p;
         } else {
             Palette p = cachedLightPalette;
-            if (p == null || cachedLightSig != sig) {
-                p = new Palette(false, acc, bg, auto, cOut, cIn, cSend, cChat);
-                cachedLightPalette = p;
-                cachedLightSig = sig;
+            if (p != null && cachedLightEpoch == epoch) {
+                return p;
             }
+            p = new Palette(
+                    false,
+                    TelegyouTheme.accent(),
+                    TelegyouTheme.bgColor(),
+                    TelegyouTheme.accentAuto(),
+                    TelegyouColors.get(TelegyouColors.OUT),
+                    TelegyouColors.get(TelegyouColors.IN),
+                    TelegyouColors.get(TelegyouColors.SEND),
+                    TelegyouColors.get(TelegyouColors.CHAT_BG));
+            cachedLightPalette = p;
+            cachedLightEpoch = epoch;
             return p;
         }
     }
@@ -927,6 +939,7 @@ public class TelegyouExpressive {
         if (!design() || colors == null) {
             return;
         }
+        invalidatePaletteCache();
         boolean isDark = ColorUtils.calculateLuminance(colors.get(Theme.key_windowBackgroundWhite, 0xFF121216)) < 0.35;
         SparseIntArray map = palette(isDark).themeColors;
         int size = map.size();
@@ -1144,39 +1157,53 @@ public class TelegyouExpressive {
     // Bottom Navigation Panel & Chat Folders — Figma Connected Button Groups (3005:277 / 18:362)
     // =========================================================================
 
+    private static volatile int tabsStyleVer = Integer.MIN_VALUE;
+    private static volatile int tabsStyleCached = 0;
+
     public static int tabsStyle() {
-        try {
-            return prefs().getInt("tabs_style", 0);
-        } catch (Throwable t) {
-            return 0;
+        int v = TelegyouDesignSwitch.version;
+        if (tabsStyleVer != v) {
+            try {
+                tabsStyleCached = prefs().getInt("tabs_style", 0);
+                tabsStyleVer = v;
+            } catch (Throwable t) {
+                return 0;
+            }
         }
+        return tabsStyleCached;
     }
 
     public static void setTabsStyle(int style) {
+        int clamped = Math.max(0, Math.min(2, style));
+        tabsStyleCached = clamped;
         try {
-            prefs().edit().putInt("tabs_style", Math.max(0, Math.min(2, style))).apply();
+            prefs().edit().putInt("tabs_style", clamped).apply();
         } catch (Throwable ignored) {
         }
         TelegyouDesignSwitch.version++;
+        tabsStyleVer = TelegyouDesignSwitch.version;
     }
 
     public static boolean useConnectedTabs() {
         return design() && tabsStyle() != 2;
     }
 
-    /** Guarantees proper localized labels on MainTabs bottom navigation bar (Russian, Ukrainian, English, etc.). */
-    public static CharSequence resolveTabTitle(int stringRes, CharSequence current) {
-        String lang = "";
+    /** Fast non-allocating current locale identity check for per-frame applyColors() guard. */
+    public static String currentLangKey() {
         try {
             LocaleController.LocaleInfo info = LocaleController.getInstance().getCurrentLocaleInfo();
             if (info != null && info.shortName != null) {
-                lang = info.shortName.toLowerCase(Locale.ROOT);
-            } else {
-                lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+                return info.shortName;
             }
         } catch (Throwable ignored) {
-            lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
         }
+        return Locale.getDefault().getLanguage();
+    }
+
+    /** Guarantees proper localized labels on MainTabs bottom navigation bar (Russian, Ukrainian, English, etc.). */
+    public static CharSequence resolveTabTitle(int stringRes, CharSequence current) {
+        String rawLang = currentLangKey();
+        String lang = rawLang != null ? rawLang.toLowerCase(Locale.ROOT) : "";
         boolean isRu = lang.startsWith("ru") || lang.startsWith("be") || lang.startsWith("kk");
         boolean isUk = lang.startsWith("uk");
         String cur = current != null ? current.toString().trim() : "";
