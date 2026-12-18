@@ -93,6 +93,13 @@ class BuildRegressionTest(unittest.TestCase):
             self.assertNotIn(emoji, patch)
             self.assertNotIn(emoji, final_style)
 
+    def test_live_deleted_label_refresh_supports_charsequence_svg_label(self):
+        patch = read("mod/048-deleted-message-live-label.sh")
+        self.assertIn('a = "            if (telegyouDeleted) {"', patch)
+        self.assertIn("telegyouShownDeleted = telegyouDeleted;", patch)
+        self.assertIn("public boolean telegyouShownDeleted;", patch)
+        self.assertNotIn("String telegyouLabel", patch)
+
     def test_release_note_gap_patch_adds_history_jump_and_hides_proxy_promo(self):
         patch = read("mod/097-release-note-fixes.sh")
         self.assertIn("jumpToDate(1);", patch)
