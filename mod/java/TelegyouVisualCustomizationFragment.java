@@ -27,12 +27,21 @@ public class TelegyouVisualCustomizationFragment extends TelegyouPage {
     }
 
     private View row(Context c, String title, String subtitle, Runnable click) {
+        boolean m3 = org.telegram.messenger.TelegyouExpressive.design();
+        org.telegram.messenger.TelegyouExpressive.Palette pal = org.telegram.messenger.TelegyouExpressive.palette();
         LinearLayout tile = new LinearLayout(c);
         tile.setOrientation(LinearLayout.VERTICAL);
         tile.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(16), TelegyouUi.dp(18), TelegyouUi.dp(16));
-        tile.setBackground(TelegyouUi.glass(20));
-        tile.addView(TelegyouUi.text(c, title, 16, Color.WHITE, true));
-        android.widget.TextView sub = TelegyouUi.text(c, subtitle, 13, 0xB3FFFFFF, false);
+        if (m3) {
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(pal.card);
+            bg.setCornerRadius(TelegyouUi.dp(20));
+            tile.setBackground(bg);
+        } else {
+            tile.setBackground(TelegyouUi.glass(20));
+        }
+        tile.addView(TelegyouUi.text(c, title, 16, m3 ? pal.onSurface : Color.WHITE, true));
+        android.widget.TextView sub = TelegyouUi.text(c, subtitle, 13, m3 ? pal.onSurfaceVariant : 0xB3FFFFFF, false);
         LinearLayout.LayoutParams lp = TelegyouUi.matchWrap();
         lp.topMargin = TelegyouUi.dp(5);
         tile.addView(sub, lp);
@@ -49,6 +58,9 @@ public class TelegyouVisualCustomizationFragment extends TelegyouPage {
     protected void build(Context c, LinearLayout list) {
         list.addView(TelegyouUi.section(c, "Только на этом устройстве"));
         list.addView(TelegyouUi.note(c, "Локальные декоративные пресеты: они не меняют профиль Telegram, реальные NFT, подарки или настройки Premium и не отправляются другим пользователям."));
+        list.addView(row(c, "Каталог подарков и NFT Telegram",
+                TelegyouVisualGifts.enabled() ? TelegyouVisualGifts.title() : "Выбрать любой подарок или NFT локально",
+                () -> presentFragment(new TelegyouVisualGiftsFragment())));
         list.addView(row(c, "Украшение аватара", "Локальная рамка для вашего профиля", () -> {
             int account = org.telegram.messenger.UserConfig.selectedAccount;
             String[] choices = TelegyouLocalAvatarDecoration.choices(TelegyouLocalAvatarDecoration.selected(account));

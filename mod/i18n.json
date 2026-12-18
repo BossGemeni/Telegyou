@@ -2238,5 +2238,117 @@
  "Удалённые и изменённые по типам чатов": [
   "Deleted & edited by chat type",
   "Видалені та змінені за типами чатів"
+ ],
+ "Подключаюсь…": [
+  "Connecting…",
+  "Підключаюсь…"
+ ],
+ "Ищу самые быстрые серверы": [
+  "Looking for the fastest servers",
+  "Шукаю найшвидші сервери"
+ ],
+ "VPN включён": [
+  "VPN is on",
+  "VPN увімкнено"
+ ],
+ "VPN выключен": [
+  "VPN is off",
+  "VPN вимкнено"
+ ],
+ "Сервер Telegyou": [
+  "Telegyou server",
+  "Сервер Telegyou"
+ ],
+ "Свои серверы Telegyou, а если их нет, самые быстрые бесплатные. Работает только внутри Telegyou.": [
+  "Telegyou's own servers, or the fastest free ones if there are none. Works only inside Telegyou.",
+  "Власні сервери Telegyou, а якщо їх немає, найшвидші безкоштовні. Працює лише всередині Telegyou."
+ ],
+ "Выключить VPN": [
+  "Turn VPN off",
+  "Вимкнути VPN"
+ ],
+ "Включить VPN": [
+  "Turn VPN on",
+  "Увімкнути VPN"
+ ],
+ "VPN: подключаюсь…": [
+  "VPN: connecting…",
+  "VPN: підключаюсь…"
+ ],
+ "VPN уже подключается": [
+  "VPN is already connecting",
+  "VPN уже підключається"
+ ],
+ "Включаю VPN…": [
+  "Turning VPN on…",
+  "Вмикаю VPN…"
+ ],
+ "VPN включён: ": [
+  "VPN is on: ",
+  "VPN увімкнено: "
+ ],
+ "Не нашёл работающий сервер. Попробуй позже": [
+  "Couldn't find a working server. Try later",
+  "Не знайшов робочий сервер. Спробуй пізніше"
+ ],
+ "Не нашёл работающий сервер. Проверь интернет и попробуй ещё раз": [
+  "Couldn't find a working server. Check your internet and try again",
+  "Не знайшов робочий сервер. Перевір інтернет і спробуй ще раз"
+ ],
+ "Автовключение": [
+  "Turn on automatically",
+  "Автоувімкнення"
+ ],
+ "Если Telegram не может подключиться 8 секунд, VPN включится сам": [
+  "If Telegram can't connect for 8 seconds, VPN turns on by itself",
+  "Якщо Telegram не може підключитися 8 секунд, VPN увімкнеться сам"
+ ],
+ "Telegram не мог подключиться, VPN включён сам": [
+  "Telegram couldn't connect, so VPN turned on by itself",
+  "Telegram не міг підключитися, VPN увімкнувся сам"
+ ],
+ "Серверы VPN перестали отвечать, подобрал новые": [
+  "VPN servers stopped responding, picked new ones",
+  "Сервери VPN перестали відповідати, підібрав нові"
+ ],
+ "Удалить все чаты": [
+  "Delete all chats",
+  "Видалити всі чати"
+ ],
+ "Удалить все чаты?": [
+  "Delete all chats?",
+  "Видалити всі чати?"
+ ],
+ "Все чаты из архива будут удалены: ты выйдешь из групп и каналов, а истории пропадут у тебя.": [
+  "All archived chats will be deleted: you will leave groups and channels, and chat histories will be removed for you.",
+  "Усі чати з архіву буде видалено: ти вийдеш із груп і каналів, а історії зникнуть у тебе."
+ ],
+ "Архив пуст": [
+  "Archive is empty",
+  "Архів порожній"
+ ],
+ "Скрыть архив из списка": [
+  "Hide archive from list",
+  "Сховати архів зі списку"
+ ],
+ "Скрыть архив из списка чатов": [
+  "Hide archive from chat list",
+  "Сховати архів зі списку чатів"
+ ],
+ "Вход в архив: свайп вниз по списку или ввод слова «архив» в поиске": [
+  "Open archive: pull down the chat list or type 'archive' in search",
+  "Вхід в архів: свайп униз по списку або введення слова «архів» у пошуку"
+ ],
+ "Каталог подарков и NFT": [
+  "Gifts & NFT Catalog",
+  "Каталог подарунків і NFT"
+ ],
+ "Поиск подарка или NFT": [
+  "Search gifts or NFTs",
+  "Пошук подарунка або NFT"
+ ],
+ "Дата вступления": [
+  "Join date",
+  "Дата вступу"
  ]
 }

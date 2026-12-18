@@ -34,8 +34,8 @@ public class TelegyouBannerNet {
     }
 
     private static final LruCache<Long, Entry> CACHE = new LruCache<>(32);
-    private static final HashSet<Long> LOADING = new HashSet<>();
-    private static final HashSet<Long> VIDEO_LOADING = new HashSet<>();
+    private static final java.util.Set<Long> LOADING = java.util.Collections.synchronizedSet(new HashSet<Long>());
+    private static final java.util.Set<Long> VIDEO_LOADING = java.util.Collections.synchronizedSet(new HashSet<Long>());
     private static final ExecutorService NET = Executors.newFixedThreadPool(4);
     private static final ExecutorService VIDEO_NET = Executors.newFixedThreadPool(2);
 
@@ -382,17 +382,27 @@ public class TelegyouBannerNet {
     /** Уменьшает картинку, пока JPEG не влезет в лимит сервера. */
     private static byte[] pack(Bitmap b) {
         int width = Math.min(1280, b.getWidth());
-        int quality = 85;
+        int quality = 84;
         while (true) {
             int height = Math.max(1, Math.round(b.getHeight() * (width / (float) b.getWidth())));
-            Bitmap s = Bitmap.createScaledBitmap(b, width, height, true);
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            s.compress(Bitmap.CompressFormat.JPEG, quality, out);
-            if (out.size() <= MAX_UPLOAD || width <= 320) {
-                return out.toByteArray();
+            Bitmap scaled = (width == b.getWidth() && height == b.getHeight()) ? b : Bitmap.createScaledBitmap(b, width, height, true);
+            ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(MAX_UPLOAD, Math.max(4096, width * height / 2)));
+            scaled.compress(Bitmap.CompressFormat.JPEG, quality, out);
+            byte[] result = out.toByteArray();
+            if (scaled != b && !scaled.isRecycled()) {
+                scaled.recycle();
             }
-            width = width * 4 / 5;
-            quality = Math.max(60, quality - 5);
+            if (result.length <= MAX_UPLOAD) {
+                return result;
+            }
+            if (quality > 48) {
+                quality -= 8;
+            } else if (width > 256) {
+                width = Math.max(256, width * 4 / 5);
+                quality = 76;
+            } else {
+                return result;
+            }
         }
     }
 }

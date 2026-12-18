@@ -12,9 +12,18 @@ public final class TelegyouVisualCustomization {
     private static final String PREFS = "telegyou_visual_customization";
     public static final String[] NAME_STYLES = {"Выключено", "Сияние", "Звезда", "Кристалл", "Корона"};
     public static final int[] NAME_EMOJI = {0, 0x2728, 0x2B50, 0x1F48E, 0x1F451};
-    public static final String[] WALLPAPERS = {"Полночь", "Северное сияние", "Космос", "Розовый шёлк", "Изумруд"};
-    private static final int[] WALLPAPER_COLORS = {0xFF101522, 0xFF18263A, 0xFF20133C, 0xFF351C30, 0xFF102C28};
-    private static final int[] WALLPAPER_GRADIENTS = {0xFF17243A, 0xFF173B42, 0xFF422459, 0xFF542D4B, 0xFF1D4439};
+    public static final String[] WALLPAPERS = {
+            "Полночь", "Северное сияние", "Космос", "Розовый шёлк", "Изумруд",
+            "Лавандовый рассвет", "Аметист", "Закатный янтарь", "Неоновый индиго", "Графит и лёд"
+    };
+    private static final int[] WALLPAPER_COLORS = {
+            0xFF101522, 0xFF18263A, 0xFF20133C, 0xFF351C30, 0xFF102C28,
+            0xFF271B42, 0xFF2E1247, 0xFF2F1A14, 0xFF111233, 0xFF161C24
+    };
+    private static final int[] WALLPAPER_GRADIENTS = {
+            0xFF17243A, 0xFF173B42, 0xFF422459, 0xFF542D4B, 0xFF1D4439,
+            0xFF48316D, 0xFF57227A, 0xFF5C2F20, 0xFF242466, 0xFF243447
+    };
 
     private static final Paint GIFT_MARK_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 

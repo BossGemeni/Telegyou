@@ -288,6 +288,18 @@ public class TelegyouArchiveSettingsFragment extends TelegyouPage {
         return row;
     }
 
+    /** Скрыть/показать архив в списке чатов (та же настройка, что и свайпом по архиву). */
+    private static void setArchiveHidden(boolean v) {
+        try {
+            org.telegram.messenger.SharedConfig.archiveHidden = v;
+            MessagesController.getGlobalMainSettings()
+                    .edit().putBoolean("archiveHidden", v).apply();
+            org.telegram.messenger.NotificationCenter.getGlobalInstance()
+                    .postNotificationName(org.telegram.messenger.NotificationCenter.dialogsNeedReload, true);
+        } catch (Throwable ignored) {
+        }
+    }
+
     @Override
     protected void build(final Context c, LinearLayout list) {
         seenVer = TelegyouDeletedArchive.configVersion;
@@ -303,6 +315,20 @@ public class TelegyouArchiveSettingsFragment extends TelegyouPage {
                     }
                 }));
         TelegyouKit.add(list, master, 0);
+
+        list.addView(TelegyouUi.section(c, TelegyouLang.t("Скрыть архив из списка")));
+        LinearLayout hideCard = TelegyouUi.card(c);
+        hideCard.addView(new TelegyouUi.SwitchRow(c,
+                TelegyouLang.t("Скрыть архив из списка чатов"),
+                TelegyouLang.t("Вход в архив: свайп вниз по списку или ввод слова «архив» в поиске"),
+                org.telegram.messenger.SharedConfig.archiveHidden, new TelegyouUi.OnBool() {
+                    @Override
+                    public void on(boolean v) {
+                        setArchiveHidden(v);
+                        rebuild();
+                    }
+                }));
+        TelegyouKit.add(list, hideCard, 0);
 
         list.addView(TelegyouUi.section(c, TelegyouLang.t("Что сохранять в архив")));
         TelegyouKit.add(list, presetsRow(c), 0);

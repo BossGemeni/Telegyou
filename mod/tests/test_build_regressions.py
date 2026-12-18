@@ -228,7 +228,7 @@ class BuildRegressionTest(unittest.TestCase):
         v30 = read("mod/103-v30-m3-expressive-complete.sh")
 
         self.assertIn("APP_VERSION_NAME=3.0.0", props)
-        self.assertIn("APP_VERSION_CODE=7374", props)
+        self.assertIn("APP_VERSION_CODE=7375", props)
 
         # M3 Sliders everywhere + zero-allocation list card sorting
         self.assertIn("class M3SliderView extends View", expressive)
@@ -265,6 +265,39 @@ class BuildRegressionTest(unittest.TestCase):
         # Version 3.0.0 + combined What's New (preserving 2.3.0 notes)
         self.assertIn("Что нового · 3.0.0", v30)
         self.assertIn("localStorage.setItem('telegyou_whats_new_version','3.0.0')", v30)
+
+    def test_v30_complete_vpn_archive_visual_gifts_and_stability(self):
+        vpn = read("mod/java/TelegyouVpn.java")
+        gifts = read("mod/java/TelegyouVisualGifts.java")
+        gifts_frag = read("mod/java/TelegyouVisualGiftsFragment.java")
+        archive_settings = read("mod/java/TelegyouArchiveSettingsFragment.java")
+        m104 = read("mod/104-v30-missing-features.sh")
+        banner_net = read("mod/java/TelegyouBannerNet.java")
+        deep_link = read("mod/java/TelegyouDeepLink.java")
+
+        self.assertIn("WATCH_STUCK_MS = 8000", vpn)
+        self.assertIn("WATCH_PROXY_STUCK_MS = 12000", vpn)
+        self.assertIn("AlertDialog.Builder", vpn)
+        self.assertIn("/*TELEGYOU_VPN_BUILTIN*/", vpn)
+
+        self.assertNotIn("ConnectionsManager", gifts)
+        self.assertNotIn("sendRequest", gifts)
+        self.assertIn("showNearName()", gifts)
+        self.assertIn("showOnAvatar()", gifts)
+        self.assertIn("loadStarGifts()", gifts_frag)
+        self.assertIn("getProfileGiftsList", gifts_frag)
+
+        self.assertIn("setArchiveHidden", archive_settings)
+        self.assertIn("SharedConfig.archiveHidden", archive_settings)
+        self.assertIn("askDeleteAllArchivedChats", m104)
+        self.assertIn("telegyou:v30-search-open-archive", m104)
+        self.assertIn("telegyou:vpnmenu", m104)
+        self.assertIn("telegyouJoinDateIcon", m104)
+        self.assertIn("telegyou:v30-no-unlock-update-popup", m104)
+        self.assertIn("telegyou:v30-reload-empty-dialogs", m104)
+        self.assertIn("telegyou:v30-global-push", m104)
+        self.assertIn("Collections.synchronizedSet", banner_net)
+        self.assertIn('case "visual_gifts":', deep_link)
 
 
 if __name__ == "__main__":
