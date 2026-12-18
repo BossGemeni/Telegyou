@@ -122,6 +122,9 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn("userId == getUserConfig().getClientUserId()", patch)
         self.assertIn("не реальный NFT", patch)
         self.assertIn("0x7e40", patch)
+        self.assertIn("builder.setItems", patch)
+        self.assertNotIn("setSingleChoiceItems", patch)
+        self.assertIn("choices(int selectedStyle)", decoration)
 
     def test_more_settings_menu_has_search_and_proxy_probe_has_8_12_timeouts(self):
         settings = read("mod/java/TelegyouSettingsFragment.java")

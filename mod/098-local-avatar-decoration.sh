@@ -37,8 +37,8 @@ handler_insert = '''                } else if (id == 0x7e40) {
                     AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
                     builder.setTitle(org.telegram.messenger.TelegyouLang.t("Моё NFT-украшение"));
                     builder.setMessage(org.telegram.messenger.TelegyouLang.t("Без Premium. Видно только вам на этом устройстве; другим пользователям мода не передаётся. Это декоративный стиль, не реальный NFT и не меняет профиль на серверах Telegram."));
-                    builder.setSingleChoiceItems(org.telegram.ui.Components.TelegyouLocalAvatarDecoration.choices(),
-                            org.telegram.ui.Components.TelegyouLocalAvatarDecoration.selected(currentAccount), (dialog, which) -> {
+                    int selectedDecoration = org.telegram.ui.Components.TelegyouLocalAvatarDecoration.selected(currentAccount);
+                    builder.setItems(org.telegram.ui.Components.TelegyouLocalAvatarDecoration.choices(selectedDecoration), (dialog, which) -> {
                                 org.telegram.ui.Components.TelegyouLocalAvatarDecoration.select(currentAccount, which);
                                 if (avatarContainer != null) {
                                     avatarContainer.invalidate();

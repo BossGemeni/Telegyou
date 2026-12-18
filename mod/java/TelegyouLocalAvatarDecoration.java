@@ -46,13 +46,17 @@ public final class TelegyouLocalAvatarDecoration extends View {
         }
     }
 
-    public static String[] choices() {
-        return new String[]{
+    public static String[] choices(int selectedStyle) {
+        String[] labels = new String[]{
                 org.telegram.messenger.TelegyouLang.t("Без украшения"),
                 org.telegram.messenger.TelegyouLang.t("NFT · Сиреневый ореол"),
                 org.telegram.messenger.TelegyouLang.t("NFT · Золотая огранка"),
                 org.telegram.messenger.TelegyouLang.t("NFT · Космическая корона")
         };
+        if (selectedStyle >= 0 && selectedStyle < labels.length) {
+            labels[selectedStyle] = "✓ " + labels[selectedStyle];
+        }
+        return labels;
     }
 
     private void drawDiamond(Canvas canvas, float x, float y, float radius, int color, float rotation) {
