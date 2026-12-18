@@ -97,7 +97,7 @@ public class TelegyouVisualCustomizationFragment extends TelegyouPage {
             });
         }));
         list.addView(row(c, "Фон настроек Telegyou", TelegyouTheme.BG_NAMES[TelegyouTheme.bgIndex()], () -> {
-            choose("Цветовая тема Telegyou", TelegyouTheme.BG_NAMES, TelegyouTheme.bgIndex(), which -> {
+            choose("Цветовая тема Telegyou", TelegyouTheme.BG_NAMES, which -> {
                 TelegyouTheme.setBgIndex(which);
                 org.telegram.ui.ActionBar.Theme.refreshThemeColors();
                 if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);

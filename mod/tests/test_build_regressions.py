@@ -161,6 +161,7 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn("telegyou:local-visual-name", module)
         self.assertIn("telegyou:local-gift-marker", module)
         self.assertIn("TelegyouVisualCustomizationFragment", fragment)
+        self.assertIn('choose("Цветовая тема Telegyou", TelegyouTheme.BG_NAMES, which -> {', fragment)
         self.assertIn("не отправляются другим пользователям", fragment)
 
     def test_v23_notes_and_version_are_installed_with_one_time_display(self):
