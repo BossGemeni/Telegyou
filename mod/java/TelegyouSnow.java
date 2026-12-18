@@ -25,7 +25,6 @@ import java.util.Random;
 public class TelegyouSnow extends View {
 
     private static final int COUNT = 120;
-    private static final long FRAME = 33;
     private static final int TAG_INPUT_SNOW = 0x7e1e7701;
 
     private static volatile Boolean enabled;
@@ -112,12 +111,36 @@ public class TelegyouSnow extends View {
     }
 
     public static int snowIntensity() {
-        try { return Math.max(15, Math.min(COUNT, prefs().getInt("snow_intensity", 55))); }
-        catch (Throwable ignored) { return 55; }
+        int value;
+        try { value = Math.max(15, Math.min(COUNT, prefs().getInt("snow_intensity", 55))); }
+        catch (Throwable ignored) { value = 55; }
+        return org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? Math.min(15, value) : value;
     }
 
     public static void setSnowIntensity(int count) {
         try { prefs().edit().putInt("snow_intensity", Math.max(15, Math.min(COUNT, count))).apply(); }
+        catch (Throwable ignored) { }
+    }
+
+    public static int snowFps() {
+        int value;
+        try { value = prefs().getInt("snow_fps", 30); } catch (Throwable ignored) { value = 30; }
+        if (value != 24 && value != 30 && value != 60 && value != 90 && value != 120) value = 30;
+        return org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? Math.min(24, value) : value;
+    }
+
+    public static void setSnowFps(int fps) {
+        if (fps != 24 && fps != 30 && fps != 60 && fps != 90 && fps != 120) fps = 30;
+        try { prefs().edit().putInt("snow_fps", fps).apply(); } catch (Throwable ignored) { }
+    }
+
+    public static int snowOpacity() {
+        try { return Math.max(0, Math.min(100, prefs().getInt("snow_opacity", 100))); }
+        catch (Throwable ignored) { return 100; }
+    }
+
+    public static void setSnowOpacity(int opacity) {
+        try { prefs().edit().putInt("snow_opacity", Math.max(0, Math.min(100, opacity))).apply(); }
         catch (Throwable ignored) { }
     }
 
@@ -169,6 +192,7 @@ public class TelegyouSnow extends View {
         }
         float h = AndroidUtilities.dpf2(2.2f) * (0.4f + 0.6f * level) * Math.min(1.4f, snowSize());
         CHAT_SNOW_PAINT.setColor(dark ? 0xD8FFFFFF : 0xCCDCEAFF);
+        CHAT_SNOW_PAINT.setAlpha(snowOpacity() * (org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? 75 : 100) / 100);
         int pad = AndroidUtilities.dp(14);
         canvas.drawRoundRect(pad, 0, w - pad, h, h * 0.5f, h * 0.5f, CHAT_SNOW_PAINT);
     }
@@ -239,10 +263,10 @@ public class TelegyouSnow extends View {
             } else if (x[i] > w + rad) {
                 x[i] = -rad;
             }
-            paint.setAlpha(i % 3 == 0 ? 200 : 125);
+            paint.setAlpha((i % 3 == 0 ? 200 : 125) * snowOpacity() / 100);
             canvas.drawCircle(x[i], y[i], rad, paint);
         }
-        postInvalidateDelayed(FRAME);
+        postInvalidateDelayed(Math.max(1, 1000 / snowFps()));
     }
 
     @Override
@@ -462,6 +486,7 @@ public class TelegyouSnow extends View {
         if (span < d * 20f) {
             return;
         }
+        int snowOpacityLayer = canvas.saveLayerAlpha(left, baseY - maxH - d * 24f, right, baseY + d * 4f, snowOpacity());
 
         boolean collapsing = now < st.collapseUntil;
 
@@ -660,6 +685,7 @@ public class TelegyouSnow extends View {
         } else {
             host.postInvalidateDelayed(Math.max(30, Math.min(300, st.nextSpawn - now)));
         }
+        canvas.restoreToCount(snowOpacityLayer);
     }
 
     private static void spawnChunk(InputSnowState st, float x, float y, float d, int bin, int n) {

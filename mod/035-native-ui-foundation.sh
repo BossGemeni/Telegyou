@@ -13,7 +13,7 @@ import java.util.TimeZone;
 /** Telegyou: цвета, фон, стрик и счётчики мода. */
 public class TelegyouTheme {
 
-    public static final String VERSION = "Telegyou 1.0.0 beta";
+    public static final String VERSION = "Telegyou 2.3.0";
 
     public static final String[] ACCENT_NAMES = {
             "Ультрафиолет", "Мята", "Океан", "Закат", "Лайм", "Роза",
@@ -2019,6 +2019,19 @@ public class TelegyouLookFragment extends TelegyouPage {
         snowCard.addView(sliderRow(c, TelegyouLang.t("Скорость снега"),
                 Math.round((TelegyouSnow.snowSpeed() - 0.25f) / 2.25f * 100),
                 p -> { float v = 0.25f + p * 2.25f / 100f; TelegyouSnow.setSnowSpeed(v); return String.format(java.util.Locale.getDefault(), "%.1f×", v); }));
+        snowCard.addView(TelegyouUi.divider(c));
+        snowCard.addView(TelegyouUi.arrowRow(c, TelegyouLang.t("Частота кадров снега"), TelegyouSnow.snowFps() + " FPS", () -> {
+            final int[] rates = {24, 30, 60, 90, 120};
+            String[] labels = {"24 FPS", "30 FPS", "60 FPS", "90 FPS", "120 FPS"};
+            org.telegram.ui.ActionBar.AlertDialog.Builder fpsDialog = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
+            fpsDialog.setTitle(TelegyouLang.t("Частота кадров снега"));
+            fpsDialog.setItems(labels, (dialog, which) -> TelegyouSnow.setSnowFps(rates[which]));
+            fpsDialog.setNegativeButton(TelegyouLang.t("Отмена"), null);
+            showDialog(fpsDialog.create());
+        }));
+        snowCard.addView(TelegyouUi.divider(c));
+        snowCard.addView(sliderRow(c, TelegyouLang.t("Прозрачность снега"),
+                TelegyouSnow.snowOpacity(), p -> { TelegyouSnow.setSnowOpacity(p); return p + "%"; }));
         snowCard.addView(TelegyouUi.divider(c));
         snowCard.addView(sliderRow(c, TelegyouLang.t("Размер снежинок"),
                 Math.round((TelegyouSnow.snowSize() - 0.5f) / 1.7f * 100),

@@ -134,6 +134,77 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn("c.setConnectTimeout(8000)", proxy_probe)
         self.assertIn("c.setReadTimeout(12000)", proxy_probe)
 
+    def test_v23_snow_controls_and_memory_saver_are_local_and_bounded(self):
+        snow = read("mod/java/TelegyouSnow.java")
+        memory = read("mod/java/TelegyouMemorySaver.java")
+        ui = read("mod/035-native-ui-foundation.sh")
+        settings = read("mod/java/TelegyouSettingsFragment.java")
+        for fps in ("24", "30", "60", "90", "120"):
+            self.assertIn(f"value != {fps}", snow)
+        self.assertIn("snowOpacity()", snow)
+        self.assertIn("saveLayerAlpha", snow)
+        self.assertIn("Math.min(15, value)", snow)
+        self.assertIn("Экономия памяти", settings)
+        self.assertIn("Частота кадров снега", ui)
+        self.assertIn("Прозрачность снега", ui)
+
+    def test_visual_customization_is_device_only_and_applies_to_own_profile_and_gifts(self):
+        visual = read("mod/java/TelegyouVisualCustomization.java")
+        module = read("mod/100-v23-local-polish.sh")
+        fragment = read("mod/java/TelegyouVisualCustomizationFragment.java")
+        self.assertIn('getSharedPreferences(PREFS, Context.MODE_PRIVATE)', visual)
+        self.assertNotIn("ConnectionsManager", visual)
+        self.assertNotIn("sendRequest", visual)
+        self.assertIn("decorateName(boolean ownProfile", visual)
+        self.assertIn("drawGiftMarker(Canvas canvas, boolean ownProfile", visual)
+        self.assertIn("applyLocalWallpaper()", visual)
+        self.assertIn("telegyou:local-visual-name", module)
+        self.assertIn("telegyou:local-gift-marker", module)
+        self.assertIn("TelegyouVisualCustomizationFragment", fragment)
+        self.assertIn("не отправляются другим пользователям", fragment)
+
+    def test_v23_notes_and_version_are_installed_with_one_time_display(self):
+        module = read("mod/100-v23-local-polish.sh")
+        settings = read("mod/049-settings-webview.sh")
+        self.assertIn("Что нового", module)
+        self.assertNotIn("TELEGYOU_230_NOTES_APPROVED", module)
+        self.assertIn("Архив удалённых и изменённых сообщений", module)
+        self.assertIn("Локальная визуальная кастомизация", module)
+        self.assertIn("localStorage.getItem('telegyou_whats_new_version')", module)
+        self.assertIn("2.3.0", module)
+        self.assertIn("Версия')} 2.3.0", settings)
+
+    def test_read_receipt_range_does_not_assign_latest_timestamp_to_older_messages(self):
+        source = read("mod/java/TelegyouReadTime.java")
+        self.assertIn("msg.getId() == maxId", source)
+        self.assertNotIn("msg.getId() > prevMax && msg.getId() <= maxId", source)
+
+    def test_copying_large_formatted_messages_skips_html_serialization(self):
+        module = read("mod/100-v23-local-polish.sh")
+        self.assertIn("boolean safeHtml = str instanceof Spanned && str.length() <= 4096", module)
+        self.assertIn("getSpans(0, str.length(), Object.class).length <= 256", module)
+
+    def test_return_to_chat_start_loads_when_current_history_is_empty(self):
+        module = read("mod/100-v23-local-polish.sh")
+        release_patch = read("mod/097-release-note-fixes.sh")
+        self.assertIn("messages == null || messages.isEmpty()", module)
+        self.assertIn("loadMessages(dialog_id, mergeDialogId, false, 50, 0, 1", module)
+        self.assertIn("telegyouJumpToBeginning();", module)
+        self.assertIn("jumpToDate(1);", module)
+
+    def test_quest_popup_trigger_is_deduplicated_across_screen_unlock_resumes(self):
+        quests = read("mod/java/TelegyouQuests.java")
+        module = read("mod/100-v23-local-polish.sh")
+        self.assertIn("appOpenCountedThisProcess", quests)
+        self.assertIn("resumePushConnections()", module)
+        self.assertIn("telegyou:resume-push-on-foreground", module)
+
+    def test_garland_bottom_inset_is_recomputed_after_relayout(self):
+        garland = read("mod/java/TelegyouGarland.java")
+        self.assertIn("offsetExtra", garland)
+        self.assertIn("void updateBounds(int width, int height)", garland)
+        self.assertIn("AndroidUtilities.navigationBarHeight", garland)
+
     def test_folder_chip_drawing_keeps_indicator_coordinates_as_floats(self):
         expressive = read("mod/java/TelegyouExpressive.java")
         module = read("mod/093-m3-expressive-overhaul.sh")

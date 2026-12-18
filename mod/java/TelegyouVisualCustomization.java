@@ -1,0 +1,103 @@
+package org.telegram.messenger;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.text.SpannableStringBuilder;
+import android.text.TextUtils;
+
+/** Device-only visual tweaks. Nothing here is sent to Telegram or other clients. */
+public final class TelegyouVisualCustomization {
+    private static final String PREFS = "telegyou_visual_customization";
+    public static final String[] NAME_STYLES = {"Выключено", "Сияние", "Звезда", "Кристалл", "Корона"};
+    public static final int[] NAME_EMOJI = {0, 0x2728, 0x2B50, 0x1F48E, 0x1F451};
+    public static final String[] WALLPAPERS = {"Полночь", "Северное сияние", "Космос", "Розовый шёлк", "Изумруд"};
+    private static final int[] WALLPAPER_COLORS = {0xFF101522, 0xFF18263A, 0xFF20133C, 0xFF351C30, 0xFF102C28};
+    private static final int[] WALLPAPER_GRADIENTS = {0xFF17243A, 0xFF173B42, 0xFF422459, 0xFF542D4B, 0xFF1D4439};
+
+    private static final Paint GIFT_MARK_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private TelegyouVisualCustomization() { }
+
+    private static SharedPreferences prefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    public static int nameStyle() {
+        try { return Math.max(0, Math.min(NAME_STYLES.length - 1, prefs().getInt("name_style", 0))); }
+        catch (Throwable ignored) { return 0; }
+    }
+
+    public static void setNameStyle(int value) {
+        try { prefs().edit().putInt("name_style", Math.max(0, Math.min(NAME_STYLES.length - 1, value))).apply(); }
+        catch (Throwable ignored) { }
+    }
+
+    public static int wallpaperStyle() {
+        try { return Math.max(-1, Math.min(WALLPAPERS.length - 1, prefs().getInt("wallpaper_style", -1))); }
+        catch (Throwable ignored) { return -1; }
+    }
+
+    public static void setWallpaperStyle(int value) {
+        try { prefs().edit().putInt("wallpaper_style", Math.max(-1, Math.min(WALLPAPERS.length - 1, value))).apply(); }
+        catch (Throwable ignored) { }
+    }
+
+    /** Applies a locally selected gradient to chat wallpaper keys; no theme/profile upload is used. */
+    public static void applyLocalWallpaper() {
+        try {
+            int style = wallpaperStyle();
+            if (style < 0) {
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper, 0, true);
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to1, 0, true);
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to2, 0, true);
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to3, 0, true);
+            } else {
+                int first = WALLPAPER_COLORS[style];
+                int second = WALLPAPER_GRADIENTS[style];
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper, first, false);
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to1, second, false);
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to2, second, false);
+                org.telegram.ui.ActionBar.Theme.setColor(org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to3, second, false);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    public static String customEmoji() {
+        try { return prefs().getString("emoji", ""); }
+        catch (Throwable ignored) { return ""; }
+    }
+
+    public static void setCustomEmoji(String value) {
+        String clean = value == null ? "" : value.trim();
+        if (clean.length() > 16) clean = clean.substring(0, 16);
+        try { prefs().edit().putString("emoji", clean).apply(); }
+        catch (Throwable ignored) { }
+    }
+
+    public static CharSequence decorateName(boolean ownProfile, CharSequence name) {
+        if (!ownProfile || name == null || nameStyle() == 0) return name;
+        int style = nameStyle();
+        String emoji = customEmoji();
+        if (TextUtils.isEmpty(emoji)) emoji = new String(Character.toChars(NAME_EMOJI[style]));
+        return new SpannableStringBuilder(emoji).append(" ").append(name);
+    }
+
+    /** Draws a tiny device-only ornament on this account's own floating gift previews. */
+    public static void drawGiftMarker(Canvas canvas, boolean ownProfile, float x, float y, float scale, int alpha) {
+        if (!ownProfile || nameStyle() == 0 || canvas == null) return;
+        int style = nameStyle();
+        String emoji = customEmoji();
+        if (TextUtils.isEmpty(emoji)) emoji = new String(Character.toChars(NAME_EMOJI[style]));
+        float r = AndroidUtilities.dp(9f) * Math.max(0.5f, Math.min(1.4f, scale));
+        GIFT_MARK_PAINT.setStyle(Paint.Style.FILL);
+        GIFT_MARK_PAINT.setColor(0xFF281A3A);
+        GIFT_MARK_PAINT.setAlpha(Math.max(0, Math.min(255, alpha)));
+        canvas.drawCircle(x, y, r, GIFT_MARK_PAINT);
+        GIFT_MARK_PAINT.setTextAlign(Paint.Align.CENTER);
+        GIFT_MARK_PAINT.setTextSize(r * 1.25f);
+        GIFT_MARK_PAINT.setColor(0xFFFFFFFF);
+        canvas.drawText(emoji, x, y + r * 0.38f, GIFT_MARK_PAINT);
+    }
+}

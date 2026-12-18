@@ -316,18 +316,19 @@ public class TelegyouGarland extends View {
             synchronized (STRIPS) {
                 Strip existing = STRIPS.get(host);
                 if (existing != null) {
-                    existing.setBounds(0, 0, host.getWidth(), host.getHeight());
+                    existing.configure(edge, offsetPx, sagDp, scale);
+                    existing.updateBounds(host.getWidth(), host.getHeight());
                     return;
                 }
                 d = new Strip(edge, offsetPx, sagDp, scale);
                 STRIPS.put(host, d);
             }
             host.getOverlay().add(d);
-            d.setBounds(0, 0, host.getWidth(), host.getHeight());
+            d.updateBounds(host.getWidth(), host.getHeight());
             host.addOnLayoutChangeListener(new OnLayoutChangeListener() {
                 @Override
                 public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-                    d.setBounds(0, 0, r - l, b - t);
+                    d.updateBounds(r - l, b - t);
                 }
             });
         } catch (Throwable ignored) {
@@ -335,10 +336,11 @@ public class TelegyouGarland extends View {
     }
 
     private static final class Strip extends Drawable {
-        private final int edge;
-        private final int offset;
-        private final float sag;
-        private final float scale;
+        private int edge;
+        private int offset;
+        private int offsetExtra;
+        private float sag;
+        private float scale;
         private final Painter painter = new Painter();
         private final Path path = new Path();
         private int alpha = 255;
@@ -350,10 +352,23 @@ public class TelegyouGarland extends View {
         };
 
         Strip(int edge, int offset, float sagDp, float scale) {
+            configure(edge, offset, sagDp, scale);
+        }
+
+        void configure(int edge, int offset, float sagDp, float scale) {
             this.edge = edge;
+            int inset = edge == EDGE_BOTTOM ? AndroidUtilities.navigationBarHeight : AndroidUtilities.statusBarHeight;
+            this.offsetExtra = offset - inset;
             this.offset = offset;
             this.sag = dp(sagDp);
             this.scale = scale;
+            invalidateSelf();
+        }
+
+        void updateBounds(int width, int height) {
+            int inset = edge == EDGE_BOTTOM ? AndroidUtilities.navigationBarHeight : AndroidUtilities.statusBarHeight;
+            offset = Math.max(0, inset + offsetExtra);
+            setBounds(0, 0, Math.max(0, width), Math.max(0, height));
         }
 
         @Override

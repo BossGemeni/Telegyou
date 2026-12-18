@@ -104,9 +104,22 @@ public class TelegyouSettingsFragment extends TelegyouPage {
             public void afterTextChanged(Editable s) { }
         });
 
+        addTile(c, list, tile(c, TelegyouUi.PALETTE, "Визуальная кастомизация",
+                "Локальные украшения, значки и оформление", () ->
+                presentFragment(new TelegyouVisualCustomizationFragment())));
         addTile(c, list, tile(c, TelegyouUi.CALENDAR, "Показатель даты",
                 "Подписка, вход в чат и начало переписки", () ->
                 presentFragment(new TelegyouDateDisplayFragment())));
+
+        LinearLayout memoryCard = TelegyouUi.card(c);
+        memoryCard.addView(new TelegyouUi.SwitchRow(c, "Экономия памяти",
+                "Снижает нагрузку визуальных эффектов и снега", org.telegram.messenger.TelegyouMemorySaver.isEnabled(),
+                value -> org.telegram.messenger.TelegyouMemorySaver.setEnabled(value)));
+        LinearLayout.LayoutParams memoryLp = TelegyouUi.matchWrap();
+        memoryLp.leftMargin = TelegyouUi.dp(16);
+        memoryLp.rightMargin = TelegyouUi.dp(16);
+        memoryLp.topMargin = TelegyouUi.dp(10);
+        list.addView(memoryCard, memoryLp);
         addTile(c, list, tile(c, TelegyouUi.KEY, "Прокси и VPN",
                 TelegyouProxyFragment.shortStatus(), () ->
                 presentFragment(new TelegyouProxyFragment())));
