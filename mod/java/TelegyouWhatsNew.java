@@ -1,0 +1,117 @@
+package org.telegram.ui.Components;
+
+import android.content.Context;
+import android.content.DialogInterface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.Theme;
+
+/** Shared Telegyou 3.9.0 release notes for update prompts and mod settings. */
+public final class TelegyouWhatsNew {
+    private TelegyouWhatsNew() {}
+
+    private static int dp(float value) {
+        return AndroidUtilities.dp(value);
+    }
+
+    private static TextView text(Context context, String value, int size, int color, boolean bold) {
+        TextView view = new TextView(context);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        if (bold) view.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        return view;
+    }
+
+    private static GradientDrawable shape(int color, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        return drawable;
+    }
+
+    private static void addFeature(Context context, LinearLayout parent, String symbol, String title, String description, int accent) {
+        LinearLayout card = new LinearLayout(context);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(13), dp(14), dp(13));
+        card.setBackground(shape(Theme.getColor(Theme.key_dialogBackground), 20));
+
+        TextView icon = text(context, symbol, 19, accent, true);
+        icon.setGravity(Gravity.CENTER);
+        icon.setBackground(shape(Theme.getColor(Theme.key_dialogTextGray3) & 0x22FFFFFF | 0x22000000, 14));
+        card.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        LinearLayout copy = new LinearLayout(context);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        cp.leftMargin = dp(12);
+        copy.addView(text(context, title, 15, Theme.getColor(Theme.key_dialogTextBlack), true));
+        TextView sub = text(context, description, 13, Theme.getColor(Theme.key_dialogTextGray3), false);
+        sub.setPadding(0, dp(3), 0, 0);
+        copy.addView(sub);
+        card.addView(copy, cp);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(9);
+        parent.addView(card, lp);
+    }
+
+    public static View createSection(Context context) {
+        int accent = Theme.getColor(Theme.key_featuredStickers_addButton);
+        LinearLayout section = new LinearLayout(context);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setPadding(dp(18), dp(18), dp(18), dp(10));
+        section.setBackground(shape(Theme.getColor(Theme.key_dialogBackground), 26));
+
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(LinearLayout.VERTICAL);
+        TextView overline = text(context, "TELEGYOU  •  RELEASE 3.9.0", 11, accent, true);
+        overline.setLetterSpacing(.08f);
+        header.addView(overline);
+        TextView title = text(context, "Что нового в Telegyou", 22, Theme.getColor(Theme.key_dialogTextBlack), true);
+        title.setPadding(0, dp(5), 0, dp(5));
+        header.addView(title);
+        header.addView(text(context, "Большое обновление интерфейса и системы стриков.", 13, Theme.getColor(Theme.key_dialogTextGray3), false));
+        section.addView(header);
+
+        View divider = new View(context);
+        divider.setBackgroundColor(Theme.getColor(Theme.key_dialogTextGray3) & 0x33FFFFFF);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        dl.topMargin = dp(15);
+        dl.bottomMargin = dp(13);
+        section.addView(divider, dl);
+
+        addFeature(context, section, "✦", "Главный экран в M3 Expressive",
+                "Новая главная, быстрые переходы и обновлённая навигация.", accent);
+        addFeature(context, section, "➤", "Полностью обновлённые стрики",
+                "Самолётик с состояниями, анимацией и статичным значком в чате.", accent);
+        addFeature(context, section, "↻", "Восстановление серии",
+                "5 часов на восстановление после пропуска. Лимит — 3 раза в месяц.", accent);
+        addFeature(context, section, "▥", "Статистика общения",
+                "Показатели за сегодня, 7 дней, месяц и всё время; быстрый ответ и график за 14 дней.", accent);
+        addFeature(context, section, "✓", "Исправления",
+                "Уточнён подсчёт сообщений первого дня и обновление состояния серии.", accent);
+        return section;
+    }
+
+    public static void show(Context context) {
+        if (context == null) return;
+        ScrollView scroll = new ScrollView(context);
+        scroll.setClipToPadding(false);
+        scroll.setFillViewport(false);
+        scroll.setPadding(dp(20), dp(8), dp(20), dp(4));
+        scroll.addView(createSection(context));
+        new AlertDialog.Builder(context)
+                .setTitle("Telegyou 3.9.0")
+                .setView(scroll)
+                .setPositiveButton("Понятно", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+}
