@@ -19,6 +19,7 @@ import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.TelegyouExpressive;
 import org.telegram.messenger.TelegyouIcons;
 import org.telegram.messenger.TelegyouLang;
 import org.telegram.messenger.TelegyouTheme;
@@ -60,7 +61,7 @@ public class TelegyouIconFragment extends TelegyouPage {
         try {
             return Color.parseColor(TelegyouIcons.LIST[i][3 + k]);
         } catch (Throwable t) {
-            return TelegyouTheme.accent();
+            return TelegyouExpressive.design() ? TelegyouExpressive.m3Accent(Theme.isCurrentThemeDark()) : TelegyouTheme.accent();
         }
     }
 
@@ -226,7 +227,7 @@ public class TelegyouIconFragment extends TelegyouPage {
         }
         list.addView(grid, TelegyouUi.matchWrap());
 
-        save = TelegyouUi.text(c, TelegyouLang.t("Сохранить"), 17, TelegyouTheme.onAccent(), true);
+        save = TelegyouUi.text(c, TelegyouLang.t("Сохранить"), 17, TelegyouExpressive.design() ? TelegyouExpressive.onM3Accent(Theme.isCurrentThemeDark()) : TelegyouTheme.onAccent(), true);
         save.setGravity(Gravity.CENTER);
         save.setMinHeight(TelegyouUi.dp(56));
         save.setBackground(TelegyouUi.accentGrad(28));
@@ -267,7 +268,8 @@ public class TelegyouIconFragment extends TelegyouPage {
         img.setImageDrawable(preview(c, i));
         ring.addView(img, new FrameLayout.LayoutParams(TelegyouUi.dp(64), TelegyouUi.dp(64)));
         v.addView(ring, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView t = TelegyouUi.text(c, name(i), 13, 0xCCFFFFFF, false);
+        TextView t = TelegyouUi.text(c, name(i), 13, TelegyouExpressive.design()
+                ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0xCCFFFFFF, false);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, TelegyouUi.dp(6), 0, 0);
         v.addView(t);
@@ -304,7 +306,7 @@ public class TelegyouIconFragment extends TelegyouPage {
             d.setCornerRadius(TelegyouUi.dp(22));
             d.setColor(Color.TRANSPARENT);
             if (i == selected) {
-                d.setStroke(TelegyouUi.dp(2.5f), TelegyouTheme.accent());
+                d.setStroke(TelegyouUi.dp(2.5f), TelegyouExpressive.design() ? TelegyouExpressive.m3Accent(Theme.isCurrentThemeDark()) : TelegyouTheme.accent());
             }
             ring.setBackground(d);
         }
