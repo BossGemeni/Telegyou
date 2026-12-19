@@ -456,15 +456,15 @@ patch_once(
 patch_once(
     "Cells/HeaderCell.java",
     "telegyou:m3e-section-header",
-    "            ThemeBind.textColor(textView, textColorKey, resourcesProvider);\\n"
-    "            textView.setTag(textColorKey);\\n",
-    "            ThemeBind.textColor(textView, textColorKey, resourcesProvider);\\n"
-    "            if (org.telegram.messenger.TelegyouExpressive.design()) {\\n"
-    "                textView.setTextColor(org.telegram.messenger.TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()));\\n"
-    "                textView.setTypeface(android.graphics.Typeface.create(\\\"sans-serif-medium\\\", android.graphics.Typeface.NORMAL));\\n"
-    "                textView.setLetterSpacing(0.035f);\\n"
-    "            } // telegyou:m3e-section-header\\n"
-    "            textView.setTag(textColorKey);\\n",
+    "            ThemeBind.textColor(textView, textColorKey, resourcesProvider);\n"
+    "            textView.setTag(textColorKey);\n",
+    "            ThemeBind.textColor(textView, textColorKey, resourcesProvider);\n"
+    "            if (org.telegram.messenger.TelegyouExpressive.design()) {\n"
+    "                textView.setTextColor(org.telegram.messenger.TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()));\n"
+    "                textView.setTypeface(android.graphics.Typeface.create(\"sans-serif-medium\", android.graphics.Typeface.NORMAL));\n"
+    "                textView.setLetterSpacing(0.035f);\n"
+    "            } // telegyou:m3e-section-header\n"
+    "            textView.setTag(textColorKey);\n",
     "HeaderCell M3 section typography",
 )
 
