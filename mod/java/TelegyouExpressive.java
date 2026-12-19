@@ -1396,7 +1396,8 @@ public class TelegyouExpressive {
             return n.contains("SettingsCell") || n.contains("CheckCell") || n.contains("TextCell")
                     || n.contains("SettingCell") || n.contains("NotificationsCheckCell")
                     || n.contains("DrawerActionCell") || n.contains("UserCell")
-                    || n.contains("AccountSelectCell");
+                    || n.contains("AccountSelectCell") || n.contains("TextDetailCell")
+                    || n.contains("AboutLinkCell");
         }
 
         @Override
