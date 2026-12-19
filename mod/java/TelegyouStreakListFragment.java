@@ -32,7 +32,10 @@ public class TelegyouStreakListFragment extends TelegyouPage {
             return;
         }
 
-        for (final TelegyouStreak.Entry e : entries) {
+        for (TelegyouStreak.Entry item : entries) {
+            TelegyouStreak.checkBreak(item.dialogId);
+            final TelegyouStreak.Entry e = TelegyouStreak.get(item.dialogId);
+            if (e == null) continue;
             final boolean active = TelegyouStreak.active(e);
             final boolean broken = e.brokenAt != 0;
             LinearLayout card = TelegyouUi.card(c);
