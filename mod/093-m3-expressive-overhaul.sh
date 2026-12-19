@@ -408,4 +408,17 @@ patch_once(
     "PasscodeView dot typography",
 )
 
+
+
+# 21) ChatAttachAlert: unify the media picker with the same expressive sheet surface.
+# The picker keeps its own layout, selection, camera and gesture behavior.
+patch_once(
+    "Components/ChatAttachAlert.java",
+    "telegyou:m3e-attach-sheet",
+    "        containerView.setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, 0);\n",
+    "        containerView.setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, 0);\n"
+    "        org.telegram.messenger.TelegyouExpressive.styleSheet(containerView); // telegyou:m3e-attach-sheet\n",
+    "ChatAttachAlert M3 sheet surface",
+)
+
 PY
