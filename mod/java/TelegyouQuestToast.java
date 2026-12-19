@@ -108,7 +108,7 @@ public class TelegyouQuestToast {
         bg.setColor(surface);
         bg.setCornerRadius(dp(24));
         card.setBackground(bg);
-        card.setElevation(dp(6));
+        card.setElevation(dp(org.telegram.messenger.TelegyouExpressive.design() ? 3 : 6));
         return card;
     }
 
