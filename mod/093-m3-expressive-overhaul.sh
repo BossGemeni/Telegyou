@@ -450,4 +450,22 @@ patch_once(
     "ChatAttachAlert M3 sheet surface",
 )
 
+
+# 23) HeaderCell: M3 Expressive section-label typography for profile and settings sections.
+# Only the header label is retuned; row geometry, accessibility heading and animated variants stay intact.
+patch_once(
+    "Cells/HeaderCell.java",
+    "telegyou:m3e-section-header",
+    "            ThemeBind.textColor(textView, textColorKey, resourcesProvider);\\n"
+    "            textView.setTag(textColorKey);\\n",
+    "            ThemeBind.textColor(textView, textColorKey, resourcesProvider);\\n"
+    "            if (org.telegram.messenger.TelegyouExpressive.design()) {\\n"
+    "                textView.setTextColor(org.telegram.messenger.TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()));\\n"
+    "                textView.setTypeface(android.graphics.Typeface.create(\\\"sans-serif-medium\\\", android.graphics.Typeface.NORMAL));\\n"
+    "                textView.setLetterSpacing(0.035f);\\n"
+    "            } // telegyou:m3e-section-header\\n"
+    "            textView.setTag(textColorKey);\\n",
+    "HeaderCell M3 section typography",
+)
+
 PY
