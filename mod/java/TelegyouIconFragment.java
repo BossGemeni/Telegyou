@@ -310,14 +310,18 @@ public class TelegyouIconFragment extends TelegyouPage {
             }
             ring.setBackground(d);
         }
-        final int[] from = heroColors.clone();
-        final int[] to = {color(selected, 0), color(selected, 1)};
+        final int from0 = heroColors[0];
+        final int from1 = heroColors[1];
+        final int to0 = color(selected, 0);
+        final int to1 = color(selected, 1);
         if (colorAnim != null) {
             colorAnim.cancel();
+            colorAnim = null;
         }
         if (!animated) {
-            heroColors = to;
-            heroBg.setColors(to);
+            heroColors[0] = to0;
+            heroColors[1] = to1;
+            heroBg.setColors(heroColors);
             return;
         }
         final ArgbEvaluator ev = new ArgbEvaluator();
@@ -327,7 +331,8 @@ public class TelegyouIconFragment extends TelegyouPage {
             @Override
             public void onAnimationUpdate(ValueAnimator a) {
                 float k = (float) a.getAnimatedValue();
-                heroColors = new int[]{(int) ev.evaluate(k, from[0], to[0]), (int) ev.evaluate(k, from[1], to[1])};
+                heroColors[0] = (int) ev.evaluate(k, from0, to0);
+                heroColors[1] = (int) ev.evaluate(k, from1, to1);
                 heroBg.setColors(heroColors);
             }
         });
