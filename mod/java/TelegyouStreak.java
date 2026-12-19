@@ -729,8 +729,8 @@ public class TelegyouStreak {
             open.putExtra("currentAccount", UserConfig.selectedAccount);
             android.app.PendingIntent pi = android.app.PendingIntent.getActivity(c, (int) (e.dialogId ^ (e.dialogId >>> 32)), open,
                     android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
-            android.app.Notification n = b.setContentTitle(TelegyouLang.t("Стрик завершён"))
-                    .setContentText(name + ": " + e.days + " дн. · " + e.streakMsgs + " сообщений за серию. Статистика сохранена в профиле чата.")
+            android.app.Notification n = b.setContentTitle(TelegyouLang.t("Самолёт упал"))
+                    .setContentText(name + ": " + e.days + " дн. · " + e.streakMsgs + " сообщений за серию. Восстановить можно в течение 5 часов.")
                     .setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pi).setAutoCancel(true).build();
             nm.notify("telegyou_streak_broken_" + e.dialogId, 700002, n);
         } catch (Throwable ignored) { }
