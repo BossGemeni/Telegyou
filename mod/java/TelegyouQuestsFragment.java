@@ -9,10 +9,12 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.telegram.messenger.TelegyouExpressive;
 import org.telegram.messenger.TelegyouLang;
 import org.telegram.messenger.TelegyouQuests;
 import org.telegram.messenger.TelegyouTheme;
 import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.Theme;
 
 import java.util.List;
 
@@ -79,6 +81,12 @@ public class TelegyouQuestsFragment extends TelegyouPage {
             });
         }
 
+        boolean m3 = TelegyouExpressive.design();
+        boolean dark = Theme.isCurrentThemeDark();
+        int accent = m3 ? TelegyouExpressive.m3Accent(dark) : TelegyouTheme.accent();
+        int onAccent = m3 ? TelegyouExpressive.onM3Accent(dark) : TelegyouTheme.onAccent();
+        int progressTrack = m3 ? TelegyouExpressive.surfaceContainerHigh(dark) : 0x22FFFFFF;
+
         List<TelegyouQuests.Quest> qs = TelegyouQuests.all();
         List<TelegyouQuests.Reward> inv = TelegyouQuests.inventory();
         int doneCount = 0;
@@ -98,7 +106,7 @@ public class TelegyouQuestsFragment extends TelegyouPage {
                 14, 0xB3FFFFFF, false);
         add(hero, sub, 6);
 
-        TextView refreshBtn = TelegyouUi.text(c, TelegyouLang.t("Обновить квесты"), 14, TelegyouTheme.onAccent(), true);
+        TextView refreshBtn = TelegyouUi.text(c, TelegyouLang.t("Обновить квесты"), 14, onAccent, true);
         refreshBtn.setGravity(Gravity.CENTER);
         refreshBtn.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(10), TelegyouUi.dp(16), TelegyouUi.dp(10));
         refreshBtn.setBackground(TelegyouUi.accentGrad(20));
@@ -160,7 +168,7 @@ public class TelegyouQuestsFragment extends TelegyouPage {
 
                 TextView pill = TelegyouUi.text(c,
                         active ? TelegyouLang.t("Снять") : TelegyouLang.t("Надеть"),
-                        13, active ? TelegyouTheme.onAccent() : Color.WHITE, true);
+                        13, active ? onAccent : Color.WHITE, true);
                 pill.setPadding(TelegyouUi.dp(14), TelegyouUi.dp(8), TelegyouUi.dp(14), TelegyouUi.dp(8));
                 pill.setBackground(active ? TelegyouUi.accentGrad(18) : TelegyouUi.glass(18));
                 pill.setOnClickListener(new View.OnClickListener() {
@@ -202,7 +210,7 @@ public class TelegyouQuestsFragment extends TelegyouPage {
                 top.setOrientation(LinearLayout.HORIZONTAL);
                 top.setGravity(Gravity.CENTER_VERTICAL);
                 top.addView(TelegyouUi.text(c, (done ? "✓ " : "") + q.title, 16,
-                        done ? TelegyouTheme.accent() : Color.WHITE, true),
+                        done ? accent : Color.WHITE, true),
                         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 top.addView(TelegyouUi.text(c, cur + " / " + q.target, 13, 0xCCFFFFFF, true));
                 row.addView(top);
@@ -214,12 +222,12 @@ public class TelegyouQuestsFragment extends TelegyouPage {
                 // Прогресс-бар в стиле M3
                 android.widget.FrameLayout track = new android.widget.FrameLayout(c);
                 GradientDrawable trBg = new GradientDrawable();
-                trBg.setColor(0x22FFFFFF);
+                trBg.setColor(progressTrack);
                 trBg.setCornerRadius(TelegyouUi.dp(4));
                 track.setBackground(trBg);
                 View fill = new View(c);
                 GradientDrawable flBg = new GradientDrawable();
-                flBg.setColor(TelegyouTheme.accent());
+                flBg.setColor(accent);
                 flBg.setCornerRadius(TelegyouUi.dp(4));
                 fill.setBackground(flBg);
                 float frac = q.target > 0 ? Math.min(1f, (float) cur / q.target) : 0f;
