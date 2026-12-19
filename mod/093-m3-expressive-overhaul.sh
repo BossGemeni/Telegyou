@@ -138,8 +138,8 @@ patch_once(
 patch_once(
     "LoginActivity.java",
     "TelegyouExpressive.styleLoginHeader",
-    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n",
-    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n"
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n",
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n"
     "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, subtitleView); // telegyou:m3e-login\\n",
     "LoginActivity typography",
 )
@@ -154,8 +154,8 @@ patch_once(
 patch_once(
     "LoginActivity.java",
     "TelegyouExpressive.styleLoginContainer(phoneOutlineView)",
-    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutParams.MATCH_PARENT, 58, 16, 8, 16, 8));\\n",
-    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutParams.MATCH_PARENT, 58, 16, 8, 16, 8));\\n"
+    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));\\n",
+    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));\\n"
     "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(phoneOutlineView); // telegyou:m3e-login\\n",
     "LoginActivity phone field",
 )
