@@ -73,12 +73,14 @@ if s is not None:
     open(p, "w", encoding="utf-8").write(s)
 
 # Любые другие static-массивы с переводом — предупреждение
-for root, _, files in os.walk(R):
-    for f in files:
-        if not f.startswith("Telegyou") or not f.endswith(".java"):
-            continue
-        s = open(os.path.join(root, f), encoding="utf-8").read()
-        for m in re.finditer(r'static final String\[\](?:\[\])? ([A-Z_]+) = \{[^;]*TelegyouLang\.t\(', s):
-            print("WARNING i18n-static: перевод внутри static-массива", f, m.group(1))
+# Only Telegyou-owned classes are relevant to this static-array audit.
+for package in ("messenger", "ui"):
+    for root, _, files in os.walk(os.path.join(R, package)):
+        for f in files:
+            if not f.startswith("Telegyou") or not f.endswith(".java"):
+                continue
+            s = open(os.path.join(root, f), encoding="utf-8").read()
+            for m in re.finditer(r'static final String\[\](?:\[\])? ([A-Z_]+) = \{[^;]*TelegyouLang\.t\(', s):
+                print("WARNING i18n-static: перевод внутри static-массива", f, m.group(1))
 print("i18n-static: правок =", total)
 PY

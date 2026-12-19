@@ -136,21 +136,12 @@ JAVA
 
 # 5) Новые Java-файлы делаем независимыми от кодировки (символы -> \uXXXX)
 python3 - <<'PY'
-base = "TMessagesProj/src/main/java/org/telegram/messenger/"
-for name in ["GhostMode.java"]:
-    p = base + name
-    s = open(p, encoding="utf-8").read()
-    out = []
-    for ch in s:
-        o = ord(ch)
-        if o < 128:
-            out.append(ch)
-        elif o < 0x10000:
-            out.append("\\u%04x" % o)
-        else:
-            o -= 0x10000
-            out.append("\\u%04x\\u%04x" % (0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF)))
-    open(p, "w", encoding="ascii").write("".join(out))
+import sys
+sys.path.insert(0, "mod")
+from _ascii import to_ascii
+p = "TMessagesProj/src/main/java/org/telegram/messenger/GhostMode.java"
+s = open(p, encoding="utf-8").read()
+open(p, "w", encoding="ascii").write(to_ascii(s))
 print("GhostMode: кодировка готова")
 PY
 

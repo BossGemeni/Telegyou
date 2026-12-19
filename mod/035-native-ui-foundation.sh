@@ -2343,18 +2343,15 @@ public class TelegyouAdminFragment extends TelegyouPage {
 
 JAVAEOF
 python3 - <<'PY'
-import glob,os
-for d in ("TMessagesProj/src/main/java/org/telegram/ui","TMessagesProj/src/main/java/org/telegram/messenger"):
-    for p in glob.glob(d+"/Telegyou*.java"):
-        s=open(p,encoding="utf-8").read()
-        o=[]
-        for ch in s:
-            c=ord(ch)
-            if c<128:o.append(ch)
-            elif c<0x10000:o.append("\\u%04x"%c)
-            else:
-                c-=0x10000;o.append("\\u%04x\\u%04x"%(0xD800+(c>>10),0xDC00+(c&0x3FF)))
-        open(p,"w",encoding="ascii").write("".join(o))
+import glob, os, sys
+sys.path.insert(0, "mod")
+from _ascii import to_ascii
+for d in ("TMessagesProj/src/main/java/org/telegram/ui", "TMessagesProj/src/main/java/org/telegram/messenger"):
+    for p in glob.glob(d + "/Telegyou*.java"):
+        with open(p, encoding="utf-8") as source:
+            content = source.read()
+        with open(p, "w", encoding="ascii") as target:
+            target.write(to_ascii(content))
 print("Telegyou UI: новый дизайн установлен")
 PY
 
