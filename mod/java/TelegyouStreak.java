@@ -316,6 +316,18 @@ public class TelegyouStreak {
         return out;
     }
 
+    private static final android.graphics.Paint STREAK_SPAN_PAINT = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private static final android.graphics.Path STREAK_SPAN_PLANE = new android.graphics.Path();
+    private static final android.graphics.RectF STREAK_SPAN_RECT = new android.graphics.RectF();
+
+    static {
+        STREAK_SPAN_PLANE.moveTo(39, 11);
+        STREAK_SPAN_PLANE.lineTo(9, 23.5f);
+        STREAK_SPAN_PLANE.lineTo(21, 27.5f);
+        STREAK_SPAN_PLANE.lineTo(25, 39);
+        STREAK_SPAN_PLANE.close();
+    }
+
     private static final class StreakBadgeSpan extends android.text.style.ReplacementSpan {
         private final int days;
         private final int color;
@@ -337,21 +349,14 @@ public class TelegyouStreak {
         @Override
         public void draw(android.graphics.Canvas canvas, CharSequence text, int start, int end,
                          float x, int top, int y, int bottom, android.graphics.Paint source) {
-            android.graphics.Paint p = new android.graphics.Paint(source);
+            android.graphics.Paint p = STREAK_SPAN_PAINT;\n            p.set(source);
             float h = source.getTextSize() * 1.05f;
             float icon = h * .78f;
             float width = getSize(source, text, start, end, null);
-            android.graphics.RectF bg = new android.graphics.RectF(x, y - h * .82f, x + width, y + h * .2f);
+            android.graphics.RectF bg = STREAK_SPAN_RECT;\n            bg.set(x, y - h * .82f, x + width, y + h * .2f);
             p.setStyle(android.graphics.Paint.Style.FILL);
             p.setColor((color & 0x00FFFFFF) | 0x22000000);
             canvas.drawRoundRect(bg, h * .5f, h * .5f, p);
-
-            android.graphics.Path plane = new android.graphics.Path();
-            plane.moveTo(39, 11);
-            plane.lineTo(9, 23.5f);
-            plane.lineTo(21, 27.5f);
-            plane.lineTo(25, 39);
-            plane.close();
 
             canvas.save();
             canvas.translate(x + h * .22f + icon * .12f, y - h * .68f);
@@ -364,7 +369,7 @@ public class TelegyouStreak {
             }
             p.setColor(color);
             p.setStyle(android.graphics.Paint.Style.FILL);
-            canvas.drawPath(plane, p);
+            canvas.drawPath(STREAK_SPAN_PLANE, p);
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(4f);
             p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
