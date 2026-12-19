@@ -318,6 +318,6 @@ for f in mod/late/*.sh; do
 done
 if ((${#failed_modules[@]} > 0)); then
   echo "ERROR: поздние правки мода завершились с ошибками:"
-  printf '  - %s\\n' "${failed_modules[@]}"
+  printf '  - %s\n' "${failed_modules[@]}"
   exit 1
 fi

@@ -11,6 +11,6 @@ for f in plugins/[0-9]*.sh; do
 done
 if ((${#failed_modules[@]} > 0)); then
   echo "ERROR: установка плагинов завершилась с ошибками:"
-  printf '  - %s\\n' "${failed_modules[@]}"
+  printf '  - %s\n' "${failed_modules[@]}"
   exit 1
 fi
