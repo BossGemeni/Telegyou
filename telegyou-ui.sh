@@ -307,8 +307,17 @@ print("UI: экран настроек Material You готов")
 PY
 
 # Поздние правки (после всех файлов мода): название, шрифт, перевод интерфейса мода
+failed_modules=()
 for f in mod/late/*.sh; do
   [ -f "$f" ] || continue
   echo ">>> $f"
-  bash "$f" || echo "WARNING: $f завершился с ошибкой"
+  if ! bash "$f"; then
+    echo "ERROR: $f завершился с ошибкой"
+    failed_modules+=("$f")
+  fi
 done
+if (("${#failed_modules[@]}" > 0)); then
+  echo "ERROR: поздние правки мода завершились с ошибками:"
+  printf '  - %s\\n' "${failed_modules[@]}"
+  exit 1
+fi

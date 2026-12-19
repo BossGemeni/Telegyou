@@ -376,9 +376,17 @@ else:
 PY
 
 # Запуск всех модулей из папки mod/
+failed_modules=()
 for f in mod/*.sh; do
-  if [ -e "$f" ]; then
-    echo ">>> модуль $f"
-    bash "$f" || echo "WARNING: модуль $f завершился с ошибкой"
+  [ -f "$f" ] || continue
+  echo ">>> модуль $f"
+  if ! bash "$f"; then
+    echo "ERROR: модуль $f завершился с ошибкой"
+    failed_modules+=("$f")
   fi
 done
+if (("${#failed_modules[@]}" > 0)); then
+  echo "ERROR: сборка мода остановлена — ошибки в модулях:"
+  printf '  - %s\\n' "${failed_modules[@]}"
+  exit 1
+fi
