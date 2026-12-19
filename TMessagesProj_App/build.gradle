@@ -68,14 +68,6 @@ signingConfigs {
     }
 }
 
-gradle.taskGraph.whenReady { graph ->
-    def releaseTasks = graph.allTasks.findAll { task ->
-        task.project == project && (task.name.toLowerCase().contains('release') || task.name.toLowerCase().contains('standalone'))
-    }
-    if (!releaseTasks.isEmpty() && releaseSigning.values().any { !it }) {
-        throw new GradleException('Release signing is not configured. Set RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD via environment variables or Gradle properties.')
-    }
-}
 
     packaging {
         jniLibs {
@@ -185,6 +177,15 @@ gradle.taskGraph.whenReady { graph ->
 
     lint {
         checkReleaseBuilds = false
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def releaseTasks = graph.allTasks.findAll { task ->
+        task.project == project && (task.name.toLowerCase().contains('release') || task.name.toLowerCase().contains('standalone'))
+    }
+    if (!releaseTasks.isEmpty() && releaseSigning.values().any { !it }) {
+        throw new GradleException('Release signing is not configured. Set RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD via environment variables or Gradle properties.')
     }
 }
 
