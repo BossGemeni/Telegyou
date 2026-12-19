@@ -377,7 +377,7 @@ public class TelegyouStreak {
         }
     }
 
-    /** Восстановить стрик, если прошло не больше 8 часов после обрыва. */
+    /** Восстановить стрик, если прошло не больше пяти часов после обрыва. */
     public static synchronized boolean recover(long dialogId) {
         try {
             Entry e = get(dialogId);
