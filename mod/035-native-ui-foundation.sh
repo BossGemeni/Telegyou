@@ -996,35 +996,47 @@ public class TelegyouUi {
 
         public void refresh() {
             shader = null;
+            if (org.telegram.messenger.TelegyouExpressive.design()) {
+                stopAnimation();
+            } else if (isAttachedToWindow()) {
+                startAnimation();
+            }
             invalidate();
+        }
+
+        private void startAnimation() {
+            if (anim != null || org.telegram.messenger.TelegyouExpressive.design()) return;
+            anim = ValueAnimator.ofFloat(0f, 1f);
+            anim.setDuration(26000);
+            anim.setRepeatCount(ValueAnimator.INFINITE);
+            anim.setInterpolator(new LinearInterpolator());
+            anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(ValueAnimator a) {
+                    t = (Float) a.getAnimatedValue();
+                    invalidate();
+                }
+            });
+            anim.start();
+        }
+
+        private void stopAnimation() {
+            if (anim != null) {
+                anim.cancel();
+                anim = null;
+            }
         }
 
         @Override
         protected void onAttachedToWindow() {
             super.onAttachedToWindow();
-            if (anim == null) {
-                anim = ValueAnimator.ofFloat(0f, 1f);
-                anim.setDuration(26000);
-                anim.setRepeatCount(ValueAnimator.INFINITE);
-                anim.setInterpolator(new LinearInterpolator());
-                anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                    @Override
-                    public void onAnimationUpdate(ValueAnimator a) {
-                        t = (Float) a.getAnimatedValue();
-                        invalidate();
-                    }
-                });
-                anim.start();
-            }
+            startAnimation();
         }
 
         @Override
         protected void onDetachedFromWindow() {
             super.onDetachedFromWindow();
-            if (anim != null) {
-                anim.cancel();
-                anim = null;
-            }
+            stopAnimation();
         }
 
         @Override
