@@ -25,9 +25,9 @@ Debug builds use the Android Gradle Plugin's standard debug signing key. Release
 - `RELEASE_KEY_ALIAS`
 - `RELEASE_KEY_PASSWORD`
 
-Supply them as protected CI secrets/environment variables or local untracked Gradle properties. Never commit the keystore or its passwords.
+For the old, compromised key, keep the master copy offline in an encrypted password manager or secure vault. If you must use it to publish a compatible update, expose it only to a protected GitHub Actions Environment (for example, `production-release`) with required reviewers and deployment restricted to trusted branches. Prefer environment-scoped secrets over repository-wide secrets. Never commit the keystore or its passwords.
 
-For GitHub Actions, store the old keystore bytes as a base64-encoded Actions secret named `RELEASE_KEYSTORE_BASE64`, and store the password, alias, and key password as Actions secrets. Only expose them to a trusted release job. Before a release build, materialize the file on the runner:
+For a controlled compatibility release, store the old keystore bytes as a base64-encoded secret named `RELEASE_KEYSTORE_BASE64` in the protected release environment, alongside the password, alias, and key password. Only expose them to an approved release job. Before a release build, materialize the file on the runner:
 
 ```yaml
 - name: Prepare release signing key
@@ -40,7 +40,7 @@ For GitHub Actions, store the old keystore bytes as a base64-encoded Actions sec
     echo "RELEASE_STORE_FILE=$RUNNER_TEMP/telegyou-release.keystore" >> "$GITHUB_ENV"
 ```
 
-Also expose `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` to the release job from GitHub Actions secrets. The current automated build workflows produce debug APKs; do not add release signing secrets to jobs that do not publish release artifacts.
+Also expose `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` to the release job from that protected environment. The current automated build workflows produce debug APKs; no production release job is configured yet. Do not add release signing secrets to jobs that do not publish release artifacts.
 
 ## Required follow-up actions
 
