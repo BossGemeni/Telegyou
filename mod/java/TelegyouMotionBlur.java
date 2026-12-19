@@ -11,9 +11,8 @@ import android.view.View;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.HashSet;
+import java.util.Iterator;
 
 /** Lightweight, opt-in motion blur with speed-sensitive smooth ramp-up and fade-out. */
 public final class TelegyouMotionBlur {
@@ -21,7 +20,7 @@ public final class TelegyouMotionBlur {
     private static final String PREFS = "telegyou_motion_blur";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Map<RecyclerView, BlurState> STATES = new WeakHashMap<>();
-    private static final long FRAME_MS = 16L;
+    private static final long FRAME_MS = 33L;
     private static final long QUIET_MS = 64L;
     private TelegyouMotionBlur() {}
 
@@ -79,6 +78,9 @@ public final class TelegyouMotionBlur {
         long lastFrame;
         boolean running;
         final Map<View, Boolean> children = new WeakHashMap<>();
+        final java.util.HashSet<View> visible = new java.util.HashSet<>();
+        android.graphics.RenderEffect appliedEffect;
+        float appliedRadius = -1f;
         final Runnable frame = new Runnable() {
             @Override public void run() {
                 if (!enabled() || !list.isAttachedToWindow()) {
@@ -97,19 +99,30 @@ public final class TelegyouMotionBlur {
                     clear(list);
                     return;
                 }
-                float radius = maxRadius * intensity;
-                Set<View> visible = new HashSet<>();
+                // Quantize radius and reuse the same RenderEffect between nearby frames.
+                // This avoids allocating a new native effect object on every animation tick.
+                float radius = Math.round((maxRadius * intensity) * 4f) / 4f;
+                if (appliedEffect == null || Math.abs(radius - appliedRadius) >= 0.25f) {
+                    appliedRadius = radius;
+                    appliedEffect = android.graphics.RenderEffect.createBlurEffect(
+                            radius, radius, android.graphics.Shader.TileMode.DECAL);
+                }
+                visible.clear();
                 for (int i = 0; i < list.getChildCount(); i++) {
                     View child = list.getChildAt(i);
                     visible.add(child);
-                    child.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
-                            radius, radius, android.graphics.Shader.TileMode.DECAL));
+                    if (!children.containsKey(child) || child.getRenderEffect() != appliedEffect) {
+                        child.setRenderEffect(appliedEffect);
+                    }
                     children.put(child, Boolean.TRUE);
                 }
-                for (View child : new HashSet<>(children.keySet())) {
+                // Remove detached/recycled children without allocating a snapshot set each frame.
+                Iterator<View> iterator = children.keySet().iterator();
+                while (iterator.hasNext()) {
+                    View child = iterator.next();
                     if (!visible.contains(child)) {
-                        child.setRenderEffect(null);
-                        children.remove(child);
+                        if (child != null) child.setRenderEffect(null);
+                        iterator.remove();
                     }
                 }
                 MAIN.postDelayed(this, FRAME_MS);
@@ -119,10 +132,13 @@ public final class TelegyouMotionBlur {
         BlurState(RecyclerView list) { this.list = list; }
 
         void clearChildren() {
-            for (View child : new HashSet<>(children.keySet())) {
+            for (View child : children.keySet()) {
                 if (child != null) child.setRenderEffect(null);
             }
             children.clear();
+            visible.clear();
+            appliedEffect = null;
+            appliedRadius = -1f;
             for (int i = 0; i < list.getChildCount(); i++) {
                 list.getChildAt(i).setRenderEffect(null);
             }
