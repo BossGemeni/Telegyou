@@ -82,8 +82,8 @@ public final class TelegyouWhatsNew {
         copy.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         cp.leftMargin = dp(12);
-        copy.addView(text(context, title, 15, Theme.getColor(Theme.key_dialogTextBlack), true));
-        TextView sub = text(context, description, 13, Theme.getColor(Theme.key_dialogTextGray3), false);
+        copy.addView(text(context, title, 15, primaryText(), true));
+        TextView sub = text(context, description, 13, secondaryText(), false);
         sub.setPadding(0, dp(3), 0, 0);
         copy.addView(sub);
         card.addView(copy, cp);
@@ -106,10 +106,10 @@ public final class TelegyouWhatsNew {
         TextView overline = text(context, "TELEGYOU  •  RELEASE 4.0.0", 11, accent, true);
         overline.setLetterSpacing(.08f);
         header.addView(overline);
-        TextView title = text(context, "Что нового в Telegyou", 22, Theme.getColor(Theme.key_dialogTextBlack), true);
+        TextView title = text(context, "Что нового в Telegyou", 22, primaryText(), true);
         title.setPadding(0, dp(5), 0, dp(5));
         header.addView(title);
-        header.addView(text(context, "Большое обновление интерфейса и системы стриков.", 13, Theme.getColor(Theme.key_dialogTextGray3), false));
+        header.addView(text(context, "Большое обновление интерфейса и системы стриков.", 13, secondaryText(), false));
         section.addView(header);
 
         View divider = new View(context);
