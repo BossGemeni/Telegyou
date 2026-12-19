@@ -1246,6 +1246,15 @@ public class TelegyouExpressive {
         }
     }
 
+    /** Expressive color/typography for the existing digit-to-dot morph; animation logic remains untouched. */
+    public static void stylePasscodeCharacter(android.widget.TextView view, boolean dot) {
+        if (!design() || view == null) return;
+        boolean d = dark();
+        view.setTextColor(dot ? m3Accent(d) : onSurface(d));
+        view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, dot ? 30 : 34);
+        view.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+    }
+
     public static boolean stylePasscodeButton(android.view.ViewGroup btn, int index) {
         if (!design() || btn == null) {
             return false;
