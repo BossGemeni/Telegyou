@@ -17,6 +17,34 @@ import org.telegram.ui.ActionBar.Theme;
 public final class TelegyouWhatsNew {
     private TelegyouWhatsNew() {}
 
+    private static boolean m3() {
+        return org.telegram.messenger.TelegyouExpressive.design();
+    }
+
+    private static boolean dark() {
+        return Theme.isCurrentThemeDark();
+    }
+
+    private static int surface() {
+        return m3() ? org.telegram.messenger.TelegyouExpressive.surfaceContainerLow(dark())
+                : Theme.getColor(Theme.key_dialogBackground);
+    }
+
+    private static int primaryText() {
+        return m3() ? org.telegram.messenger.TelegyouExpressive.onSurface(dark())
+                : Theme.getColor(Theme.key_dialogTextBlack);
+    }
+
+    private static int secondaryText() {
+        return m3() ? org.telegram.messenger.TelegyouExpressive.onSurfaceVariant(dark())
+                : Theme.getColor(Theme.key_dialogTextGray3);
+    }
+
+    private static int accent() {
+        return m3() ? org.telegram.messenger.TelegyouExpressive.m3Accent(dark())
+                : Theme.getColor(Theme.key_featuredStickers_addButton);
+    }
+
     private static int dp(float value) {
         return AndroidUtilities.dp(value);
     }
@@ -41,11 +69,13 @@ public final class TelegyouWhatsNew {
         LinearLayout card = new LinearLayout(context);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(14), dp(13), dp(14), dp(13));
-        card.setBackground(shape(Theme.getColor(Theme.key_dialogBackground), 20));
+        card.setBackground(shape(surface(), 20));
+        card.setElevation(0f);
 
         TextView icon = text(context, symbol, 19, accent, true);
         icon.setGravity(Gravity.CENTER);
-        icon.setBackground(shape(Theme.getColor(Theme.key_dialogTextGray3) & 0x22FFFFFF | 0x22000000, 14));
+        icon.setBackground(shape(m3() ? org.telegram.messenger.TelegyouExpressive.primaryContainer(dark())
+                : (Theme.getColor(Theme.key_dialogTextGray3) & 0x22FFFFFF | 0x22000000), 14));
         card.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
 
         LinearLayout copy = new LinearLayout(context);
@@ -64,11 +94,12 @@ public final class TelegyouWhatsNew {
     }
 
     public static View createSection(Context context) {
-        int accent = Theme.getColor(Theme.key_featuredStickers_addButton);
+        int accent = accent();
         LinearLayout section = new LinearLayout(context);
         section.setOrientation(LinearLayout.VERTICAL);
         section.setPadding(dp(18), dp(18), dp(18), dp(10));
-        section.setBackground(shape(Theme.getColor(Theme.key_dialogBackground), 26));
+        section.setBackground(shape(surface(), 26));
+        section.setElevation(0f);
 
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.VERTICAL);
@@ -82,7 +113,7 @@ public final class TelegyouWhatsNew {
         section.addView(header);
 
         View divider = new View(context);
-        divider.setBackgroundColor(Theme.getColor(Theme.key_dialogTextGray3) & 0x33FFFFFF);
+        divider.setBackgroundColor(m3() ? org.telegram.messenger.TelegyouExpressive.outlineVariant(dark()) : (Theme.getColor(Theme.key_dialogTextGray3) & 0x33FFFFFF));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
         dl.topMargin = dp(15);
         dl.bottomMargin = dp(13);
