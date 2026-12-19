@@ -134,6 +134,42 @@ patch_once(
     "LoginActivity стилизован",
 )
 
+# 8b) LoginActivity: unified M3 surfaces and expressive typography for country/phone entry.
+patch_once(
+    "LoginActivity.java",
+    "TelegyouExpressive.styleLoginHeader",
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n",
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, subtitleView); // telegyou:m3e-login\\n",
+    "LoginActivity typography",
+)
+patch_once(
+    "LoginActivity.java",
+    "TelegyouExpressive.styleLoginContainer(countryOutlineView)",
+    "            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 14));\\n",
+    "            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 14));\\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(countryOutlineView); // telegyou:m3e-login\\n",
+    "LoginActivity country field",
+)
+patch_once(
+    "LoginActivity.java",
+    "TelegyouExpressive.styleLoginContainer(phoneOutlineView)",
+    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutParams.MATCH_PARENT, 58, 16, 8, 16, 8));\\n",
+    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutParams.MATCH_PARENT, 58, 16, 8, 16, 8));\\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(phoneOutlineView); // telegyou:m3e-login\\n",
+    "LoginActivity phone field",
+)
+
+# 8c) Two-step verification: same surface language as phone login.
+patch_once(
+    "TwoStepVerificationActivity.java",
+    "TelegyouExpressive.styleLoginContainer(passwordOutlineView)",
+    "        passwordOutlineView = new OutlineTextContainerView(context);\\n",
+    "        passwordOutlineView = new OutlineTextContainerView(context);\\n"
+    "        org.telegram.messenger.TelegyouExpressive.styleLoginContainer(passwordOutlineView); // telegyou:m3e-login\\n",
+    "Two-step password field",
+)
+
 # 9) Switch: переключатели Material 3 с расширяющимся кружком и галочкой внутри
 patch_once(
     "Components/Switch.java",
