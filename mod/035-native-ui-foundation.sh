@@ -1970,7 +1970,9 @@ public class TelegyouLookFragment extends TelegyouPage {
     }
 
     private TextView seg(Context c, String label, boolean on, final boolean glass) {
-        TextView t = TelegyouUi.text(c, label, 17, on ? TelegyouTheme.onAccent() : Color.WHITE, true);
+        TextView t = on
+                ? TelegyouUi.textRaw(c, label, 17, TelegyouUi.onAccentColor(), true)
+                : TelegyouUi.text(c, label, 17, Color.WHITE, true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, TelegyouUi.dp(14), 0, TelegyouUi.dp(14));
         t.setBackground(on ? TelegyouUi.accentGrad(20) : TelegyouUi.round(0x00000000, 20));
@@ -2020,12 +2022,12 @@ public class TelegyouLookFragment extends TelegyouPage {
         prev.setBackground(TelegyouUi.accentGrad(32));
         TelegyouPlaneView plane = new TelegyouPlaneView(c);
         prev.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(200), TelegyouUi.dp(150)));
-        int on = TelegyouTheme.onAccent();
-        prev.addView(TelegyouUi.text(c, "Telegyou", 30, on, true));
-        TextView nm = TelegyouUi.text(c, TelegyouTheme.ACCENT_NAMES[TelegyouTheme.accentIndex()], 17, TelegyouUi.withAlpha(on, 210), true);
+        int on = TelegyouUi.onAccentColor();
+        prev.addView(TelegyouUi.textRaw(c, "Telegyou", 30, on, true));
+        TextView nm = TelegyouUi.textRaw(c, TelegyouTheme.ACCENT_NAMES[TelegyouTheme.accentIndex()], 17, TelegyouUi.withAlpha(on, 210), true);
         nm.setPadding(0, TelegyouUi.dp(6), 0, TelegyouUi.dp(12));
         prev.addView(nm);
-        TextView pill = TelegyouUi.text(c, "Так выглядит твой цвет", 15, on, true);
+        TextView pill = TelegyouUi.textRaw(c, "Так выглядит твой цвет", 15, on, true);
         pill.setPadding(TelegyouUi.dp(20), TelegyouUi.dp(11), TelegyouUi.dp(20), TelegyouUi.dp(11));
         pill.setBackground(TelegyouUi.round(TelegyouUi.withAlpha(on, 38), 22));
         prev.addView(pill);
@@ -2171,7 +2173,9 @@ public class TelegyouLookFragment extends TelegyouPage {
     }
 
     private TextView segNotif(Context c, String label, boolean on, final boolean top) {
-        TextView t = TelegyouUi.text(c, label, 17, on ? TelegyouTheme.onAccent() : Color.WHITE, true);
+        TextView t = on
+                ? TelegyouUi.textRaw(c, label, 17, TelegyouUi.onAccentColor(), true)
+                : TelegyouUi.text(c, label, 17, Color.WHITE, true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, TelegyouUi.dp(14), 0, TelegyouUi.dp(14));
         t.setBackground(on ? TelegyouUi.accentGrad(20) : TelegyouUi.round(0x00000000, 20));
