@@ -12,6 +12,7 @@ import android.widget.TextView;
 import org.json.JSONObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.TelegyouDeletedArchive;
+import org.telegram.messenger.TelegyouExpressive;
 import org.telegram.messenger.TelegyouTheme;
 import org.telegram.messenger.Utilities;
 
@@ -66,7 +67,7 @@ public class TelegyouArchiveFragment extends TelegyouPage {
     }
 
     private View chip(Context c, String id, String label, boolean on) {
-        TextView t = TelegyouUi.text(c, label, 13.5f, on ? TelegyouTheme.onAccent() : Color.WHITE, true);
+        TextView t = TelegyouUi.text(c, label, 13.5f, on ? (TelegyouExpressive.design() ? TelegyouExpressive.onM3Accent(org.telegram.ui.ActionBar.Theme.isCurrentThemeDark()) : TelegyouTheme.onAccent()) : Color.WHITE, true);
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
