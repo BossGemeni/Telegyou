@@ -1,5 +1,5 @@
 #!/bin/bash
-# Telegyou mod 3.9.0: M3 Expressive mod home screen and navigation.
+# Telegyou 4.0.0: M3 Expressive mod home screen and navigation.
 set -e
 
 HTML="TMessagesProj/src/main/assets/telegyou/index.html"
