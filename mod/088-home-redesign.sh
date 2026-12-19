@@ -1,5 +1,5 @@
 #!/bin/bash
-# Telegyou 1.4.2: redesign the mod home screen and M3 Expressive navigation.
+# Telegyou mod 3.9.0: M3 Expressive mod home screen and navigation.
 set -e
 
 HTML="TMessagesProj/src/main/assets/telegyou/index.html"
@@ -261,8 +261,8 @@ if "Telegyou home refresh — M3 Expressive" not in html:
 
 home = r"""
   if (state.tab === 0) {
-    const appVersion = esc(state.appVersion || 'локальная сборка');
-    const appBuild = state.appVersionCode ? 'BUILD ' + esc(state.appVersionCode) : 'OFFICIAL CLIENT';
+    const modVersion = '3.9.0';
+    const appVersion = esc(state.appVersion || '—');
     screen.innerHTML = `
       <div class="top-row">
         <div>
@@ -292,10 +292,10 @@ home = r"""
 
       <div class="version-panel">
         <div>
-          <div class="version-label">${T('Установленная версия')}</div>
-          <div class="version-value version-trigger" style="padding:0;" onclick="handleVersionTap()">${appVersion}</div>
+          <div class="version-label">${T('Версия мода')}</div>
+          <div class="version-value">${modVersion}</div>
         </div>
-        <div class="version-build">${appBuild}</div>
+        <div class="version-build">ANDROID ${appVersion}</div>
       </div>
 
       <button class="home-update" onclick="nativeOpen('channel')">
@@ -344,7 +344,7 @@ home = r"""
         </div>
         <div class="switch ${state.show_seconds ? 'on' : ''}"></div>
       </div>
-      <div style="text-align:center;padding:8px 0 2px;color:var(--text-muted);font-size:10px;letter-spacing:.04em;">TELEGYOU • ${appVersion}</div>
+      <div style="text-align:center;padding:8px 0 2px;color:var(--text-muted);font-size:10px;letter-spacing:.04em;">TELEGYOU • MOD ${modVersion}</div>
     `;
   } else if (state.tab === 1) {"""
 
