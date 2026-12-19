@@ -271,4 +271,26 @@ patch_once(
     "            org.telegram.messenger.TelegyouExpressive.stylePasscodeButton(frameLayout, a); // telegyou:m3e\n",
     "PasscodeView кнопки M3 подключены",
 )
+
+# 14) DialogsActivity: rounded M3 cards for the actual chat list (folder navigation itself is untouched).
+patch_once(
+    "DialogsActivity.java",
+    "TelegyouExpressive.attachDialogs(viewPage.listView)",
+    "            viewPage.listView = new DialogsRecyclerView(context, viewPage);\n",
+    "            viewPage.listView = new DialogsRecyclerView(context, viewPage);\n"
+    "            org.telegram.messenger.TelegyouExpressive.attachDialogs(viewPage.listView); // telegyou:m3e-dialogs\n",
+    "DialogsActivity chat cards",
+)
+
+# 15) ChatActivity: tonal conversation canvas and matching top app bar.
+patch_once(
+    "ChatActivity.java",
+    "TelegyouExpressive.styleChatBackground(contentView)",
+    "        fragmentView = contentView = new ChatActivityFragmentView(context, parentLayout);\n",
+    "        fragmentView = contentView = new ChatActivityFragmentView(context, parentLayout);\n"
+    "        org.telegram.messenger.TelegyouExpressive.styleChatBackground(contentView); // telegyou:m3e-chat\n"
+    "        org.telegram.messenger.TelegyouExpressive.styleChatHeader(actionBar); // telegyou:m3e-chat\n",
+    "ChatActivity surfaces",
+)
+
 PY
