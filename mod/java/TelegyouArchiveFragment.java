@@ -238,7 +238,7 @@ public class TelegyouArchiveFragment extends TelegyouPage {
             cp.leftMargin = TelegyouUi.dp(12);
             head.addView(col, cp);
             boolean isEdit = o.optInt("edited", 0) != 0;
-            TextView tag = TelegyouUi.text(c, isEdit ? "Изменено" : "Удалено", 11.5f, 0xFFFEFEFF, true);
+            TextView tag = TelegyouUi.textRaw(c, isEdit ? "Изменено" : "Удалено", 11.5f, 0xFFFEFEFF, true);
             tag.setPadding(TelegyouUi.dp(11), TelegyouUi.dp(6), TelegyouUi.dp(11), TelegyouUi.dp(6));
             tag.setBackground(TelegyouUi.round(isEdit ? 0xFF3B82F6 : 0xFFDC2626, 999));
             LinearLayout.LayoutParams gp = TelegyouKit.wrap();
