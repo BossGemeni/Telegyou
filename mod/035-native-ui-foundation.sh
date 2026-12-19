@@ -2204,14 +2204,17 @@ public class TelegyouAdminFragment extends TelegyouPage {
             card.addView(hint);
             input = new EditText(c);
             input.setSingleLine(true);
-            input.setTextColor(Color.WHITE);
-            input.setHintTextColor(0x66FFFFFF);
+            input.setTextColor(TelegyouExpressive.design()
+                    ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE);
+            input.setHintTextColor(TelegyouExpressive.design()
+                    ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0x66FFFFFF);
             input.setHint("Ключ");
             input.setTextSize(18);
             input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
             input.setImeOptions(EditorInfo.IME_ACTION_DONE);
             input.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(14), TelegyouUi.dp(16), TelegyouUi.dp(14));
-            input.setBackground(TelegyouUi.round(0x22FFFFFF, 16));
+            input.setBackground(TelegyouUi.round(TelegyouExpressive.design()
+                    ? TelegyouExpressive.surfaceContainerHigh(Theme.isCurrentThemeDark()) : 0x22FFFFFF, 16));
             LinearLayout.LayoutParams ip = TelegyouUi.matchWrap();
             ip.topMargin = TelegyouUi.dp(16);
             card.addView(input, ip);
