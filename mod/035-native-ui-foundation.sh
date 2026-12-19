@@ -1647,7 +1647,7 @@ public class TelegyouMarksFragment extends TelegyouPage {
             TextView t = chips.get(i);
             if (i == sel) {
                 t.setBackground(TelegyouUi.accentGrad(20));
-                t.setTextColor(TelegyouTheme.onAccent());
+                t.setTextColor(TelegyouUi.onAccentColor());
             } else {
                 t.setBackground(TelegyouUi.round(0x1AFFFFFF, 20));
                 t.setTextColor(Color.WHITE);
