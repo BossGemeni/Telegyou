@@ -21,6 +21,14 @@ dependencies {
     implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
 }
 
+def releaseSigning = [
+    storeFile: providers.gradleProperty('RELEASE_STORE_FILE').orElse(providers.environmentVariable('RELEASE_STORE_FILE')).orNull,
+    storePassword: providers.gradleProperty('RELEASE_STORE_PASSWORD').orElse(providers.environmentVariable('RELEASE_STORE_PASSWORD')).orNull,
+    keyAlias: providers.gradleProperty('RELEASE_KEY_ALIAS').orElse(providers.environmentVariable('RELEASE_KEY_ALIAS')).orNull,
+    keyPassword: providers.gradleProperty('RELEASE_KEY_PASSWORD').orElse(providers.environmentVariable('RELEASE_KEY_PASSWORD')).orNull
+]
+
+
 android {
     compileSdk 36
     buildToolsVersion '36.0.0'
@@ -44,12 +52,6 @@ android {
         localeFilters += ["zz"]
     }
 
-def releaseSigning = [
-    storeFile: providers.gradleProperty('RELEASE_STORE_FILE').orElse(providers.environmentVariable('RELEASE_STORE_FILE')).orNull,
-    storePassword: providers.gradleProperty('RELEASE_STORE_PASSWORD').orElse(providers.environmentVariable('RELEASE_STORE_PASSWORD')).orNull,
-    keyAlias: providers.gradleProperty('RELEASE_KEY_ALIAS').orElse(providers.environmentVariable('RELEASE_KEY_ALIAS')).orNull,
-    keyPassword: providers.gradleProperty('RELEASE_KEY_PASSWORD').orElse(providers.environmentVariable('RELEASE_KEY_PASSWORD')).orNull
-]
 
 signingConfigs {
     release {
