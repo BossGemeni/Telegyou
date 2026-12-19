@@ -18,7 +18,10 @@ jobs:
           APP_HASH: ${{ secrets.APP_HASH }}
         run: |
           case "$APP_ID" in ''|*[!0-9]*) echo "::error::Секрет APP_ID пустой или в нём не только цифры"; exit 1;; esac
-          if [ -z "$APP_HASH" ]; then echo "::error::Секрет APP_HASH пустой"; exit 1; fi
+          if ! [[ "$APP_HASH" =~ ^[0-9a-fA-F]{32}$ ]]; then
+            echo "::error::Секрет APP_HASH пустой или имеет неверный формат"
+            exit 1
+          fi
 
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL || true
