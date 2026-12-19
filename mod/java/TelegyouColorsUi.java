@@ -37,7 +37,7 @@ public class TelegyouColorsUi {
             f.addView(t, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         } else if (sel) {
             boolean lt = 0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color) > 150;
-            f.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, lt ? Color.BLACK : Color.WHITE),
+            f.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, lt ? Color.BLACK : Color.WHITE, false),
                     new FrameLayout.LayoutParams(TelegyouUi.dp(22), TelegyouUi.dp(22), Gravity.CENTER));
         }
         f.setOnClickListener(new View.OnClickListener() {
