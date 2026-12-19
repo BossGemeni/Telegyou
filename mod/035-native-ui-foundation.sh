@@ -744,9 +744,14 @@ public class TelegyouUi {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         public Icon(Context c, String data, int color) {
+            this(c, data, color, true);
+        }
+
+        /** Set adapt=false when the icon sits on a deliberately colored surface. */
+        public Icon(Context c, String data, int color, boolean adapt) {
             super(c);
             setPath(data);
-            p.setColor(adaptColor(color));
+            p.setColor(adapt ? adaptColor(color) : color);
         }
 
         public void setPath(String data) {
