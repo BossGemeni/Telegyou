@@ -24,9 +24,6 @@ public final class TelegyouMemorySaver {
     public static void setEnabled(boolean enabled) {
         try {
             prefs().edit().putBoolean("enabled", enabled).apply();
-            if (enabled) {
-                org.telegram.ui.TelegyouSnow.shedAllChats();
-            }
         } catch (Throwable ignored) { }
     }
 }

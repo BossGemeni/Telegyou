@@ -1,5 +1,5 @@
 #!/bin/bash
-# Telegyou 2.3.0: local visual options, release notes, and stability polish.
+# Telegyou 3.5.0: local visual options, release notes, and stability polish.
 set -e
 python3 - <<'PY'
 import sys
@@ -9,6 +9,7 @@ from _ascii import install, to_ascii
 
 BASE = "TMessagesProj/src/main/java/org/telegram/"
 install("TelegyouMemorySaver.java", BASE + "messenger/")
+install("TelegyouReleaseNotes.java", BASE + "messenger/")
 install("TelegyouVisualCustomization.java", BASE + "messenger/")
 install("TelegyouVisualCustomizationFragment.java", BASE + "ui/")
 install("TelegyouSettingsFragment.java", BASE + "ui/")
@@ -32,7 +33,27 @@ resume_patch = resume_anchor + "\n        try { org.telegram.messenger.Notificat
 if "telegyou:resume-push-on-foreground" not in launch_source:
     if launch_source.count(resume_anchor) != 1:
         raise SystemExit("100: LaunchActivity onResume anchor not unique")
-    launch.write_text(launch_source.replace(resume_anchor, resume_patch, 1), encoding="utf-8")
+    launch_source = launch_source.replace(resume_anchor, resume_patch, 1)
+release_marker = "telegyou:release-notes-launch"
+if release_marker not in launch_source:
+    push_anchor = "        try { org.telegram.messenger.NotificationsService.resumePushConnections(); } catch (Throwable ignored) {} // telegyou:resume-push-on-foreground"
+    release_call = "        try { org.telegram.messenger.TelegyouReleaseNotes.showIfNeeded(this); } catch (Throwable ignored) {} // " + release_marker
+    if launch_source.count(push_anchor) == 1:
+        launch_source = launch_source.replace(push_anchor, push_anchor + "\n" + release_call, 1)
+    elif launch_source.count(resume_anchor) == 1:
+        launch_source = launch_source.replace(resume_anchor, resume_anchor + "\n" + release_call, 1)
+    else:
+        raise SystemExit("100: LaunchActivity release-note anchor not unique")
+
+# Reapply the device-only chat wallpaper after Telegram rebuilds colors for a theme change.
+theme_anchor = "        } else if (id == NotificationCenter.didSetNewTheme) {\n            ThemeBind.updateAll();"
+theme_marker = "telegyou:local-chat-wallpaper-on-theme-change"
+if theme_marker not in launch_source:
+    theme_patch = theme_anchor + "\n            org.telegram.messenger.TelegyouVisualCustomization.applyLocalWallpaper(); // " + theme_marker
+    if launch_source.count(theme_anchor) != 1:
+        raise SystemExit("100: LaunchActivity didSetNewTheme anchor not unique")
+    launch_source = launch_source.replace(theme_anchor, theme_patch, 1)
+launch.write_text(launch_source, encoding="utf-8")
 
 # Apply the selected local name ornament only to the account owner's profile title.
 profile = Path(BASE + "ui/ProfileActivity.java")
@@ -109,10 +130,10 @@ if "boolean safeHtml = str instanceof Spanned" not in s:
         raise SystemExit("100: AndroidUtilities clipboard block not unique")
     utils.write_text(s.replace(old, new, 1), encoding="utf-8", errors="surrogateescape")
 
-# Show the user-approved release notes once per Telegyou version, when the mod settings page opens.
+# Keep the approved notes available from the WebView button; the one-time app-start dialog is native.
 html = Path("TMessagesProj/src/main/assets/telegyou/index.html")
 s = html.read_text(encoding="utf-8")
-version_line = '<div class="version-trigger" onclick="handleVersionTap()">${T(\'Версия\')} 2.3.0 • Telegyou</div>'
+version_line = '<div class="version-trigger" onclick="handleVersionTap()">${T(\'Версия\')} 3.5.0 • Telegyou</div>'
 if "tgy-whats-new-button" not in s:
     if s.count(version_line) != 1:
         raise SystemExit("100: Web settings version row not found exactly once")
@@ -129,20 +150,19 @@ if "tgy-whats-new-button" not in s:
         raise SystemExit("100: Web settings style end not found")
     s = s[:style_at] + styles + "\n" + s[style_at + len(style_anchor):]
     markup = '''
-<div class="tgy-whats-new-overlay" id="tgyWhatsNew" onclick="if(event.target===this)showTelegyouWhatsNew(false)"><section class="tgy-whats-new-card"><h2>Что нового · 2.3.0</h2><p>Новые возможности и улучшения Telegyou.</p><ul>
-<li>Архив удалённых и изменённых сообщений: фильтр по текущему чату, настройки типов записей и быстрый переход в начало истории.</li>
-<li>Обновлены локальные метки удалённых и изменённых сообщений; время прочтения показывается без подписи «Проч.».</li>
-<li>В профиле доступны локальные даты подписки, вступления и начала переписки; добавлены украшения аватара в NFT-стиле только для вашего устройства.</li>
-<li>В настройках улучшены навигация и поиск, добавлены дата-параметры профиля и настройки архива; обновлены элементы Material You и режим прокси.</li>
-<li>Промо-диалог прокси исключён из обычных и непрочитанных папок; настройки VPN открывают системный экран Android.</li>
-<li>Локальная визуальная кастомизация: украшения имени, подарков и фона чатов — без изменения или синхронизации профиля Telegram.</li>
-<li>Для снега доступны 24, 30, 60, 90 и 120 FPS, а также регулировка прозрачности; добавлена экономия памяти.</li>
-<li>Улучшены переход к началу истории, позиционирование гирлянды и возобновление push-подключения при возвращении в приложение.</li>
-<li>Оптимизировано копирование длинного форматированного текста и уточнено назначение времени прочтения.</li>
+<div class="tgy-whats-new-overlay" id="tgyWhatsNew" onclick="if(event.target===this)showTelegyouWhatsNew(false)"><section class="tgy-whats-new-card"><h2>Что нового · 3.5.0</h2><p>Telegyou обновлён: настройки стали понятнее, а оформление и фон чатов — согласованнее.</p><ul>
+<li>Архив удалённых и изменённых сообщений: фильтр по чату и типу записи, переход к началу истории и параметры уведомлений архива.</li>
+<li>В профиле отдельной строкой показываются даты подписки, вступления и начала переписки; добавлены локальные украшения аватара, имени и подарков.</li>
+<li>Добавлены Glassmorphism и Material 3 Expressive, палитра Material You и фон чатов, который может следовать теме Telegyou.</li>
+<li>Главное меню настроек переработано в единый стиль: одинаковые карточки, поиск и прямые переходы к разделам.</li>
+<li>Снег убран из списка чатов; FPS можно выбрать от 24 до 120, а ограничение экономии памяти теперь видно.</li>
+<li>Геолокация переходит на системные GPS и сеть при ошибках Google или Huawei Location Services.</li>
+<li>Карточка «кто печатает» скрывается при входе в соответствующий чат; улучшены прокрутка настроек и обновление выбранного FPS.</li>
+<li>Улучшено восстановление push-подключения; обработан отказ Android запускать фоновую службу.</li>
+<li>Сохранены режим призрака, локальный архив, прокси, баннеры, переводы, статистика и другие функции предыдущих обновлений.</li>
 </ul><button onclick="showTelegyouWhatsNew(false)">Понятно</button></section></div>
 <script>
-function showTelegyouWhatsNew(markSeen){var e=document.getElementById('tgyWhatsNew');if(!e)return;e.style.display=markSeen?'flex':'none';if(markSeen){try{localStorage.setItem('telegyou_whats_new_version','2.3.0')}catch(x){}}}
-(function(){try{if(localStorage.getItem('telegyou_whats_new_version')!=='2.3.0'){setTimeout(function(){showTelegyouWhatsNew(true)},650)}}catch(x){}})();
+function showTelegyouWhatsNew(markSeen){var e=document.getElementById('tgyWhatsNew');if(!e)return;e.style.display=markSeen?'flex':'none';if(markSeen){try{localStorage.setItem('telegyou_whats_new_version','3.5.0')}catch(x){}}}
 </script>
 '''
     body_end = "</body>"
@@ -164,5 +184,5 @@ if "visualcustomization" not in s:
         raise SystemExit("100: TelegyouWebFragment route anchor not unique")
     web.write_text(s.replace(anchor, to_ascii(route), 1), encoding="utf-8")
 
-print("100: Telegyou 2.3.0 local features and release notes installed")
+print("100: Telegyou 3.5.0 local features and release notes installed")
 PY

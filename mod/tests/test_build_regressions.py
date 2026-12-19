@@ -164,16 +164,27 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn('choose("Цветовая тема Telegyou", TelegyouTheme.BG_NAMES, which -> {', fragment)
         self.assertIn("не отправляются другим пользователям", fragment)
 
-    def test_v23_notes_and_version_are_installed_with_one_time_display(self):
+    def test_v23_notes_are_shown_once_on_app_resume_and_remain_manual_in_web_settings(self):
         module = read("mod/100-v23-local-polish.sh")
+        notes = read("mod/java/TelegyouReleaseNotes.java")
         settings = read("mod/049-settings-webview.sh")
+        self.assertIn("TelegyouReleaseNotes.showIfNeeded(this)", module)
+        self.assertIn('VERSION.equals(prefs.getString("shown_version", ""))', notes)
+        self.assertIn("if (activity == null || activity.isFinishing() || SharedConfig.appLocked || showing)", notes)
+        self.assertIn("Архив удалённых и изменённых сообщений", notes)
+        self.assertIn("локальные украшения аватара, имени и подарков", notes)
+        self.assertIn("фона чатов", notes)
+        self.assertIn('VERSION = "3.5.0"', notes)
         self.assertIn("Что нового", module)
-        self.assertNotIn("TELEGYOU_230_NOTES_APPROVED", module)
-        self.assertIn("Архив удалённых и изменённых сообщений", module)
-        self.assertIn("Локальная визуальная кастомизация", module)
-        self.assertIn("localStorage.getItem('telegyou_whats_new_version')", module)
-        self.assertIn("2.3.0", module)
-        self.assertIn("Версия')} 2.3.0", settings)
+        self.assertNotIn("localStorage.getItem('telegyou_whats_new_version')!=='3.5.0'", module)
+        self.assertIn("Версия')} 3.5.0", settings)
+
+    def test_local_wallpaper_is_noop_by_default_and_skips_reloads_when_already_applied(self):
+        visual = read("mod/java/TelegyouVisualCustomization.java")
+        self.assertIn("if (style < 0) {\n                restoreOriginalWallpaperColors();\n                return;", visual)
+        self.assertIn("if (alreadyApplied) {\n                return;", visual)
+        self.assertIn("wallpaperBackupPrefix()", visual)
+        self.assertIn("restoreOriginalWallpaperColors()", visual)
 
     def test_read_receipt_range_does_not_assign_latest_timestamp_to_older_messages(self):
         source = read("mod/java/TelegyouReadTime.java")
@@ -227,8 +238,8 @@ class BuildRegressionTest(unittest.TestCase):
         design_frag = read("mod/java/TelegyouDesignFragment.java")
         v30 = read("mod/103-v30-m3-expressive-complete.sh")
 
-        self.assertIn("APP_VERSION_NAME=3.0.0", props)
-        self.assertIn("APP_VERSION_CODE=7375", props)
+        self.assertIn("APP_VERSION_NAME=3.5.0", props)
+        self.assertIn("APP_VERSION_CODE=7376", props)
 
         # M3 Sliders everywhere + zero-allocation list card sorting
         self.assertIn("class M3SliderView extends View", expressive)

@@ -13,7 +13,7 @@ import java.util.TimeZone;
 /** Telegyou: цвета, фон, стрик и счётчики мода. */
 public class TelegyouTheme {
 
-    public static final String VERSION = "Telegyou 2.3.0";
+    public static final String VERSION = "Telegyou 3.5.0";
 
     public static final String[] ACCENT_NAMES = {
             "Ультрафиолет", "Мята", "Океан", "Закат", "Лайм", "Роза",
@@ -1789,6 +1789,7 @@ public class TelegyouLookFragment extends TelegyouPage {
     private void apply() {
         final int y = scroll != null ? scroll.getScrollY() : 0;
         org.telegram.ui.ActionBar.Theme.refreshThemeColors();
+        org.telegram.messenger.TelegyouVisualCustomization.applyLocalWallpaper();
         if (getParentLayout() != null) {
             getParentLayout().rebuildAllFragmentViews(false, false);
         }
@@ -2020,12 +2021,17 @@ public class TelegyouLookFragment extends TelegyouPage {
                 Math.round((TelegyouSnow.snowSpeed() - 0.25f) / 2.25f * 100),
                 p -> { float v = 0.25f + p * 2.25f / 100f; TelegyouSnow.setSnowSpeed(v); return String.format(java.util.Locale.getDefault(), "%.1f×", v); }));
         snowCard.addView(TelegyouUi.divider(c));
-        snowCard.addView(TelegyouUi.arrowRow(c, TelegyouLang.t("Частота кадров снега"), TelegyouSnow.snowFps() + " FPS", () -> {
+        String snowFpsLabel = TelegyouSnow.snowFpsSetting() + " FPS"
+                + (TelegyouMemorySaver.isEnabled() ? " · экономия ограничивает до 24 FPS" : "");
+        snowCard.addView(TelegyouUi.arrowRow(c, TelegyouLang.t("Частота кадров снега"), snowFpsLabel, () -> {
             final int[] rates = {24, 30, 60, 90, 120};
             String[] labels = {"24 FPS", "30 FPS", "60 FPS", "90 FPS", "120 FPS"};
             org.telegram.ui.ActionBar.AlertDialog.Builder fpsDialog = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
             fpsDialog.setTitle(TelegyouLang.t("Частота кадров снега"));
-            fpsDialog.setItems(labels, (dialog, which) -> TelegyouSnow.setSnowFps(rates[which]));
+            fpsDialog.setItems(labels, (dialog, which) -> {
+                TelegyouSnow.setSnowFps(rates[which]);
+                apply(); // refresh the displayed selection and report any memory-saver cap
+            });
             fpsDialog.setNegativeButton(TelegyouLang.t("Отмена"), null);
             showDialog(fpsDialog.create());
         }));

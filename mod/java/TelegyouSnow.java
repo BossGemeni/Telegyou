@@ -147,13 +147,20 @@ public class TelegyouSnow extends View {
         catch (Throwable ignored) { }
     }
 
-    public static int snowFps() {
+    /** User-selected frame rate, independent from the optional memory-saver cap. */
+    public static int snowFpsSetting() {
         int value = cachedFps;
         if (value < 0) {
             try { value = prefs().getInt("snow_fps", 30); } catch (Throwable ignored) { value = 30; }
             if (value != 24 && value != 30 && value != 60 && value != 90 && value != 120) value = 30;
             cachedFps = value;
         }
+        return value;
+    }
+
+    /** Effective frame rate used for drawing; memory saver caps it to 24 FPS. */
+    public static int snowFps() {
+        int value = snowFpsSetting();
         return org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? Math.min(24, value) : value;
     }
 
@@ -180,58 +187,6 @@ public class TelegyouSnow extends View {
         catch (Throwable ignored) { }
     }
 
-    // ---- лёгкое насыпание снега на чаты в списке ----
-    private static final java.util.HashMap<Long, Float> CHAT_SNOW = new java.util.HashMap<>();
-    private static final Paint CHAT_SNOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static long lastChatSnowTick;
-
-    public static void shedAllChats() {
-        synchronized (CHAT_SNOW) {
-            CHAT_SNOW.clear();
-        }
-    }
-
-    public static void shedChat(long dialogId) {
-        synchronized (CHAT_SNOW) {
-            CHAT_SNOW.remove(dialogId);
-        }
-    }
-
-    public static void drawChatSnow(Canvas canvas, View cell, long dialogId) {
-        if (!isOn() || !snowAccumulate() || canvas == null || cell == null || dialogId == 0) {
-            return;
-        }
-        int w = cell.getWidth();
-        if (w <= 0) {
-            return;
-        }
-        long now = SystemClock.uptimeMillis();
-        float level;
-        synchronized (CHAT_SNOW) {
-            Float cur = CHAT_SNOW.get(dialogId);
-            level = cur == null ? 0.25f : cur;
-            if (lastChatSnowTick == 0 || now - lastChatSnowTick > 250) {
-                level = Math.min(1f, level + 0.015f * snowSpeed());
-                CHAT_SNOW.put(dialogId, level);
-                if (CHAT_SNOW.size() > 200) {
-                    CHAT_SNOW.clear();
-                }
-            }
-        }
-        if (now - lastChatSnowTick > 250) {
-            lastChatSnowTick = now;
-        }
-        boolean dark = true;
-        try {
-            dark = Theme.isCurrentThemeDark();
-        } catch (Throwable ignored) {
-        }
-        float h = AndroidUtilities.dpf2(2.2f) * (0.4f + 0.6f * level) * Math.min(1.4f, snowSize());
-        CHAT_SNOW_PAINT.setColor(dark ? 0xD8FFFFFF : 0xCCDCEAFF);
-        CHAT_SNOW_PAINT.setAlpha(snowOpacity() * (org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? 75 : 100) / 100);
-        int pad = AndroidUtilities.dp(14);
-        canvas.drawRoundRect(pad, 0, w - pad, h, h * 0.5f, h * 0.5f, CHAT_SNOW_PAINT);
-    }
 
     public TelegyouSnow(Context c) {
         super(c);
