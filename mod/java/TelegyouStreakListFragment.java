@@ -59,8 +59,12 @@ public class TelegyouStreakListFragment extends TelegyouPage {
                 if (left < 0) left = 0;
                 sub = TelegyouTheme.daysWord(e.days) + " · " + TelegyouLang.t("До конца дня: ") + TelegyouStreak.formatDuration(left) + " · " + TelegyouLang.t("обменяйтесь сообщениями");
             } else if (broken) {
-                long recoveryLeft = Math.max(0L, 5L * 3600000L - (System.currentTimeMillis() - e.brokenAt));
-                sub = TelegyouLang.t("Самолёт упал") + " · " + TelegyouStreak.formatDuration(recoveryLeft) + " " + TelegyouLang.t("на восстановление");
+                if (TelegyouStreak.recoverLeft(e) > 0) {
+                    long recoveryLeft = Math.max(0L, 5L * 3600000L - (System.currentTimeMillis() - e.brokenAt));
+                    sub = TelegyouLang.t("Самолёт упал") + " · " + TelegyouStreak.formatDuration(recoveryLeft) + " " + TelegyouLang.t("на восстановление");
+                } else {
+                    sub = TelegyouLang.t("Самолёт упал") + " · " + TelegyouLang.t("восстановления на этот месяц закончились");
+                }
             } else if (e.ended) {
                 sub = TelegyouLang.t("Серия завершена") + " · " + TelegyouLang.t("Рекорд: ") + TelegyouTheme.daysWord((int) e.bestDays);
             } else if (e.days > 0) {
