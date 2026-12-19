@@ -349,11 +349,13 @@ public class TelegyouStreak {
         @Override
         public void draw(android.graphics.Canvas canvas, CharSequence text, int start, int end,
                          float x, int top, int y, int bottom, android.graphics.Paint source) {
-            android.graphics.Paint p = STREAK_SPAN_PAINT;\n            p.set(source);
+            android.graphics.Paint p = STREAK_SPAN_PAINT;
+            p.set(source);
             float h = source.getTextSize() * 1.05f;
             float icon = h * .78f;
             float width = getSize(source, text, start, end, null);
-            android.graphics.RectF bg = STREAK_SPAN_RECT;\n            bg.set(x, y - h * .82f, x + width, y + h * .2f);
+            android.graphics.RectF bg = STREAK_SPAN_RECT;
+            bg.set(x, y - h * .82f, x + width, y + h * .2f);
             p.setStyle(android.graphics.Paint.Style.FILL);
             p.setColor((color & 0x00FFFFFF) | 0x22000000);
             canvas.drawRoundRect(bg, h * .5f, h * .5f, p);
