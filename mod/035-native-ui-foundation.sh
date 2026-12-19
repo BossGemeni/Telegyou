@@ -696,7 +696,9 @@ public class TelegyouUi {
         t.setTextSize(sp);
         t.setTextColor(adaptColor(color));
         t.setIncludeFontPadding(false);
-        t.setTypeface(org.telegram.messenger.TelegyouExpressive.design()\n                ? Typeface.create(bold ? \"sans-serif-medium\" : \"sans-serif\", Typeface.NORMAL)\n                : (bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT));
+        t.setTypeface(org.telegram.messenger.TelegyouExpressive.design()
+                ? Typeface.create(bold ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL)
+                : (bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT));
         t.setGravity(Gravity.START);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
