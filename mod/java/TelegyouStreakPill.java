@@ -23,6 +23,15 @@ public final class TelegyouStreakPill {
 
     private TelegyouStreakPill() {}
 
+    /** Compatibility with the legacy 074 patch; the final 089 module uses draw(). */
+    public static Path path() {
+        return plane;
+    }
+
+    public static Paint paint() {
+        return planePaint;
+    }
+
     public static void draw(Canvas canvas, float x, float y, int days, int accent, float density) {
         if (days <= 0) return;
         float h = 18f * density;
