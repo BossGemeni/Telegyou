@@ -65,6 +65,10 @@ public class TelegyouStreakFragment extends TelegyouPage {
     protected void build(Context c, LinearLayout list) {
         TelegyouTheme.touch();
         entry = TelegyouStreak.get(dialogId);
+        if (entry != null) {
+            TelegyouStreak.checkBreak(dialogId);
+            entry = TelegyouStreak.get(dialogId);
+        }
         if (entry == null) {
             list.addView(TelegyouUi.note(c, TelegyouLang.t("Стрик ещё не начался. Начните общение, чтобы самолёт поднялся.")));
             list.addView(TelegyouUi.section(c, TelegyouLang.t("Статистика чата")));
