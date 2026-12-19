@@ -42,7 +42,7 @@ if "telegyou:profile-streak-plane" not in s:
 # Conversation header: static state-aware plane badge (never animated in chat).
 p = B + "ui/ChatActivity.java"
 s = open(p, encoding="utf-8").read()
-old = "avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(user))), user.scam, user.fake, user.verified, false, user.emoji_status, animated);"
+old = "avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(user))), user.scam, user.fake, user.verified, user.premium, user.emoji_status, animated);"
 new = "avatarContainer.setTitle(org.telegram.messenger.TelegyouStreak.decorateName(dialog_id, AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(user)))), user.scam, user.fake, user.verified, false, user.emoji_status, animated); // telegyou:streak-chat-title"
 if "telegyou:streak-chat-title" not in s:
     if s.count(old) != 1:
