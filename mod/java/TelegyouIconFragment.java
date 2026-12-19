@@ -124,12 +124,16 @@ public class TelegyouIconFragment extends TelegyouPage {
         TextView t = new TextView(c);
         t.setTextSize(16);
         t.setTypeface(AndroidUtilities.bold());
-        t.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        boolean m3 = TelegyouExpressive.design();
+        boolean dark = Theme.isCurrentThemeDark();
+        t.setTextColor(m3 ? TelegyouExpressive.onSurface(dark)
+                : Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         t.setText(name(cur));
         texts.addView(t);
         TextView s = new TextView(c);
         s.setTextSize(14);
-        s.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
+        s.setTextColor(m3 ? TelegyouExpressive.onSurfaceVariant(dark)
+                : Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
         s.setText(TelegyouLang.t("Нажмите, чтобы выбрать из " + TelegyouIcons.LIST.length + " иконок"));
         texts.addView(s);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL);
@@ -139,7 +143,8 @@ public class TelegyouIconFragment extends TelegyouPage {
         TextView chev = new TextView(c);
         chev.setText("\u203A");
         chev.setTextSize(26);
-        chev.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
+        chev.setTextColor(m3 ? TelegyouExpressive.onSurfaceVariant(dark)
+                : Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         cl.rightMargin = AndroidUtilities.dp(18);
         row.addView(chev, cl);
