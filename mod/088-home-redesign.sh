@@ -212,47 +212,10 @@ css = r"""
   .community-sub { color: var(--text-muted); font-size: 11px; }
   .community-actions { display: flex; gap: 7px; }
   .community-actions .go-btn { padding: 9px 11px; font-size: 11px; }
-  #bottom-dock { bottom: max(10px, env(safe-area-inset-bottom)); width: calc(100% - 24px); }
-  .drag-hint { display: none; }
-  .dock-bar {
-    display: flex;
-    gap: 2.5px;
-    height: 60px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  #nav-glass-pill { display: none; }
-  .nav-btn {
-    flex: 1 1 0%;
-    min-width: 0;
-    border: 0;
-    border-radius: 10px;
-    background: var(--dock-surface);
-    color: var(--dock-ink);
-    gap: 3px;
-    font-size: 10px;
-    font-weight: 750;
-    transition: flex .42s var(--m3-spring), border-radius .38s var(--m3-spring), background .24s ease;
-  }
-  .nav-btn:first-of-type { border-top-left-radius: 28px; border-bottom-left-radius: 28px; }
-  .nav-btn:last-child { border-top-right-radius: 28px; border-bottom-right-radius: 28px; }
-  .nav-btn.active {
-    flex: 1.38 1 0%;
-    border-radius: 28px;
-    background: var(--accent);
-    color: #24143D;
-  }
-  .nav-btn svg { width: 19px; height: 19px; }
   @media (max-width: 350px) {
     .home-brand { padding: 17px; gap: 12px; }
     .app-mark { width: 64px; height: 64px; flex-basis: 64px; border-radius: 21px; }
     .brand-name { font-size: 22px; }
-    .nav-btn { font-size: 9px; }
   }
 """
 
