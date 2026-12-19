@@ -300,6 +300,8 @@ public class TelegyouStreak {
         Entry e = get(dialogId);
         if (e == null || (e.days < ACTIVATE_DAYS && e.bestDays < ACTIVATE_DAYS)) return name;
         String state = visualState(e);
+        e = get(dialogId);
+        if (e == null) return name;
         int shownDays = e.ended ? 0 : e.days;
         int color;
         if ("warning".equals(state)) color = 0xFFA8A2B2;
