@@ -168,7 +168,7 @@ public class TelegyouStreak {
 
     /**
      * Обновить стрик при сообщении. День засчитывается, когда за этот день написали ОБА.
-     * Дни подряд складываются; пропуск целого дня обрывает стрик (8 часов на восстановление).
+     * Дни подряд складываются; пропуск целого дня обрывает стрик (5 часов на восстановление).
      */
     public static synchronized boolean onMessage(long dialogId, String name, boolean fromMe) {
         try {
@@ -204,7 +204,7 @@ public class TelegyouStreak {
                     e.ended = false;
                     e.brokenAt = 0;
                     e.startTime = now;
-                    e.streakMsgs = 1;
+                    e.streakMsgs = 0;
                 }
                 e.lastDay = day;
                 if (e.days > e.bestDays) {
@@ -394,6 +394,11 @@ public class TelegyouStreak {
     /** Визуальное состояние самолётика для профиля, списка стриков и карточки стрика. */
     public static String visualState(Entry e) {
         if (e == null) return "good";
+        if (!e.ended && e.brokenAt == 0 && e.days >= ACTIVATE_DAYS && e.lastDay < today() - 1) {
+            checkBreak(e.dialogId);
+            e = get(e.dialogId);
+            if (e == null) return "good";
+        }
         if (e.ended) return "ended";
         if (e.brokenAt != 0) return "crashed";
         if (active(e) && e.lastDay != today()) return "warning";
