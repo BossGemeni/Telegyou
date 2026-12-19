@@ -1,7 +1,7 @@
 name: Build Telegyou
 on:
   push:
-    branches: [master, ui/redesign-mod-home]
+    branches: [master, ui/redesign-mod-home, ui/redesign-4.0-audit]
   pull_request:
     branches: [master]
   workflow_dispatch:
