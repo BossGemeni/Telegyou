@@ -67,7 +67,7 @@ public class TelegyouArchiveFragment extends TelegyouPage {
     }
 
     private View chip(Context c, String id, String label, boolean on) {
-        TextView t = TelegyouUi.text(c, label, 13.5f, on ? TelegyouUi.onAccentColor() : Color.WHITE, true);
+        TextView t = on ? TelegyouUi.textRaw(c, label, 13.5f, TelegyouUi.onAccentColor(), true) : TelegyouUi.text(c, label, 13.5f, Color.WHITE, true);
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
