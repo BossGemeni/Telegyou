@@ -168,6 +168,8 @@ public class TelegyouVisualGiftsFragment extends TelegyouPage implements Notific
         if (rows == null) {
             return;
         }
+        boolean m3 = TelegyouExpressive.design();
+        TelegyouExpressive.Palette pal = TelegyouExpressive.palette();
         rows.removeAllViews();
         itemViews.clear();
         StarsController sc = StarsController.getInstance(UserConfig.selectedAccount);
