@@ -385,7 +385,7 @@ for f in mod/*.sh; do
     failed_modules+=("$f")
   fi
 done
-if (("${#failed_modules[@]}" > 0)); then
+if ((${#failed_modules[@]} > 0)); then
   echo "ERROR: сборка мода остановлена — ошибки в модулях:"
   printf '  - %s\\n' "${failed_modules[@]}"
   exit 1
