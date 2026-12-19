@@ -373,7 +373,7 @@ public class TelegyouStreak {
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(4f);
             p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-            canvas.drawPath(plane, p);
+            canvas.drawPath(STREAK_SPAN_PLANE, p);
             canvas.drawLine(39, 11, 21, 27.5f, p);
             canvas.restore();
 
