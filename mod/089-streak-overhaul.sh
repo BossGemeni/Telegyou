@@ -28,8 +28,11 @@ if "telegyou:profile-streak-plane" not in s:
                 org.telegram.messenger.TelegyouStreak.Entry _streak = org.telegram.messenger.TelegyouStreak.get(userId);
                 if (_streak != null && (_streak.days >= 3 || _streak.bestDays >= 3)) {
                     TelegyouPlaneView _streakPlane = new TelegyouPlaneView(context);
+                    String _streakState = org.telegram.messenger.TelegyouStreak.visualState(_streak);
+                    _streak = org.telegram.messenger.TelegyouStreak.get(userId);
+                    if (_streak == null) return;
                     _streakPlane.setStreakDays(_streak.ended ? 0 : _streak.days);
-                    _streakPlane.setState(org.telegram.messenger.TelegyouStreak.visualState(_streak), true);
+                    _streakPlane.setState(_streakState, true);
                     _streakPlane.setContentDescription(org.telegram.messenger.TelegyouLang.t("Стрик"));
                     avatarContainer2.addView(_streakPlane, LayoutHelper.createFrame(42, 42, Gravity.RIGHT | Gravity.TOP, 0, 20, 14, 0));
                 }
