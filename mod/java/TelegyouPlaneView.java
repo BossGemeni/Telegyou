@@ -179,9 +179,10 @@ public final class TelegyouPlaneView extends View {
             float top = getHeight() - pillHeight - Math.max(1f, textSize * .12f);
             ground.set(left, top, left + pillWidth, top + pillHeight);
             fill.setColor(color);
-            fill.setAlpha(34);
+            fill.setAlpha(Math.round(34 * alpha));
             canvas.drawRoundRect(ground, pillHeight / 2f, pillHeight / 2f, fill);
             paint.setColor(color);
+            paint.setAlpha(Math.round(255 * alpha));
             float baseline = top + padY + textSize - (paint.descent() + paint.ascent()) / 2f;
             canvas.drawText(label, left + padX, baseline, paint);
             if (ENDED.equals(state)) {
