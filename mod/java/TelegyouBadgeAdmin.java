@@ -318,7 +318,7 @@ public class TelegyouBadgeAdmin extends TelegyouPage {
     // ---------- интерфейс ----------
 
     private TextView button(Context c, String s, boolean filled, View.OnClickListener l) {
-        TextView t = TelegyouUi.text(c, s, 15, filled ? TelegyouUi.onAccentColor() : Color.WHITE, true);
+        TextView t = filled ? TelegyouUi.textRaw(c, s, 15, TelegyouUi.onAccentColor(), true) : TelegyouUi.text(c, s, 15, Color.WHITE, true);
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(TelegyouUi.dp(46));
         t.setPadding(TelegyouUi.dp(16), 0, TelegyouUi.dp(16), 0);
