@@ -298,9 +298,9 @@ patch_once(
 patch_once(
     "Components/ChatActivityEnterView.java",
     "TelegyouExpressive.styleChatComposer(textFieldContainer)",
-    "        textFieldContainer.setPadding(0, dp(1), 0, 0);\\n",
-    "        textFieldContainer.setPadding(0, dp(1), 0, 0);\\n"
-    "        org.telegram.messenger.TelegyouExpressive.styleChatComposer(textFieldContainer); // telegyou:m3e-composer\\n",
+    "        textFieldContainer.setPadding(0, dp(1), 0, 0);\n",
+    "        textFieldContainer.setPadding(0, dp(1), 0, 0);\n"
+    "        org.telegram.messenger.TelegyouExpressive.styleChatComposer(textFieldContainer); // telegyou:m3e-composer\n",
     "ChatActivityEnterView composer surface",
 )
 
