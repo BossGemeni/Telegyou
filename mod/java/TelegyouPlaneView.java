@@ -108,7 +108,9 @@ public final class TelegyouPlaneView extends View {
         float scale = Math.min(getWidth() / 64f, getHeight() / 54f);
         if (scale <= 0f) return;
 
-        int color = TelegyouTheme.accent();
+        int color = org.telegram.messenger.TelegyouExpressive.design()
+                ? org.telegram.messenger.TelegyouExpressive.m3Accent(org.telegram.ui.ActionBar.Theme.isCurrentThemeDark())
+                : TelegyouTheme.accent();
         float dx = 0f, dy = 0f, rotation = -18f, scaleY = 1f, alpha = 1f;
         if (WARNING.equals(state)) {
             color = 0xFFA8A2B2;
