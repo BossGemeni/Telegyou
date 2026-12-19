@@ -35,7 +35,21 @@ public class TelegyouDesignFragment extends TelegyouPage {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.START);
         box.setPadding(TelegyouUi.dp(20), TelegyouUi.dp(18), TelegyouUi.dp(18), TelegyouUi.dp(18));
-        box.setBackground(on ? TelegyouUi.accentGrad(24) : TelegyouUi.glass(24));
+        if (on) {
+            box.setBackground(TelegyouUi.accentGrad(24));
+        } else if (TelegyouExpressive.design()) {
+            android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
+            surface.setColor(TelegyouExpressive.surfaceContainerLow());
+            surface.setCornerRadius(TelegyouUi.dp(24));
+            box.setBackground(surface);
+            box.setElevation(0f);
+        } else {
+            box.setBackground(TelegyouUi.glass(24));
+        }
+        int primaryText = on ? TelegyouTheme.onAccent() : (TelegyouExpressive.design()
+                ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE);
+        int secondaryText = on ? TelegyouUi.withAlpha(TelegyouTheme.onAccent(), 210) : (TelegyouExpressive.design()
+                ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0x99FFFFFF);
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -43,7 +57,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         row.addView(ic);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tl.leftMargin = TelegyouUi.dp(14);
-        row.addView(TelegyouUi.text(c, title, 18, on ? TelegyouTheme.onAccent() : Color.WHITE, true), tl);
+        row.addView(TelegyouUi.text(c, title, 18, primaryText, true), tl);
         if (on) {
             row.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, TelegyouTheme.onAccent()),
                     new LinearLayout.LayoutParams(TelegyouUi.dp(24), TelegyouUi.dp(24)));
@@ -51,7 +65,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         box.addView(row);
         LinearLayout.LayoutParams sl = TelegyouUi.matchWrap();
         sl.topMargin = TelegyouUi.dp(10);
-        box.addView(TelegyouUi.text(c, sub, 13.5f, on ? TelegyouUi.withAlpha(TelegyouTheme.onAccent(), 210) : 0x99FFFFFF, false), sl);
+        box.addView(TelegyouUi.text(c, sub, 13.5f, secondaryText, false), sl);
         box.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
