@@ -77,7 +77,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         row.addView(ic);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tl.leftMargin = TelegyouUi.dp(14);
-        row.addView(TelegyouUi.text(c, title, 18, primaryText, true), tl);
+        row.addView(TelegyouUi.textRaw(c, title, 18, primaryText, true), tl);
         if (on) {
             row.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, onAccent),
                     new LinearLayout.LayoutParams(TelegyouUi.dp(24), TelegyouUi.dp(24)));
@@ -85,7 +85,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         box.addView(row);
         LinearLayout.LayoutParams sl = TelegyouUi.matchWrap();
         sl.topMargin = TelegyouUi.dp(10);
-        box.addView(TelegyouUi.text(c, sub, 13.5f, secondaryText, false), sl);
+        box.addView(TelegyouUi.textRaw(c, sub, 13.5f, secondaryText, false), sl);
         box.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
