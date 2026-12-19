@@ -507,6 +507,20 @@ public class TelegyouExpressive {
         }
     }
 
+    /** M3 Expressive composer surface; applied once when the chat input is created. */
+    public static void styleChatComposer(View view) {
+        if (!design() || view == null) return;
+        try {
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(inputPanelBg(dark()));
+            bg.setCornerRadius(AndroidUtilities.dp(28));
+            view.setBackground(bg);
+            view.setElevation(0f);
+            view.setClipToOutline(false);
+        } catch (Throwable ignored) {
+        }
+    }
+
     // ---- список чатов ----
 
     private static final int TAG = 0x7e1e9001;
