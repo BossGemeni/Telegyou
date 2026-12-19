@@ -26,7 +26,7 @@ if "telegyou:profile-streak-plane" not in s:
     addition = anchor + to_ascii("""        try { // telegyou:profile-streak-plane
             if (userId != 0 && userId != getUserConfig().getClientUserId()) {
                 org.telegram.messenger.TelegyouStreak.Entry _streak = org.telegram.messenger.TelegyouStreak.get(userId);
-                if (_streak != null && (_streak.days >= 3 || _streak.bestDays >= 3)) {
+                if (_streak != null && (_streak.days >= 3 || ((_streak.brokenAt != 0 || _streak.ended) && _streak.bestDays >= 3))) {
                     String _streakState = org.telegram.messenger.TelegyouStreak.visualState(_streak);
                     _streak = org.telegram.messenger.TelegyouStreak.get(userId);
                     if (_streak != null) {
