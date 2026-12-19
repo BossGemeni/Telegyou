@@ -276,11 +276,11 @@ public class TelegyouStreakFragment extends TelegyouPage {
         private final int[] values;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF bar = new RectF();
+        private static final Typeface CHART_TYPEFACE = Typeface.create("sans-serif-medium", Typeface.NORMAL);
 
         ActivityChart(Context context, int[] values) {
             super(context);
             this.values = values == null ? new int[0] : values.clone();
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         }
 
         @Override
@@ -296,9 +296,15 @@ public class TelegyouStreakFragment extends TelegyouPage {
             int max = 1;
             for (int value : values) max = Math.max(max, value);
 
+            boolean dark = org.telegram.ui.ActionBar.Theme.isCurrentThemeDark();
+            boolean m3 = org.telegram.messenger.TelegyouExpressive.design();
+            int accent = m3 ? org.telegram.messenger.TelegyouExpressive.m3Accent(dark) : TelegyouTheme.accent();
+            int grid = m3 ? (dark ? 0x26FFFFFF : 0x26000000) : 0x1FFFFFFF;
+            int inactive = m3 ? org.telegram.messenger.TelegyouExpressive.surfaceContainerHigh(dark) : 0x665F5A68;
+            int label = m3 ? org.telegram.messenger.TelegyouExpressive.onSurfaceVariant(dark) : 0xFFB8B2C2;
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1f * density);
-            paint.setColor(0x1FFFFFFF);
+            paint.setColor(grid);
             for (int line = 1; line <= 3; line++) {
                 float y = bottom - chartHeight * line / 4f;
                 canvas.drawLine(left, y, right, y, paint);
@@ -311,12 +317,12 @@ public class TelegyouStreakFragment extends TelegyouPage {
                 float x = left + i * slot + (slot - barWidth) / 2f;
                 bar.set(x, bottom - height, x + barWidth, bottom);
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(i == values.length - 1 ? TelegyouTheme.accent() : 0x665F5A68);
+                paint.setColor(i == values.length - 1 ? accent : inactive);
                 canvas.drawRoundRect(bar, barWidth / 2f, barWidth / 2f, paint);
                 if (values[i] > 0) {
-                    paint.setColor(i == values.length - 1 ? TelegyouTheme.accent() : 0xFFB8B2C2);
+                    paint.setColor(i == values.length - 1 ? accent : label);
                     paint.setTextSize(9f * density);
-                    paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                    paint.setTypeface(CHART_TYPEFACE);
                     paint.setTextAlign(Paint.Align.CENTER);
                     canvas.drawText(String.valueOf(values[i]), x + barWidth / 2f,
                             Math.max(top + 9f * density, bottom - height - 4f * density), paint);
