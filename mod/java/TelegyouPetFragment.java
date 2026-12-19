@@ -51,7 +51,7 @@ public class TelegyouPetFragment extends TelegyouPage {
     }
 
     private View pill(Context c, String label, boolean filled, final TelegyouUi.OnClick click) {
-        TextView t = TelegyouUi.text(c, label, 15, filled ? TelegyouTheme.onAccent() : Color.WHITE, true);
+        TextView t = filled ? TelegyouUi.textRaw(c, label, 15, TelegyouUi.onAccentColor(), true) : TelegyouUi.text(c, label, 15, Color.WHITE, true);
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(TelegyouUi.dp(52));
         t.setPadding(TelegyouUi.dp(12), 0, TelegyouUi.dp(12), 0);
