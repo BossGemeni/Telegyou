@@ -170,6 +170,24 @@ patch_once(
     "Two-step password field",
 )
 
+# 8d) Login password and recovery-email steps share the same M3 field surface.
+patch_once(
+    "LoginActivity.java",
+    "TelegyouExpressive.styleLoginContainer(outlineCodeField)",
+    "            outlineCodeField = new OutlineTextContainerView(context);\\n",
+    "            outlineCodeField = new OutlineTextContainerView(context);\\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(outlineCodeField); // telegyou:m3e-login\\n",
+    "LoginActivity password field",
+)
+patch_once(
+    "LoginActivity.java",
+    "TelegyouExpressive.styleLoginContainer(emailOutlineView)",
+    "            emailOutlineView = new OutlineTextContainerView(context);\\n",
+    "            emailOutlineView = new OutlineTextContainerView(context);\\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(emailOutlineView); // telegyou:m3e-login\\n",
+    "LoginActivity recovery email field",
+)
+
 # 9) Switch: переключатели Material 3 с расширяющимся кружком и галочкой внутри
 patch_once(
     "Components/Switch.java",
