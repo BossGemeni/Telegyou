@@ -439,7 +439,7 @@ public class TelegyouArchiveSettingsFragment extends TelegyouPage {
             TextView tv = new TextView(c);
             tv.setText(name);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15.5f);
-            tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            tv.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
             tv.setSingleLine(true);
             tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
             tv.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
