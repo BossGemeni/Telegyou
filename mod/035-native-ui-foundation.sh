@@ -925,7 +925,13 @@ public class TelegyouUi {
     public static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(glass(24));
+        if (org.telegram.messenger.TelegyouExpressive.design()) {
+            l.setBackground(round(org.telegram.messenger.TelegyouExpressive.surfaceContainerLow(
+                    org.telegram.ui.ActionBar.Theme.isCurrentThemeDark()), 24));
+            l.setElevation(0f);
+        } else {
+            l.setBackground(glass(24));
+        }
         LinearLayout.LayoutParams p = matchWrap();
         p.leftMargin = dp(16);
         p.rightMargin = dp(16);
