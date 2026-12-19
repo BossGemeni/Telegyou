@@ -294,17 +294,96 @@ public class TelegyouStreak {
         }
     }
 
-    /** Самолётик и дни стрика у ника; оттенок постепенно меняется с длиной серии. */
+    /** Статичная M3-плашка с самолётиком для имени в списке чатов и шапке переписки. */
     public static CharSequence decorateName(long dialogId, CharSequence name) {
-        int d = badgeDays(dialogId);
-        if (d <= 0 || name == null) return name;
+        if (name == null) return null;
+        Entry e = get(dialogId);
+        if (e == null || (e.days <= 0 && e.bestDays <= 0)) return name;
+        String state = visualState(e);
+        int shownDays = e.ended ? 0 : e.days;
+        int color;
+        if ("warning".equals(state)) color = 0xFFA8A2B2;
+        else if ("crashed".equals(state)) color = 0xFFED8490;
+        else if ("ended".equals(state)) color = 0xFFCAC4D0;
+        else color = TelegyouTheme.accent();
+
         android.text.SpannableStringBuilder out = new android.text.SpannableStringBuilder(name);
+        out.append("  ");
         int start = out.length();
-        out.append(" \u2708\uFE0E").append(String.valueOf(d));
-        int color = d < 7 ? 0xFFB8C7D9 : d < 30 ? 0xFF63B3FF : d < 100 ? 0xFFFFC857 : 0xFFFF7B54;
-        out.setSpan(new android.text.style.ForegroundColorSpan(color), start, out.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        out.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, out.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        out.append(String.valueOf(shownDays));
+        out.setSpan(new StreakBadgeSpan(shownDays, color, state), start, out.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return out;
+    }
+
+    private static final class StreakBadgeSpan extends android.text.style.ReplacementSpan {
+        private final int days;
+        private final int color;
+        private final String state;
+
+        StreakBadgeSpan(int days, int color, String state) {
+            this.days = days;
+            this.color = color;
+            this.state = state;
+        }
+
+        @Override
+        public int getSize(android.graphics.Paint paint, CharSequence text, int start, int end,
+                           android.graphics.Paint.FontMetricsInt fm) {
+            float h = paint.getTextSize();
+            return (int) (h * 1.9f + paint.measureText(String.valueOf(days)) + h * .45f);
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas, CharSequence text, int start, int end,
+                         float x, int top, int y, int bottom, android.graphics.Paint source) {
+            android.graphics.Paint p = new android.graphics.Paint(source);
+            float h = source.getTextSize() * 1.05f;
+            float icon = h * .78f;
+            float width = getSize(source, text, start, end, null);
+            android.graphics.RectF bg = new android.graphics.RectF(x, y - h * .82f, x + width, y + h * .2f);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor((color & 0x00FFFFFF) | 0x22000000);
+            canvas.drawRoundRect(bg, h * .5f, h * .5f, p);
+
+            android.graphics.Path plane = new android.graphics.Path();
+            plane.moveTo(39, 11);
+            plane.lineTo(9, 23.5f);
+            plane.lineTo(21, 27.5f);
+            plane.lineTo(25, 39);
+            plane.close();
+
+            canvas.save();
+            canvas.translate(x + h * .22f + icon * .12f, y - h * .68f);
+            canvas.scale(icon / 48f, icon / 48f);
+            float rotation = "warning".equals(state) ? 28f :
+                    ("crashed".equals(state) || "ended".equals(state) ? 112f : -18f);
+            canvas.rotate(rotation, 24f, 24f);
+            if ("crashed".equals(state) || "ended".equals(state)) {
+                canvas.scale(1f, -1f, 24f, 24f);
+            }
+            p.setColor(color);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            canvas.drawPath(plane, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(4f);
+            p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            canvas.drawPath(plane, p);
+            canvas.drawLine(39, 11, 21, 27.5f, p);
+            canvas.restore();
+
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(color);
+            p.setTextSize(h * .72f);
+            p.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+            float textX = x + h * 1.1f;
+            canvas.drawText(String.valueOf(days), textX, y - (p.ascent() + p.descent()) / 2f, p);
+            if ("ended".equals(state)) {
+                p.setColor(0x66CAC4D0);
+                p.setStrokeWidth(1f);
+                canvas.drawLine(x + h * .12f, y - h * .3f, x + width - h * .12f, y - h * .3f, p);
+            }
+        }
     }
 
     /** Активен ли стрик (>= порог). */
