@@ -604,7 +604,7 @@ public class TelegyouStreak {
                     continue;
                 }
                 long left = deadline - now;
-                if (fresh.lastDay != today() && left < twoHours && left >= 0) {
+                if (popupsEnabled() && fresh.lastDay != today() && left < twoHours && left >= 0) {
                     // уже предупреждали? ключ "warn_" + dialogId + "_" + day
                     long day = today();
                     String wk = "warn_" + fresh.dialogId + "_" + day;
