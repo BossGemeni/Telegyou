@@ -253,7 +253,6 @@ public class TelegyouIconFx extends View {
 
     /** Опадающие золотистые листья с вращением и лёгким боковым ветром. */
     private void autumn(Canvas c, float w, float h, float t, int a) {
-        int[] palette = {0xFFE98A35, 0xFFD85C35, 0xFFF2B94B, 0xFFB64C47, 0xFFDB793B};
         p.setStyle(Paint.Style.FILL);
         for (int i = 0; i < 18; i++) {
             float[] q = pts[i];
