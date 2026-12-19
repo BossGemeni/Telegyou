@@ -683,7 +683,7 @@ public class TelegyouUi {
         t.setTextSize(sp);
         t.setTextColor(adaptColor(color));
         t.setIncludeFontPadding(false);
-        t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        t.setTypeface(org.telegram.messenger.TelegyouExpressive.design()\n                ? Typeface.create(bold ? \"sans-serif-medium\" : \"sans-serif\", Typeface.NORMAL)\n                : (bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT));
         t.setGravity(Gravity.START);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
@@ -787,8 +787,9 @@ public class TelegyouUi {
             checked = v;
             if (anim != null) {
                 anim.cancel();
+                anim = null;
             }
-            if (!animate) {
+            if (!animate || !isAttachedToWindow()) {
                 prog = v ? 1f : 0f;
                 invalidate();
                 return;
@@ -804,6 +805,16 @@ public class TelegyouUi {
                 }
             });
             anim.start();
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            if (anim != null) {
+                anim.cancel();
+                anim = null;
+            }
+            prog = checked ? 1f : 0f;
+            super.onDetachedFromWindow();
         }
 
         @Override
