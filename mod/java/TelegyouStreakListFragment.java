@@ -46,7 +46,7 @@ public class TelegyouStreakListFragment extends TelegyouPage {
 
             TelegyouPlaneView plane = new TelegyouPlaneView(c);
             plane.setStreakDays(TelegyouStreak.visualState(e).equals("ended") ? 0 : e.days);
-            plane.setState(TelegyouStreak.visualState(e), true);
+            plane.setState(TelegyouStreak.visualState(e), e.days >= 3 || e.brokenAt != 0 || e.ended);
             row.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(48), TelegyouUi.dp(48)));
 
             LinearLayout mid = new LinearLayout(c);
