@@ -13,7 +13,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 
-/** Shared Telegyou 3.9.0 release notes for update prompts and mod settings. */
+/** Shared Telegyou 4.0.0 release notes for update prompts and mod settings. */
 public final class TelegyouWhatsNew {
     private TelegyouWhatsNew() {}
 
@@ -72,7 +72,7 @@ public final class TelegyouWhatsNew {
 
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.VERTICAL);
-        TextView overline = text(context, "TELEGYOU  •  RELEASE 3.9.0", 11, accent, true);
+        TextView overline = text(context, "TELEGYOU  •  RELEASE 4.0.0", 11, accent, true);
         overline.setLetterSpacing(.08f);
         header.addView(overline);
         TextView title = text(context, "Что нового в Telegyou", 22, Theme.getColor(Theme.key_dialogTextBlack), true);
@@ -109,7 +109,7 @@ public final class TelegyouWhatsNew {
         scroll.setPadding(dp(20), dp(8), dp(20), dp(4));
         scroll.addView(createSection(context));
         new AlertDialog.Builder(context)
-                .setTitle("Telegyou 3.9.0")
+                .setTitle("Telegyou 4.0.0")
                 .setView(scroll)
                 .setPositiveButton("Понятно", (dialog, which) -> dialog.dismiss())
                 .show();
