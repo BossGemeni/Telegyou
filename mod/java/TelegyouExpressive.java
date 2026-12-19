@@ -1278,6 +1278,33 @@ public class TelegyouExpressive {
         }
     }
 
+    /** M3 Expressive login field surface. Called once while the login page is built. */
+    public static void styleLoginContainer(View container) {
+        if (!design() || container == null) return;
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(surfaceContainerLow());
+        bg.setCornerRadius(AndroidUtilities.dp(22));
+        container.setBackground(bg);
+        container.setClipToOutline(true);
+        container.setElevation(0f);
+    }
+
+    /** Shared typography for onboarding and authentication headers. */
+    public static void styleLoginHeader(android.widget.TextView title, android.widget.TextView subtitle) {
+        if (!design()) return;
+        if (title != null) {
+            title.setTextColor(onSurface(dark()));
+            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 27);
+            title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            title.setLetterSpacing(-0.015f);
+        }
+        if (subtitle != null) {
+            subtitle.setTextColor(onSurfaceVariant(dark()));
+            subtitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15);
+            subtitle.setLineSpacing(AndroidUtilities.dp(3), 1f);
+        }
+    }
+
     public static void styleIntroButton(android.graphics.drawable.GradientDrawable bg, android.widget.TextView btn) {
         if (!design()) {
             return;
