@@ -165,6 +165,22 @@ public class TelegyouIconFragment extends TelegyouPage {
         heroBg.setCornerRadius(TelegyouUi.dp(32));
         hero.setBackground(heroBg);
         hero.setClipToOutline(true);
+        hero.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                if (colorAnim != null) {
+                    colorAnim.cancel();
+                    colorAnim = null;
+                }
+                if (bigIcon != null) {
+                    bigIcon.animate().cancel();
+                }
+            }
+        });
         fx = new TelegyouIconFx(c);
         hero.addView(fx, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout heroIn = new LinearLayout(c);
