@@ -24,7 +24,7 @@ public final class TelegyouPlaneView extends View {
     private final ValueAnimator animator;
     private final RectF ground = new RectF();
     private String state = GOOD;
-    private int days;
+    private int days = -1;
     private float phase;
     private boolean animated = false;
 
@@ -162,5 +162,33 @@ public final class TelegyouPlaneView extends View {
         canvas.drawLine(39, 11, 21, 27.5f, paint);
         canvas.restore();
         canvas.restore();
+
+        if (days >= 0) {
+            float textSize = Math.max(10f, Math.min(22f, getWidth() * .10f));
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+            paint.setTextSize(textSize);
+            paint.setColor(color);
+            String label = String.valueOf(days);
+            float textWidth = paint.measureText(label);
+            float padX = textSize * .62f;
+            float padY = textSize * .24f;
+            float pillWidth = textWidth + padX * 2f;
+            float pillHeight = textSize + padY * 2f;
+            float left = (getWidth() - pillWidth) / 2f;
+            float top = getHeight() - pillHeight - Math.max(1f, textSize * .12f);
+            ground.set(left, top, left + pillWidth, top + pillHeight);
+            fill.setColor(color);
+            fill.setAlpha(34);
+            canvas.drawRoundRect(ground, pillHeight / 2f, pillHeight / 2f, fill);
+            paint.setColor(color);
+            float baseline = top + padY + textSize - (paint.descent() + paint.ascent()) / 2f;
+            canvas.drawText(label, left + padX, baseline, paint);
+            if (ENDED.equals(state)) {
+                paint.setColor(0x66CAC4D0);
+                paint.setStrokeWidth(1f);
+                canvas.drawLine(left + 2f, top + pillHeight / 2f, left + pillWidth - 2f, top + pillHeight / 2f, paint);
+            }
+        }
     }
 }
