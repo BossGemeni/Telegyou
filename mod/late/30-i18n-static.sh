@@ -77,10 +77,10 @@ if s is not None:
 for package in ("messenger", "ui"):
     root = os.path.join(R, package)
     for f in os.listdir(root):
-            if not f.startswith("Telegyou") or not f.endswith(".java"):
-                continue
-            s = open(os.path.join(root, f), encoding="utf-8").read()
-            for m in re.finditer(r'static final String\[\](?:\[\])? ([A-Z_]+) = \{[^;]*TelegyouLang\.t\(', s):
-                print("WARNING i18n-static: перевод внутри static-массива", f, m.group(1))
+        if not f.startswith("Telegyou") or not f.endswith(".java"):
+            continue
+        s = open(os.path.join(root, f), encoding="utf-8").read()
+        for m in re.finditer(r'static final String\[\](?:\[\])? ([A-Z_]+) = \{[^;]*TelegyouLang\.t\(', s):
+            print("WARNING i18n-static: перевод внутри static-массива", f, m.group(1))
 print("i18n-static: правок =", total)
 PY

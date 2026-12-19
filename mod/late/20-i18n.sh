@@ -151,31 +151,31 @@ total = 0
 for package in ("messenger", "ui"):
     dp = os.path.join(ROOT, package)
     for f in os.listdir(dp):
-            if not f.endswith(".java") or not INC(f):
+        if not f.endswith(".java") or not INC(f):
+            continue
+        p = os.path.join(dp, f)
+        s = open(p, encoding="utf-8").read()
+        out, last, n = [], 0, 0
+        for m in lit_re.finditer(s):
+            key = dec(m.group(1))
+            # Wrap every Russian user-facing string, not only the hand-curated
+            # dictionary: TelegyouTranslate supplies cached Telegram translations
+            # for the remaining languages and newly added UI copy.
+            if key not in d and (not re.search(r"[А-Яа-яЁё]", key) or key.lstrip().startswith("{\"")):
                 continue
-            p = os.path.join(dp, f)
-            s = open(p, encoding="utf-8").read()
-            out, last, n = [], 0, 0
-            for m in lit_re.finditer(s):
-                key = dec(m.group(1))
-                # Wrap every Russian user-facing string, not only the hand-curated
-                # dictionary: TelegyouTranslate supplies cached Telegram translations
-                # for the remaining languages and newly added UI copy.
-                if key not in d and (not re.search(r"[А-Яа-яЁё]", key) or key.lstrip().startswith("{\"")):
-                    continue
-                before = s[max(0, m.start() - 40):m.start()]
-                line_start = s.rfind("\n", 0, m.start()) + 1
-                line = s[line_start:m.start()]
-                if before.endswith("TelegyouLang.t(") or re.search(r"\bcase\s*$", before) or re.search(r"static final String \w+\s*=\s*$", line):
-                    continue
-                out.append(s[last:m.start()])
-                out.append("org.telegram.messenger.TelegyouLang.t(" + m.group(0) + ")")
-                last = m.end()
-                n += 1
-            if n:
-                out.append(s[last:])
-                open(p, "w", encoding="utf-8").write("".join(out))
-                total += n
+            before = s[max(0, m.start() - 40):m.start()]
+            line_start = s.rfind("\n", 0, m.start()) + 1
+            line = s[line_start:m.start()]
+            if before.endswith("TelegyouLang.t(") or re.search(r"\bcase\s*$", before) or re.search(r"static final String \w+\s*=\s*$", line):
+                continue
+            out.append(s[last:m.start()])
+            out.append("org.telegram.messenger.TelegyouLang.t(" + m.group(0) + ")")
+            last = m.end()
+            n += 1
+        if n:
+            out.append(s[last:])
+            open(p, "w", encoding="utf-8").write("".join(out))
+            total += n
 print("i18n: переведено строк в коде:", total, "| слов в словаре:", len(d))
 
 # Опциональный автоперевод: использует только штатный Telegram TranslateController.
