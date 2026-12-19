@@ -138,25 +138,25 @@ patch_once(
 patch_once(
     "LoginActivity.java",
     "TelegyouExpressive.styleLoginHeader",
-    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n",
-    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\\n"
-    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, subtitleView); // telegyou:m3e-login\\n",
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\n",
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, subtitleView); // telegyou:m3e-login\n",
     "LoginActivity typography",
 )
 patch_once(
     "LoginActivity.java",
     "TelegyouExpressive.styleLoginContainer(countryOutlineView)",
-    "            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 14));\\n",
-    "            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 14));\\n"
-    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(countryOutlineView); // telegyou:m3e-login\\n",
+    "            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 14));\n",
+    "            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 14));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(countryOutlineView); // telegyou:m3e-login\n",
     "LoginActivity country field",
 )
 patch_once(
     "LoginActivity.java",
     "TelegyouExpressive.styleLoginContainer(phoneOutlineView)",
-    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));\\n",
-    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));\\n"
-    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(phoneOutlineView); // telegyou:m3e-login\\n",
+    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));\n",
+    "            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(phoneOutlineView); // telegyou:m3e-login\n",
     "LoginActivity phone field",
 )
 
@@ -164,9 +164,9 @@ patch_once(
 patch_once(
     "TwoStepVerificationActivity.java",
     "TelegyouExpressive.styleLoginContainer(passwordOutlineView)",
-    "        passwordOutlineView = new OutlineTextContainerView(context);\\n",
-    "        passwordOutlineView = new OutlineTextContainerView(context);\\n"
-    "        org.telegram.messenger.TelegyouExpressive.styleLoginContainer(passwordOutlineView); // telegyou:m3e-login\\n",
+    "        passwordOutlineView = new OutlineTextContainerView(context);\n",
+    "        passwordOutlineView = new OutlineTextContainerView(context);\n"
+    "        org.telegram.messenger.TelegyouExpressive.styleLoginContainer(passwordOutlineView); // telegyou:m3e-login\n",
     "Two-step password field",
 )
 
@@ -174,17 +174,17 @@ patch_once(
 patch_once(
     "LoginActivity.java",
     "TelegyouExpressive.styleLoginContainer(outlineCodeField)",
-    "            outlineCodeField = new OutlineTextContainerView(context);\\n",
-    "            outlineCodeField = new OutlineTextContainerView(context);\\n"
-    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(outlineCodeField); // telegyou:m3e-login\\n",
+    "            outlineCodeField = new OutlineTextContainerView(context);\n",
+    "            outlineCodeField = new OutlineTextContainerView(context);\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(outlineCodeField); // telegyou:m3e-login\n",
     "LoginActivity password field",
 )
 patch_once(
     "LoginActivity.java",
     "TelegyouExpressive.styleLoginContainer(emailOutlineView)",
-    "            emailOutlineView = new OutlineTextContainerView(context);\\n",
-    "            emailOutlineView = new OutlineTextContainerView(context);\\n"
-    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(emailOutlineView); // telegyou:m3e-login\\n",
+    "            emailOutlineView = new OutlineTextContainerView(context);\n",
+    "            emailOutlineView = new OutlineTextContainerView(context);\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(emailOutlineView); // telegyou:m3e-login\n",
     "LoginActivity recovery email field",
 )
 
