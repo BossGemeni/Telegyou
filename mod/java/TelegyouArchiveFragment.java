@@ -168,7 +168,17 @@ public class TelegyouArchiveFragment extends TelegyouPage {
         add(list, notifyCard, 0);
 
         if (items == null) {
-            add(list, TelegyouUi.note(c, "Загрузка..."), 8);
+            LinearLayout loading = new LinearLayout(c);
+            loading.setOrientation(LinearLayout.VERTICAL);
+            loading.setGravity(Gravity.CENTER_HORIZONTAL);
+            loading.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(18), TelegyouUi.dp(18), TelegyouUi.dp(18));
+            loading.addView(new TelegyouM3LoadingView(c), new LinearLayout.LayoutParams(TelegyouUi.dp(48), TelegyouUi.dp(48)));
+            TextView label = TelegyouUi.text(c, "Загрузка локального архива…", 14, 0xB3FFFFFF, false);
+            label.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams lp = TelegyouUi.matchWrap();
+            lp.topMargin = TelegyouUi.dp(8);
+            loading.addView(label, lp);
+            add(list, loading, 8);
             return;
         }
         // сводка

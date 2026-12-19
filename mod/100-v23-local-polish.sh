@@ -1,7 +1,8 @@
 #!/bin/bash
-# Telegyou 3.5.0: local visual options, release notes, and stability polish.
+# Telegyou 3.9.0: local visual options, release notes, and stability polish.
 set -e
 python3 - <<'PY'
+import re
 import sys
 from pathlib import Path
 sys.path.insert(0, "mod")
@@ -16,6 +17,17 @@ install("TelegyouSettingsFragment.java", BASE + "ui/")
 install("TelegyouSnow.java", BASE + "ui/")
 install("TelegyouGarland.java", BASE + "ui/")
 install("TelegyouQuests.java", BASE + "messenger/")
+
+# One-time 3.9 rollout: remove cosmetics users previously selected through the now-hidden screen.
+app_loader = Path(BASE + "messenger/ApplicationLoader.java")
+app_source = app_loader.read_text(encoding="utf-8")
+cleanup_marker = "telegyou:clear-visual-customizations-39"
+if cleanup_marker not in app_source:
+    cleanup_anchor = "        try {\n            connectivityManager = (ConnectivityManager) ApplicationLoader.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE);"
+    cleanup_call = "        try { org.telegram.messenger.TelegyouVisualCustomization.clearExistingCustomizationsFor39(); } catch (Throwable ignored) {} // " + cleanup_marker + "\n\n" + cleanup_anchor
+    if app_source.count(cleanup_anchor) != 1:
+        raise SystemExit("100: ApplicationLoader cosmetic-cleanup anchor not unique")
+    app_loader.write_text(app_source.replace(cleanup_anchor, cleanup_call, 1), encoding="utf-8")
 
 # Resume Telegram's existing push/network connections when the activity returns to foreground.
 service = Path(BASE + "messenger/NotificationsService.java")
@@ -133,44 +145,25 @@ if "boolean safeHtml = str instanceof Spanned" not in s:
 # Keep the approved notes available from the WebView button; the one-time app-start dialog is native.
 html = Path("TMessagesProj/src/main/assets/telegyou/index.html")
 s = html.read_text(encoding="utf-8")
-version_line = '<div class="version-trigger" onclick="handleVersionTap()">${T(\'Версия\')} 3.5.0 • Telegyou</div>'
+version_line = '<div class="version-trigger" onclick="handleVersionTap()">${T(\'Версия\')} 3.9.0 • Telegyou</div>'
+# The button opens the single native release-notes dialog also used by app startup.
+button_html = '<button class="tgy-whats-new-button" onclick="nativeOpen(\'whatsnew\')">Что нового</button>'
 if "tgy-whats-new-button" not in s:
     if s.count(version_line) != 1:
         raise SystemExit("100: Web settings version row not found exactly once")
-    s = s.replace(version_line, version_line + '\n        <button class="tgy-whats-new-button" onclick="showTelegyouWhatsNew(true)">Что нового</button>', 1)
+    s = s.replace(version_line, version_line + '\n        ' + button_html, 1)
     style_anchor = "</style>"
-    style_at = s.rfind(style_anchor)
-    styles = '''
-.tgy-whats-new-button{display:block;margin:2px auto 14px;padding:9px 18px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:linear-gradient(135deg,rgba(168,126,255,.32),rgba(92,70,158,.22));color:#fff;font:600 14px sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.16);}
-.tgy-whats-new-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(5,7,16,.72);backdrop-filter:blur(14px);}
-.tgy-whats-new-card{width:min(100%,390px);max-height:82vh;overflow:auto;padding:24px;border:1px solid rgba(255,255,255,.16);border-radius:30px;background:linear-gradient(145deg,#29223b,#181923 70%);color:#fff;box-shadow:0 24px 80px rgba(0,0,0,.48);}
-.tgy-whats-new-card h2{margin:0 0 10px;font-size:22px}.tgy-whats-new-card p{margin:0 0 16px;color:rgba(255,255,255,.76);line-height:1.5}.tgy-whats-new-card ul{padding-left:20px;color:rgba(255,255,255,.9);line-height:1.55}.tgy-whats-new-card li{margin:7px 0}.tgy-whats-new-card button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:18px;background:linear-gradient(135deg,#b18aff,#8060d9);color:#17121f;font-weight:700;font-size:15px}
-'''
-    if style_at < 0:
+    button_style = "\n.tgy-whats-new-button{display:block;margin:2px auto 14px;padding:9px 18px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:linear-gradient(135deg,rgba(168,126,255,.32),rgba(92,70,158,.22));color:#fff;font:600 14px sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.16);}\n"
+    if style_anchor not in s:
         raise SystemExit("100: Web settings style end not found")
-    s = s[:style_at] + styles + "\n" + s[style_at + len(style_anchor):]
-    markup = '''
-<div class="tgy-whats-new-overlay" id="tgyWhatsNew" onclick="if(event.target===this)showTelegyouWhatsNew(false)"><section class="tgy-whats-new-card"><h2>Что нового · 3.5.0</h2><p>Telegyou обновлён: настройки стали понятнее, а оформление и фон чатов — согласованнее.</p><ul>
-<li>Архив удалённых и изменённых сообщений: фильтр по чату и типу записи, переход к началу истории и параметры уведомлений архива.</li>
-<li>В профиле отдельной строкой показываются даты подписки, вступления и начала переписки; добавлены локальные украшения аватара, имени и подарков.</li>
-<li>Добавлены Glassmorphism и Material 3 Expressive, палитра Material You и фон чатов, который может следовать теме Telegyou.</li>
-<li>Главное меню настроек переработано в единый стиль: одинаковые карточки, поиск и прямые переходы к разделам.</li>
-<li>Снег убран из списка чатов; FPS можно выбрать от 24 до 120, а ограничение экономии памяти теперь видно.</li>
-<li>Геолокация переходит на системные GPS и сеть при ошибках Google или Huawei Location Services.</li>
-<li>Карточка «кто печатает» скрывается при входе в соответствующий чат; улучшены прокрутка настроек и обновление выбранного FPS.</li>
-<li>Улучшено восстановление push-подключения; обработан отказ Android запускать фоновую службу.</li>
-<li>Сохранены режим призрака, локальный архив, прокси, баннеры, переводы, статистика и другие функции предыдущих обновлений.</li>
-</ul><button onclick="showTelegyouWhatsNew(false)">Понятно</button></section></div>
-<script>
-function showTelegyouWhatsNew(markSeen){var e=document.getElementById('tgyWhatsNew');if(!e)return;e.style.display=markSeen?'flex':'none';if(markSeen){try{localStorage.setItem('telegyou_whats_new_version','3.5.0')}catch(x){}}}
-</script>
-'''
-    body_end = "</body>"
-    if s.count(body_end) != 1:
-        raise SystemExit("100: Web settings body end not unique")
-    s = s.replace(body_end, markup + body_end, 1)
-    html.write_text(s, encoding="utf-8")
-
+    s = s.replace(style_anchor, button_style + style_anchor, 1)
+# Remove legacy WebView-specific modal and route every entry to the native dialog.
+s = re.sub(r'<div class="tgy-whats-new-overlay".*?</div>\s*<script>\s*function showTelegyouWhatsNew.*?</script>', '', s, flags=re.S)
+s = re.sub(r'<button class="tgy-whats-new-button"[^>]*>.*?</button>', '', s)
+if s.count(version_line) != 1:
+    raise SystemExit("100: Web settings version row not unique after migration")
+s = s.replace(version_line, version_line + '\n        ' + button_html, 1)
+html.write_text(s, encoding="utf-8")
 
 # Entry point for the new customization screen in the WebView settings.
 web = Path(BASE + "ui/TelegyouWebFragment.java")
@@ -184,5 +177,5 @@ if "visualcustomization" not in s:
         raise SystemExit("100: TelegyouWebFragment route anchor not unique")
     web.write_text(s.replace(anchor, to_ascii(route), 1), encoding="utf-8")
 
-print("100: Telegyou 3.5.0 local features and release notes installed")
+print("100: Telegyou 3.9.0 local features and release notes installed")
 PY

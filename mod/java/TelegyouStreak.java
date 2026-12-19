@@ -15,7 +15,7 @@ import java.util.Locale;
 /**
  * Telegyou: система стриков (самолётики вместо огонька).
  * Стрик с человеком активируется после 3 дней общего общения.
- * Если до середины ночи (по среднему времени поясов) никто не написал — стрик обрывается.
+ * День считается по локальному календарю устройства, если в этот день написали обе стороны.
  * Хранит статистику чата, поддерживает восстановление и импорт из плагина Streaks.
  */
 public class TelegyouStreak {
@@ -23,7 +23,8 @@ public class TelegyouStreak {
     private static final String PREFS = "telegyou_streak";
     private static final int ACTIVATE_DAYS = 3;
     private static final int MAX_RECOVER = 3;
-    private static final long RECOVER_WINDOW = 8L * 3600 * 1000;
+    private static final long RECOVER_WINDOW = 5L * 3600 * 1000;
+    private static final int[] SHARE_LEVELS = {3, 7, 14, 30, 50, 100, 365};
 
     /** Запись стрика для одного диалога. */
     public static class Entry {
@@ -42,6 +43,8 @@ public class TelegyouStreak {
         public long meDay = 0;
         public long themDay = 0;
         public boolean test = false;
+        public boolean endedByUser = false;
+        public int pendingShareLevel = 0;
     }
 
     /** Статистика чата. */
@@ -50,6 +53,7 @@ public class TelegyouStreak {
         public int weekMsgs = 0;
         public int monthMsgs = 0;
         public long fastestReplyMs = -1;
+        public long replies = 0;
         public long lastReplyMs = 0;
         public long totalMsgs = 0;
     }
@@ -101,6 +105,8 @@ public class TelegyouStreak {
             e.meDay = o.optLong("me");
             e.themDay = o.optLong("them");
             e.test = o.optBoolean("test");
+            e.endedByUser = o.optBoolean("ended");
+            e.pendingShareLevel = o.optInt("shareLevel");
             return e;
         } catch (Throwable t) {
             return null;
@@ -125,6 +131,8 @@ public class TelegyouStreak {
             o.put("me", e.meDay);
             o.put("them", e.themDay);
             o.put("test", e.test);
+            o.put("ended", e.endedByUser);
+            o.put("shareLevel", e.pendingShareLevel);
             prefs().edit().putString(key(e.dialogId), o.toString()).apply();
         } catch (Throwable ignored) {
         }
@@ -156,8 +164,8 @@ public class TelegyouStreak {
     }
 
     /**
-     * Обновить стрик при сообщении. День засчитывается, когда за этот день написали ОБА.
-     * Дни подряд складываются; пропуск целого дня обрывает стрик (8 часов на восстановление).
+     * Обновить стрик при сообщении. День засчитывается, когда за этот локальный день написали ОБА.
+     * Дни подряд складываются; пропуск целого дня обрывает стрик (5 часов на восстановление).
      */
     public static synchronized boolean onMessage(long dialogId, String name, boolean fromMe) {
         try {
@@ -177,22 +185,38 @@ public class TelegyouStreak {
                 // восстановить уже нельзя: начинаем заново
                 e.brokenAt = 0;
                 e.days = 0;
+                e.streakMsgs = 0;
+                e.meDay = 0;
+                e.themDay = 0;
                 e.test = false;
+                e.endedByUser = false;
             }
             if (fromMe) {
                 e.meDay = day;
             } else {
                 e.themDay = day;
             }
+            int priorDays = e.days;
             if (e.brokenAt == 0 && e.meDay == day && e.themDay == day && e.lastDay != day) {
                 if (e.days > 0 && e.lastDay == day - 1) {
                     e.days++;
                 } else {
+                    // Keep the pre-activation conversation count on the first qualifying day,
+                    // but start a fresh message count after a genuine gap.
+                    if (e.days >= ACTIVATE_DAYS || (e.lastDay > 0 && e.lastDay < day - 1)) {
+                        e.streakMsgs = 0;
+                    }
                     e.days = 1;
                     e.startTime = now;
-                    e.streakMsgs = 1;
                 }
                 e.lastDay = day;
+                if (e.days > priorDays) {
+                    for (int level : SHARE_LEVELS) {
+                        if (priorDays < level && e.days >= level) {
+                            e.pendingShareLevel = level;
+                        }
+                    }
+                }
                 if (e.days > e.bestDays) {
                     e.bestDays = e.days;
                 }
@@ -207,11 +231,21 @@ public class TelegyouStreak {
         }
     }
 
+    /** Dismiss the one-time local share offer for a newly reached streak milestone. */
+    public static synchronized void dismissShareOffer(long dialogId, int level) {
+        Entry e = get(dialogId);
+        if (e != null && e.pendingShareLevel == level) {
+            e.pendingShareLevel = 0;
+            save(e);
+        }
+    }
+
     /** Завершить текущий стрик пользователем, сразу обновив ник и локальную статистику. */
     public static synchronized boolean endByUser(long dialogId) {
         Entry e = get(dialogId);
         if (e == null || e.brokenAt != 0 || e.days < ACTIVATE_DAYS) return false;
         e.brokenAt = System.currentTimeMillis();
+        e.endedByUser = true;
         save(e);
         clearBadges();
         notifyBroken(e);
@@ -233,6 +267,7 @@ public class TelegyouStreak {
         e.meDay = e.lastDay;
         e.themDay = e.lastDay;
         e.brokenAt = 0;
+        e.endedByUser = false;
         e.startTime = now - (e.days - 1) * 86400000L;
         e.lastMsgTime = now;
         e.test = true;
@@ -283,11 +318,19 @@ public class TelegyouStreak {
         int d = badgeDays(dialogId);
         if (d <= 0 || name == null) return name;
         android.text.SpannableStringBuilder out = new android.text.SpannableStringBuilder(name);
-        int start = out.length();
-        out.append(" \u2708\uFE0E").append(String.valueOf(d));
         int color = d < 7 ? 0xFFB8C7D9 : d < 30 ? 0xFF63B3FF : d < 100 ? 0xFFFFC857 : 0xFFFF7B54;
-        out.setSpan(new android.text.style.ForegroundColorSpan(color), start, out.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        out.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, out.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        out.append(" ");
+        int iconStart = out.length();
+        out.append("\uFFFC");
+        android.graphics.drawable.Drawable plane = TelegyouExpressive.createSvgDrawable(TelegyouExpressive.SVG_PLANE, color, 14);
+        int iconSize = AndroidUtilities.dp(14);
+        plane.setBounds(0, 0, iconSize, iconSize);
+        out.setSpan(new android.text.style.ImageSpan(plane, android.text.style.ImageSpan.ALIGN_BOTTOM),
+                iconStart, iconStart + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int countStart = out.length();
+        out.append(String.valueOf(d));
+        out.setSpan(new android.text.style.ForegroundColorSpan(color), countStart, out.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        out.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), iconStart, out.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return out;
     }
 
@@ -321,7 +364,7 @@ public class TelegyouStreak {
         }
     }
 
-    /** Проверка обрыва: если за день не написали до середины ночи. */
+    /** Проверка обрыва: если пропущен полный локальный календарный день. */
     public static synchronized boolean checkBreak(long dialogId) {
         try {
             Entry e = get(dialogId);
@@ -344,11 +387,11 @@ public class TelegyouStreak {
         }
     }
 
-    /** Восстановить стрик, если прошло не больше 8 часов после обрыва. */
+    /** Восстановить стрик, если прошло не больше 5 часов после обрыва. */
     public static synchronized boolean recover(long dialogId) {
         try {
             Entry e = get(dialogId);
-            if (e == null || e.brokenAt == 0) {
+            if (e == null || e.brokenAt == 0 || e.endedByUser) {
                 return false;
             }
             long now = System.currentTimeMillis();
@@ -376,7 +419,7 @@ public class TelegyouStreak {
 
     /** Восстановлений осталось в этом месяце. */
     public static int recoverLeft(Entry e) {
-        if (e == null) {
+        if (e == null || e.brokenAt == 0 || e.endedByUser || System.currentTimeMillis() - e.brokenAt > RECOVER_WINDOW) {
             return 0;
         }
         try {
@@ -421,6 +464,7 @@ public class TelegyouStreak {
             s.weekMsgs = o.optInt("week");
             s.monthMsgs = o.optInt("month");
             s.fastestReplyMs = o.optLong("fast");
+            s.replies = o.optLong("replies");
             s.lastReplyMs = o.optLong("last");
             s.totalMsgs = o.optLong("total");
         } catch (Throwable ignored) {
@@ -447,6 +491,7 @@ public class TelegyouStreak {
             long day = today();
 
             if (!fromMe && prevTime > 0) {
+                s.replies++;
                 long reply = now - prevTime;
                 if (s.fastestReplyMs < 0 || reply < s.fastestReplyMs) {
                     s.fastestReplyMs = reply;
@@ -458,6 +503,10 @@ public class TelegyouStreak {
             // запомним время моей отправки для расчёта скорости ответа
             if (fromMe) {
                 prefs().edit().putLong(sentKey(dialogId), now).apply();
+            } else {
+                // Consume the most recent outgoing timestamp so a sequence of incoming
+                // messages cannot inflate the number of counted replies.
+                prefs().edit().remove(sentKey(dialogId)).apply();
             }
 
             // Exact local counters; do not derive message totals from the sampled chart history.
@@ -479,6 +528,7 @@ public class TelegyouStreak {
             o.put("week", s.weekMsgs);
             o.put("month", s.monthMsgs);
             o.put("fast", s.fastestReplyMs);
+            o.put("replies", s.replies);
             o.put("last", s.lastReplyMs);
             o.put("total", s.totalMsgs);
             prefs().edit().putString(statKey(dialogId), o.toString()).apply();

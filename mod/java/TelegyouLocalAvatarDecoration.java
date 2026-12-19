@@ -66,6 +66,17 @@ public final class TelegyouLocalAvatarDecoration extends View {
         }
     }
 
+    /** Clears every account's selected local decoration during the 3.9 rollout. */
+    public static void clearAll() {
+        for (int i = 0; i < SELECTED_CACHE.length; i++) {
+            SELECTED_CACHE[i] = 0;
+        }
+        try {
+            prefs().edit().clear().commit();
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static String[] choices(int selectedStyle) {
         String[] labels = new String[]{
                 org.telegram.messenger.TelegyouLang.t("Без украшения"),

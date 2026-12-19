@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.TelegyouExpressive;
 import org.telegram.messenger.TelegyouLang;
 import org.telegram.messenger.UserConfig;
@@ -24,7 +25,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 /** Choose any existing Telegram gift or NFT for local-only profile decoration. */
-public class TelegyouVisualGiftsFragment extends TelegyouPage {
+public class TelegyouVisualGiftsFragment extends TelegyouPage implements NotificationCenter.NotificationCenterDelegate {
     private LinearLayout rows;
     private String currentQuery = "";
     private final ArrayList<View> itemViews = new ArrayList<>();
@@ -32,6 +33,29 @@ public class TelegyouVisualGiftsFragment extends TelegyouPage {
     @Override
     protected String pageTitle() {
         return TelegyouLang.t("Каталог подарков и NFT");
+    }
+
+    @Override
+    public boolean onFragmentCreate() {
+        boolean created = super.onFragmentCreate();
+        NotificationCenter.getInstance(UserConfig.selectedAccount).addObserver(this, NotificationCenter.starGiftsLoaded);
+        return created;
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        NotificationCenter.getInstance(UserConfig.selectedAccount).removeObserver(this, NotificationCenter.starGiftsLoaded);
+        super.onFragmentDestroy();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.starGiftsLoaded && rows != null && account == UserConfig.selectedAccount) {
+            AndroidUtilities.runOnUIThread(() -> {
+                Context context = getParentActivity();
+                if (context != null && rows != null) populate(context);
+            });
+        }
     }
 
     @Override
@@ -176,8 +200,19 @@ public class TelegyouVisualGiftsFragment extends TelegyouPage {
         }
 
         if (count == 0 && ownedCount == 0) {
-            TextView empty = row(c, "Каталог загружается из Telegram. Нажмите «Обновить список подарков» через пару секунд.");
-            rows.addView(empty, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout loading = new LinearLayout(c);
+            loading.setOrientation(LinearLayout.VERTICAL);
+            loading.setGravity(Gravity.CENTER_HORIZONTAL);
+            loading.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(22), TelegyouUi.dp(16), TelegyouUi.dp(22));
+            TelegyouM3LoadingView morph = new TelegyouM3LoadingView(c);
+            loading.addView(morph, new LinearLayout.LayoutParams(AndroidUtilities.dp(52), AndroidUtilities.dp(52)));
+            TextView empty = TelegyouUi.text(c, "Каталог загружается из Telegram. Если список не появился, нажмите «Обновить список подарков».",
+                    14, m3 ? pal.onSurfaceVariant : 0xB3FFFFFF, false);
+            empty.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams labelLp = TelegyouUi.matchWrap();
+            labelLp.topMargin = AndroidUtilities.dp(10);
+            loading.addView(empty, labelLp);
+            rows.addView(loading, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         applyFilter();
     }

@@ -88,6 +88,23 @@ public class TelegyouHomeFragment extends TelegyouPage {
         if (scroll != null) scroll.scrollTo(0, 0);
     }
 
+    private void chooseAppIcon(Context c) {
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Иконка приложения");
+        builder.setItems(new String[]{"Открыть каталог иконок", "Вернуть классическую иконку"}, (dialog, which) -> {
+            if (which == 0) {
+                presentFragment(new TelegyouIconFragment());
+            } else {
+                TelegyouIconFragment.apply(c, 0);
+                if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);
+                org.telegram.ui.Components.BulletinFactory.of(this)
+                        .createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, "Включена классическая иконка").show();
+            }
+        });
+        builder.setNegativeButton("Отмена", null);
+        showDialog(builder.create());
+    }
+
     private void addSearch(Context c, LinearLayout list) {
         EditText search = new EditText(c);
         search.setSingleLine(true);
@@ -123,6 +140,8 @@ public class TelegyouHomeFragment extends TelegyouPage {
                 () -> presentFragment(new TelegyouLookFragment()));
         addTile(c, list, TelegyouUi.ARCHIVE, "Архив", "Сохранённые удалённые и изменённые сообщения",
                 () -> presentFragment(new TelegyouArchiveFragment()));
+        addTile(c, list, TelegyouUi.PALETTE, "Иконка приложения", "Каталог вариантов или классическая иконка",
+                () -> chooseAppIcon(c));
         addTile(c, list, TelegyouUi.DASH, "Ещё", "Дата профиля, память, прокси и питомец",
                 () -> presentFragment(new TelegyouSettingsFragment()));
 

@@ -41,9 +41,14 @@ public class TelegyouStreakListFragment extends TelegyouPage {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(16), TelegyouUi.dp(18), TelegyouUi.dp(16));
 
-            TelegyouUi.Icon plane = new TelegyouUi.Icon(c, TelegyouUi.SEND,
-                    active ? TelegyouTheme.accent() : (broken ? 0xFFFF6B6B : 0x80FFFFFF));
-            row.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(30), TelegyouUi.dp(30)));
+            TelegyouPlaneView plane = new TelegyouPlaneView(c);
+            plane.setStreakDays(e.days);
+            long untilDeadline = TelegyouStreak.deadlineMs() - System.currentTimeMillis();
+            int planeState = broken ? (e.endedByUser ? 3 : 2)
+                    : active && e.lastDay != TelegyouStreak.currentDayKey() && untilDeadline <= 2L * 3600 * 1000 ? 1 : 0;
+            plane.setStreakState(planeState);
+            plane.setFlying(active && !broken);
+            row.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(42), TelegyouUi.dp(42)));
 
             LinearLayout mid = new LinearLayout(c);
             mid.setOrientation(LinearLayout.VERTICAL);
@@ -55,7 +60,7 @@ public class TelegyouStreakListFragment extends TelegyouPage {
                 if (left < 0) left = 0;
                 sub = TelegyouTheme.daysWord(e.days) + " · " + TelegyouLang.t("До конца дня: ") + TelegyouStreak.formatDuration(left) + " · " + TelegyouLang.t("обменяйтесь сообщениями");
             } else if (broken) {
-                sub = TelegyouLang.t("Серия завершена: ") + TelegyouTheme.daysWord(e.days) + " · " + e.streakMsgs + " " + TelegyouLang.t("сообщений");
+                sub = TelegyouLang.t(e.endedByUser ? "Завершено вами: " : "Самолёт упал: ") + TelegyouTheme.daysWord(e.days) + " · " + e.streakMsgs + " " + TelegyouLang.t("сообщений");
             } else if (e.days > 0) {
                 sub = TelegyouLang.t("Серия начинается: ") + TelegyouTheme.daysWord(e.days) + " · " + TelegyouLang.t("напишите друг другу сегодня");
             } else {

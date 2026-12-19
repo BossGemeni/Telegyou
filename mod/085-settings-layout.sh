@@ -41,7 +41,6 @@ PUZZLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 
 t_security = tile("nativeOpen('security')", SHIELD, "${T('Защита')}", "${T('Призрак, удалённые, изменённые')}")
 t_design = tile("nativeOpen('appearance')", STARI, "${T('Внешний вид')}", "${T('Цвета, иконки, тема, снег и эффекты')}")
-t_visual = tile("nativeOpen('visualcustomization')", STARI, "${T('Визуальная кастомизация')}", "${T('Локальные украшения и оформление')}")
 t_banner = tile("nativeOpen('banner')", IMG, "${T('Баннер')}", "${T('Картинка в твоём профиле')}")
 t_lang = tile("nativeOpen('language')", GLOBE, "${T('Языки')}", "${T('Больше 50 языков')}")
 t_typing = tile("nativeOpen('typing')", EYE, "${T('Кто печатает')}", "${T('Подсказка, когда тебе пишут')}")
@@ -56,8 +55,6 @@ NEW = '''      <div class="grid-2">
         ''' + t_security + '''
         ''' + t_design + '''
       </div>
-
-      ''' + t_visual + '''
 
       <div class="card row-card" onclick="nativeOpen('plugins')">
         <div class="icon-badge" style="margin:0;">

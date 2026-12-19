@@ -1020,10 +1020,10 @@ patch_once(
 #     and cache accent/bg/glass per TelegyouTheme.version!
 patch_once(
     MSG + "TelegyouTheme.java",
-    '"Telegyou 3.0.0"',
+    '"Telegyou 3.9.0"',
     '    public static final String VERSION = "Telegyou 2.3.0";',
-    '    public static final String VERSION = "Telegyou 3.0.0";',
-    "TelegyouTheme VERSION 3.0.0",
+    '    public static final String VERSION = "Telegyou 3.9.0";',
+    "TelegyouTheme VERSION 3.9.0",
 )
 
 patch_once(
@@ -1623,9 +1623,11 @@ if "telegyou-v30-m3" not in hs:
         "<li><b>Векторные SVG-иконки и формы</b>: чёткие иконки Material Symbols Rounded и фирменная форма 12-Sided Cookie на экране приветствия и в карточках мода.</li>\n"
         "<li><b>Максимальная оптимизация интерфейса и мода</b>: O(1) кэш тональной палитры, SVG-путей и сетевых флагов призрака, 0 аллокаций при прокрутке списков чатов и настроек, отключение фоновых аниматоров в режиме M3.</li>"
     )
-    if old_wn_title not in hs:
-        raise SystemExit("ERROR v30: What's New 2.3.0 header not found in index.html")
-    hs = hs.replace(old_wn_title, new_wn_title, 1)
+    if old_wn_title in hs:
+        hs = hs.replace(old_wn_title, new_wn_title, 1)
+    else:
+        # Newer builds use the native TelegyouReleaseNotes dialog instead of the old WebView list.
+        print("v30: legacy WebView What's New block absent; keeping the native release-notes source")
 
     # Update localStorage version trigger from '2.3.0' to '3.0.0' so all users see the combined 3.0.0 release notes once
     hs = hs.replace(

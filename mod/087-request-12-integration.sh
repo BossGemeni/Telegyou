@@ -64,12 +64,24 @@ patch("ui/ProfileActivity.java",
       "        otherItem.removeAllSubItems();\n        animatingItem = null;\n"
       "        try { // telegyou:streakmenu\n"
       "            if (userId != 0 && !myProfile && userId != getUserConfig().getClientUserId() && org.telegram.messenger.TelegyouStreak.get(userId) != null) {\n"
-      "                otherItem.addSubItem(0x7e31, R.drawable.icon_plane, \" \" + org.telegram.messenger.TelegyouLang.t(\"Стрик\") + \" · \" + org.telegram.messenger.TelegyouStreak.badgeDays(userId));\n"
+      "                org.telegram.messenger.TelegyouStreak.Entry streakEntry = org.telegram.messenger.TelegyouStreak.get(userId);\n"
+      "                otherItem.addSubItem(0x7e31, 0, new org.telegram.ui.TelegyouPlaneDrawable(getParentActivity(), streakEntry.days, streakEntry.brokenAt != 0, streakEntry.endedByUser), \" \" + org.telegram.messenger.TelegyouLang.t(\"Стрик\") + \" · \" + org.telegram.messenger.TelegyouStreak.badgeDays(userId), true, false);\n"
       "            }\n"
       "        } catch (Throwable ignored) {}\n",
       "пункт «Стрик» в меню профиля", "telegyou:streakmenu")
 
-# 3. Огонёк стрика у имени в списке чатов
+
+# Static SVG plane badge in the conversation title; only profile/menu/detail surfaces animate.
+chat_title = "                avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);\n"
+patch("ui/ChatActivity.java", chat_title,
+      "                avatarContainer.setTitle(org.telegram.messenger.TelegyouStreak.decorateName(currentDialogId, AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser)))), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated); // telegyou:streak-chat-title\n",
+      "самолётик в заголовке переписки", "telegyou:streak-chat-title")
+chat_title_2 = "                avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, !spam && getMessagesController().isPremiumUser(currentUser), !spam && !titleEmojiStatusHidden && !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated);\n"
+patch("ui/ChatActivity.java", chat_title_2,
+      "                avatarContainer.setTitle(org.telegram.messenger.TelegyouStreak.decorateName(currentDialogId, AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser)))), currentUser.scam, currentUser.fake, isSpamMarkedDialog(), currentUser.verified, !isSpamMarkedDialog() && getMessagesController().isPremiumUser(currentUser), !isSpamMarkedDialog() && !titleEmojiStatusHidden && !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated); // telegyou:streak-chat-title-2\n",
+      "самолётик в альтернативном заголовке переписки", "telegyou:streak-chat-title-2")
+
+# 3. Статический SVG-самолётик стрика у имени в списке чатов
 patch("ui/Cells/DialogCell.java",
       "                        nameString = AndroidUtilities.escape(UserObject.getUserName(user));\n",
       "                        nameString = AndroidUtilities.escape(UserObject.getUserName(user));\n"

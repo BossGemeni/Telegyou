@@ -53,6 +53,21 @@ if "id == 0x7e40" not in s:
         raise SystemExit("098: ProfileActivity click-handler anchor not unique")
     s = s.replace(handler_anchor, handler_insert, 1)
 
+# 3.9 temporarily retires this cosmetic selector and its profile overlay. The migration
+# still clears legacy selections so old decorations disappear after updating.
+avatar_overlay = '''
+        if (userId != 0 && userId == getUserConfig().getClientUserId()) {
+            avatarContainer.addView(new org.telegram.ui.Components.TelegyouLocalAvatarDecoration(context, currentAccount),
+                    LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        }'''
+s = s.replace(avatar_overlay, "")
+s = s.replace('                otherItem.addSubItem(0x7e40, R.drawable.msg_gift_premium, org.telegram.messenger.TelegyouLang.t("Моё NFT-украшение"));\n', "")
+start = s.find("                } else if (id == 0x7e40) {")
+if start >= 0:
+    end = s.find("                } else if (id == edit_info) {", start)
+    if end < 0:
+        raise SystemExit("098: temporary profile cosmetic handler end anchor not found")
+    s = s[:start] + s[end:]
 profile.write_text(s, encoding="utf-8")
-print("098: local-only avatar decoration enabled for the account owner's profile")
+print("098: retired the profile cosmetic selector for 3.9; legacy selections are cleared at startup")
 PY

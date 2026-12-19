@@ -344,121 +344,7 @@ patch_once(
     "ProfileActivity local visual gift ring on own avatar",
 )
 
-# Compact calendar icon next to group/channel title (respects TelegyouDateDisplay)
-patch_once(
-    UI + "ProfileActivity.java",
-    "telegyouJoinDateIcon",
-    "    private SimpleTextView nameTextView;",
-    "    private SimpleTextView nameTextView;\n"
-    "    private ImageView telegyouJoinDateIcon;",
-    "ProfileActivity telegyouJoinDateIcon field",
-)
-
-patch_once(
-    UI + "ProfileActivity.java",
-    "showTelegyouJoinDate()",
-    "        avatarContainer2.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 109, -6, 0, 0));",
-    """        avatarContainer2.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 109, -6, 0, 0));
-        telegyouJoinDateIcon = new ImageView(context);
-        telegyouJoinDateIcon.setImageResource(R.drawable.msg_calendar);
-        telegyouJoinDateIcon.setColorFilter(getThemedColor(Theme.key_actionBarDefaultSubtitle));
-        telegyouJoinDateIcon.setPadding(dp(2), dp(2), dp(2), dp(2));
-        telegyouJoinDateIcon.setContentDescription(org.telegram.messenger.TelegyouLang.t("Дата вступления"));
-        telegyouJoinDateIcon.setVisibility(shouldShowTelegyouJoinDateIcon() ? View.VISIBLE : View.GONE);
-        FrameLayout.LayoutParams joinDateLp = LayoutHelper.createFrame(18, 18, Gravity.LEFT | Gravity.TOP);
-        avatarContainer2.addView(telegyouJoinDateIcon, joinDateLp);
-        nameTextView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (telegyouJoinDateIcon != null) {
-                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) telegyouJoinDateIcon.getLayoutParams();
-                int nextL = nameTextView.getLeft() + nameTextView.getMeasuredWidth() + dp(3);
-                int nextT = nameTextView.getTop() + dp(2);
-                if (lp.leftMargin != nextL || lp.topMargin != nextT) {
-                    lp.leftMargin = nextL;
-                    lp.topMargin = nextT;
-                    telegyouJoinDateIcon.setLayoutParams(lp);
-                }
-            }
-        });
-        telegyouJoinDateIcon.setOnClickListener(v -> showTelegyouJoinDate());""",
-    "ProfileActivity compact calendar icon next to title",
-)
-
-patch_once(
-    UI + "ProfileActivity.java",
-    "private boolean shouldShowTelegyouJoinDateIcon()",
-    "    private void updateProfileData(boolean reload) {",
-    """    private boolean shouldShowTelegyouJoinDateIcon() {
-        if (currentChat == null) {
-            return false;
-        }
-        boolean isChannel = ChatObject.isChannel(currentChat) && !currentChat.megagroup;
-        return isChannel ? org.telegram.messenger.TelegyouDateDisplay.showChannels() : org.telegram.messenger.TelegyouDateDisplay.showGroups();
-    }
-
-    private void showTelegyouJoinDate() {
-        if (currentChat == null) {
-            return;
-        }
-        if (!ChatObject.isChannel(currentChat)) {
-            int date = 0;
-            if (chatInfo != null && chatInfo.participants != null) {
-                TLRPC.ChatParticipant self = chatInfo.participants.self_participant;
-                if (self != null && self.user_id == getUserConfig().clientUserId) {
-                    date = self.date;
-                }
-                for (int i = 0; date == 0 && i < chatInfo.participants.participants.size(); i++) {
-                    TLRPC.ChatParticipant participant = chatInfo.participants.participants.get(i);
-                    if (participant != null && participant.user_id == getUserConfig().clientUserId) {
-                        date = participant.date;
-                    }
-                }
-            }
-            if (date > 0) {
-                showTelegyouJoinDateDialog(date, false);
-            } else {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, org.telegram.messenger.TelegyouLang.t("Дата вступления недоступна для этой группы")).show();
-            }
-            return;
-        }
-        TLRPC.TL_channels_getParticipant req = new TLRPC.TL_channels_getParticipant();
-        req.channel = MessagesController.getInputChannel(currentChat);
-        req.participant = getMessagesController().getInputPeer(getUserConfig().clientUserId);
-        getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.TL_channels_channelParticipant) {
-                showTelegyouJoinDateDialog(((TLRPC.TL_channels_channelParticipant) response).participant.date, true);
-            } else {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, org.telegram.messenger.TelegyouLang.t("Не удалось получить дату вступления")).show();
-            }
-        }));
-    }
-
-    private void showTelegyouJoinDateDialog(int date, boolean channel) {
-        String formatted = new java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.getDefault()).format(new java.util.Date((long) date * 1000L));
-        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
-        builder.setTitle(org.telegram.messenger.TelegyouLang.t("Дата вступления"));
-        builder.setMessage((channel ? "Вы подписались на этот канал: " : "Вы вступили в эту группу: ") + formatted);
-        builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
-        showDialog(builder.create());
-    }
-
-    private void updateTelegyouJoinDateVisibility() {
-        if (telegyouJoinDateIcon != null) {
-            telegyouJoinDateIcon.setVisibility(shouldShowTelegyouJoinDateIcon() ? View.VISIBLE : View.GONE);
-        }
-    }
-
-    private void updateProfileData(boolean reload) {""",
-    "ProfileActivity join date dialog helpers",
-)
-
-patch_once(
-    UI + "ProfileActivity.java",
-    "updateTelegyouJoinDateVisibility();",
-    "                profileStatusText = appendCommunityHiddenRow(profileStatusString);",
-    "                updateTelegyouJoinDateVisibility();\n"
-    "                profileStatusText = appendCommunityHiddenRow(profileStatusString);",
-    "ProfileActivity refresh calendar icon visibility",
-)
+# Join/conversation dates are rendered as a subtitle under the username by 096-channel-join-date.sh.
 
 # ==============================================================================
 # 4) Stability & Reliability Fixes
@@ -521,29 +407,16 @@ patch_once(
 html_path = Path("TMessagesProj/src/main/assets/telegyou/index.html")
 hs = html_path.read_text(encoding="utf-8")
 
-if "telegyou-v30-complete" not in hs:
-    # Add searchable entry for gifts/NFT catalog if SETTINGS_INDEX exists
-    if "t: 'Каталог подарков и NFT'" not in hs:
-        idx_start = hs.find("var SETTINGS_INDEX = [")
-        idx_stop = hs.find("\n];", idx_start) if idx_start >= 0 else -1
-        if idx_start >= 0 and idx_stop > idx_start:
-            gift_entry = "  { t: 'Каталог подарков и NFT', s: 'локальные подарки и NFT возле ника или аватара', k: 'подарок подарки nft визуальная кастомизация профиль', go: function(){ nativeOpen('visual_gifts'); } },\n"
-            hs = hs[:idx_stop] + gift_entry + hs[idx_stop:]
+# Keep this old WebView page in sync with the temporary menu removal.
+hs = "\n".join(line for line in hs.split("\n") if "t: 'Каталог подарков и NFT'" not in line)
 
-    # Append new 3.0.0 items to What's New WITHOUT removing any existing 3.0.0 or 2.3.0 items
-    anchor_wn = "<li><b>Максимальная оптимизация интерфейса и мода</b>:"
-    extra_wn = (
-        "<li><b>Встроенный Telegyou VPN</b>: быстрая кнопка в меню ⋮ списка чатов, предупреждение при ручном включении и автовключение при проблемах со связью (watchdog 8/12 сек) без прерывания диалогом.</li>\n"
-        "<li><b>Архив чатов и очистка</b>: возможность скрыть архив из списка (открытие свайпом вниз или вводом слова «архив» в поиске) и пункт «Удалить все чаты» в меню ⋮ архива с подтверждением.</li>\n"
-        "<li><b>Расширенная визуальная кастомизация</b>: каталог существующих подарков и NFT Telegram с локальным размещением возле ника и/или вокруг аватара + 10 градиентных фонов.</li>\n"
-        "<li><b>Дата вступления в профиле</b>: компактная иконка календаря возле названия группы или канала с датой вступления или подписки.</li>\n"
-        "<li><b>Стабильность и надёжность</b>: защита от пропадания чатов при входе, подавление лишнего окна обновления при разблокировке, синхронизация фоновых пушей и безопасная работа с памятью баннеров.</li>\n"
-    )
-    if anchor_wn not in hs:
-        raise SystemExit("ERROR 104: What's New 3.0.0 anchor not found in index.html")
-    hs = hs.replace(anchor_wn, extra_wn + "<!-- telegyou-v30-complete -->\n" + anchor_wn, 1)
-    html_path.write_text(hs, encoding="utf-8")
-    print("104: WebView index.html updated with What's New 3.0.0 extras & gifts search index")
+# Release notes are maintained only in TelegyouReleaseNotes; do not append historical 3.0.0 entries here.
+anchor_wn = "<li><b>Максимальная оптимизация интерфейса и мода</b>:"
+if anchor_wn in hs:
+    print("104: legacy WebView What's New left unchanged; current release notes are native")
+else:
+    print("104: no legacy WebView What's New anchor; current native release notes are authoritative")
+html_path.write_text(hs, encoding="utf-8")
 
 # ==============================================================================
 # 6) Localization additions in mod/i18n.json

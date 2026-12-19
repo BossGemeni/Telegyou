@@ -1,8 +1,6 @@
 package org.telegram.ui;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -10,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.telegram.messenger.TelegyouLang;
 import org.telegram.messenger.TelegyouStreak;
@@ -43,6 +42,40 @@ public class TelegyouStreakFragment extends TelegyouPage {
         r.addView(TelegyouUi.text(c, title, 17, Color.WHITE, true), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         r.addView(TelegyouUi.text(c, value, 17, TelegyouTheme.accent(), true));
         return r;
+    }
+
+    private View holdToEndButton(Context c) {
+        final TextView t = TelegyouUi.text(c, "Удерживайте 5 секунд, чтобы завершить", 16, Color.WHITE, true);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(TelegyouUi.dp(20), TelegyouUi.dp(18), TelegyouUi.dp(20), TelegyouUi.dp(18));
+        t.setBackground(TelegyouUi.round(0xE64A3A, 18));
+        t.setContentDescription("Удерживайте кнопку непрерывно пять секунд для завершения стрика");
+        final long[] downAt = {0L};
+        t.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                downAt[0] = android.os.SystemClock.uptimeMillis();
+                v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(110).start();
+                return true;
+            }
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                long held = android.os.SystemClock.uptimeMillis() - downAt[0];
+                downAt[0] = 0L;
+                v.animate().scaleX(1f).scaleY(1f).setDuration(150).start();
+                if (held >= 5000L) {
+                    if (TelegyouStreak.endByUser(dialogId)) rebuild();
+                } else {
+                    Toast.makeText(c, "Удерживайте кнопку непрерывно 5 секунд", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_CANCEL) {
+                downAt[0] = 0L;
+                v.animate().scaleX(1f).scaleY(1f).setDuration(150).start();
+                return true;
+            }
+            return true;
+        });
+        return t;
     }
 
     private View button(Context c, String label, int bgColor, final Runnable click) {
@@ -81,6 +114,10 @@ public class TelegyouStreakFragment extends TelegyouPage {
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
         TelegyouPlaneView plane = new TelegyouPlaneView(c);
         plane.setStreakDays(entry.days);
+        long warningLeft = TelegyouStreak.deadlineMs() - System.currentTimeMillis();
+        int visualState = broken ? (entry.endedByUser ? 3 : 2)
+                : active && entry.lastDay != TelegyouStreak.currentDayKey() && warningLeft <= 2L * 3600 * 1000 ? 1 : 0;
+        plane.setStreakState(visualState);
         plane.setFlying(active && !broken);
         hero.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(240), TelegyouUi.dp(180)));
 
@@ -90,7 +127,7 @@ public class TelegyouStreakFragment extends TelegyouPage {
             if (left < 0) left = 0;
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("до конца: ") + TelegyouStreak.formatDuration(left), 15, 0x99FFFFFF, false));
         } else if (broken) {
-            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Стрик разорван"), 30, 0xFFFF6B6B, true));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t(entry.endedByUser ? "Вы завершили стрик" : "Стрик разорван"), 30, entry.endedByUser ? 0xFF9AA0AA : 0xFFFF6B6B, true));
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("Держано: ") + TelegyouTheme.daysWord(entry.days), 15, 0x99FFFFFF, false));
         } else {
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("Начинаем"), 30, Color.WHITE, true));
@@ -98,7 +135,24 @@ public class TelegyouStreakFragment extends TelegyouPage {
         }
         list.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // ----恢复 / разорвать ----
+        if (entry.pendingShareLevel > 0) {
+            final int shareLevel = entry.pendingShareLevel;
+            LinearLayout offer = TelegyouUi.card(c);
+            offer.addView(TelegyouUi.note(c, "Новый уровень — " + shareLevel + " дней! Поделитесь локальной карточкой стрика."));
+            offer.addView(button(c, "Поделиться новым уровнем", 0xFF514070, () -> {
+                if (shareSummary(c, TelegyouStreak.stats(dialogId), TelegyouStreak.dailyCounts(dialogId, 14))) {
+                    TelegyouStreak.dismissShareOffer(dialogId, shareLevel);
+                    rebuild();
+                }
+            }));
+            offer.addView(button(c, "Не сейчас", 0xFF34313D, () -> {
+                TelegyouStreak.dismissShareOffer(dialogId, shareLevel);
+                rebuild();
+            }));
+            list.addView(offer);
+        }
+
+        // ---- восстановить / завершить ----
         if (broken) {
             int left = TelegyouStreak.recoverLeft(entry);
             if (left > 0) {
@@ -112,19 +166,14 @@ public class TelegyouStreakFragment extends TelegyouPage {
                             }
                         }));
                 list.addView(card);
-                list.addView(TelegyouUi.note(c, TelegyouLang.t("Восстановить можно, если стрик разорвался не более чем 8 часов назад. Восстановлений — 3 в месяц.")));
+                list.addView(TelegyouUi.note(c, TelegyouLang.t("Восстановить можно в течение 5 часов после падения. Восстановлений — 3 в месяц.")));
             } else {
-                list.addView(TelegyouUi.note(c, TelegyouLang.t("Восстановления за месяц исчерпаны. Начните новое общение, чтобы самолёт снова поднялся.")));
+                list.addView(TelegyouUi.note(c, TelegyouLang.t("Восстановление недоступно: прошло больше 5 часов или исчерпан месячный лимит. Начните новую серию общения.")));
             }
         } else if (active) {
             list.addView(TelegyouUi.section(c, TelegyouLang.t("Управление стриком")));
             LinearLayout card = TelegyouUi.card(c);
-            card.addView(button(c, TelegyouLang.t("Разорвать стрик"), 0xE64A3A, new Runnable() {
-                @Override
-                public void run() {
-                    confirmBreak(c, list);
-                }
-            }));
+            card.addView(holdToEndButton(c));
             list.addView(card);
             list.addView(TelegyouUi.note(c, TelegyouLang.t("При разрыве статистика чата сохраняется. Вы можете оставить её на память или удалить.")));
         }
@@ -139,27 +188,13 @@ public class TelegyouStreakFragment extends TelegyouPage {
 
     }
 
-    private void confirmBreak(Context c, final LinearLayout list) {
-        AlertDialog.Builder b = new AlertDialog.Builder(c);
-        b.setTitle(TelegyouLang.t("Разорвать стрик?"));
-        b.setMessage(TelegyouLang.t("Самолёт упадёт. Вы потеряете текущие дни, но статистика чата останется. Восстановить можно в течение 8 часов (3 раза в месяц)."));
-        b.setPositiveButton(TelegyouLang.t("Разорвать"), new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                TelegyouStreak.Entry e = TelegyouStreak.get(dialogId);
-                if (e != null) {
-                    TelegyouStreak.endByUser(dialogId);
-                    rebuild();
-                }
-            }
-        });
-        b.setNegativeButton(TelegyouLang.t("Отмена"), null);
-        b.show();
-    }
-
     private void addStats(Context c, LinearLayout list) {
         TelegyouStreak.Stats s = TelegyouStreak.stats(dialogId);
         LinearLayout card = TelegyouUi.card(c);
+        if (entry != null && entry.startTime > 0) {
+            card.addView(stat(c, "Дата начала серии", new SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(new Date(entry.startTime))));
+            card.addView(TelegyouUi.divider(c));
+        }
         card.addView(stat(c, TelegyouLang.t("Сообщений сегодня"), String.valueOf(s.todayMsgs)));
         card.addView(TelegyouUi.divider(c));
         card.addView(stat(c, TelegyouLang.t("Сообщений за неделю"), String.valueOf(s.weekMsgs)));
@@ -167,6 +202,8 @@ public class TelegyouStreakFragment extends TelegyouPage {
         card.addView(stat(c, TelegyouLang.t("Сообщений за месяц"), String.valueOf(s.monthMsgs)));
         card.addView(TelegyouUi.divider(c));
         card.addView(stat(c, TelegyouLang.t("Всего сообщений в чате"), String.valueOf(s.totalMsgs)));
+        card.addView(TelegyouUi.divider(c));
+        card.addView(stat(c, "Учтено ответов", String.valueOf(s.replies)));
         card.addView(TelegyouUi.divider(c));
         card.addView(stat(c, TelegyouLang.t("Сообщений за эту серию"), String.valueOf(entry == null ? 0 : entry.streakMsgs)));
         if (s.fastestReplyMs >= 0) {
@@ -180,6 +217,25 @@ public class TelegyouStreakFragment extends TelegyouPage {
         LinearLayout graphCard = TelegyouUi.card(c);
         graphCard.addView(barChart(c, counts));
         list.addView(graphCard);
+
+        int total = 0;
+        int busiest = 0;
+        for (int count : counts) {
+            total += count;
+            busiest = Math.max(busiest, count);
+        }
+        list.addView(TelegyouUi.note(c, "Локальный анализ за 14 дней: " + total + " сообщений, в среднем "
+                + String.format(Locale.getDefault(), "%.1f", total / 14.0) + " в день; максимум за день — " + busiest
+                + ". Анализ использует только сохранённые количества и не читает текст переписки."));
+        if (entry != null) {
+            list.addView(button(c, "Поделиться карточкой стрика", 0xFF514070, () -> shareSummary(c, s, counts)));
+        }
+    }
+
+    private boolean shareSummary(Context c, TelegyouStreak.Stats stats, int[] counts) {
+        boolean shared = TelegyouStreakShareCard.share(c, entry, stats, counts);
+        if (!shared) Toast.makeText(c, "Не удалось создать карточку для отправки", Toast.LENGTH_SHORT).show();
+        return shared;
     }
 
     private View barChart(Context c, int[] counts) {

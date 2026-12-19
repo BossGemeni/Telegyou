@@ -13,14 +13,14 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
 <title>Telegyou Mod</title>
 <style>
   :root {
-    --bg: #09070E;
-    --card: rgba(26, 20, 40, 0.72);
+    --bg: #121318;
+    --card: #1B1C22;
     --card-border: rgba(255, 255, 255, 0.09);
     --text: #FFFFFF;
     --text-muted: rgba(255, 255, 255, 0.62);
-    --accent: #A98BFF;
-    --accent-rgb: 169, 139, 255;
-    --dock-bg: rgba(22, 18, 32, 0.88);
+    --accent: #6750A4;
+    --accent-rgb: 103, 80, 164;
+    --dock-bg: #1B1C22;
     --blur: 18px;
   }
 
@@ -165,16 +165,16 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     margin-bottom: 12px;
   }
   body.m3e-mode {
-    --bg: color-mix(in srgb, var(--accent) 5%, #110F17);
-    --card: color-mix(in srgb, var(--accent) 14%, #171420);
+    --bg: color-mix(in srgb, var(--accent) 5%, #121318);
+    --card: color-mix(in srgb, var(--accent) 10%, #1B1C22);
     --card-border: transparent;
     --text: #F2EFF7;
     --text-muted: #C7C2D0;
     --dock-bg: color-mix(in srgb, var(--accent) 20%, #191624);
   }
   body.m3e-mode.m3e-light {
-    --bg: color-mix(in srgb, var(--accent) 13%, #ECE6F7);
-    --card: #FCFBFF;
+    --bg: color-mix(in srgb, var(--accent) 10%, #F7F2FA);
+    --card: #FEF7FF;
     --card-border: transparent;
     --text: #1D1B20;
     --text-muted: #565064;
@@ -642,8 +642,8 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     border: 1px solid rgba(255, 255, 255, 0.14);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    align-items: stretch;
     padding: 5px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
@@ -656,13 +656,14 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     position: absolute;
     top: 5px;
     left: 5px;
-    width: calc(25% - 2.5px);
+    width: calc((100% - 10px) / 4);
     height: 56px;
     border-radius: 28px;
+    z-index: 3;
     background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.34), rgba(var(--accent-rgb), 0.12));
     border: 1.5px solid rgba(var(--accent-rgb), 0.65);
     box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: left 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.32s ease;
     pointer-events: auto;
     cursor: grab;
     touch-action: none;
@@ -676,6 +677,10 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
   .nav-btn {
     position: relative;
     z-index: 2;
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 28px;
+    transition: flex-grow 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.24s ease, transform 0.18s ease;
     background: none;
     border: none;
     color: var(--text-muted);
@@ -689,8 +694,10 @@ cat > "$M/assets/telegyou/index.html" <<'TGYHTML'
     cursor: pointer;
   }
   .nav-btn.active {
+    flex-grow: 1.55;
     color: var(--text);
   }
+  .nav-btn:active { transform: scale(.96); }
 
   .modal-backdrop {
     position: fixed;
@@ -821,7 +828,7 @@ const COLORS = [
 ];
 
 const BACKGROUNDS = [
-  { id: 'dark', name: 'Тёмный', bg: '#09070E' },
+  { id: 'dark', name: 'Тёмный', bg: '#121318' },
   { id: 'light', name: 'Светлый', bg: '#F5F5F7', light: true },
   { id: 'midnight', name: 'Полночь', bg: '#0A1026' },
   { id: 'forest', name: 'Лес', bg: '#081C15' },
@@ -1130,14 +1137,19 @@ function switchTab(idx) {
   render();
 }
 
-function updateDockPill(idx) {
+function positionDockPill(idx) {
   const pill = document.getElementById('nav-glass-pill');
-  if (pill) {
-    pill.style.transform = `translateX(${idx * 100}%)`;
-  }
-  document.querySelectorAll('.nav-btn').forEach((btn, i) => {
-    btn.classList.toggle('active', i === idx);
-  });
+  const buttons = document.querySelectorAll('.nav-btn');
+  const target = buttons[idx];
+  if (!pill || !target) return;
+  pill.style.left = `${target.offsetLeft}px`;
+  pill.style.width = `${target.offsetWidth}px`;
+  pill.style.transform = 'none';
+}
+
+function updateDockPill(idx) {
+  document.querySelectorAll('.nav-btn').forEach((btn, i) => btn.classList.toggle('active', i === idx));
+  requestAnimationFrame(() => positionDockPill(idx));
 }
 
 function setupDockDrag() {
@@ -1146,11 +1158,15 @@ function setupDockDrag() {
   let dragging = false;
 
   const moveToPointer = (clientX) => {
-    const rect = bar.getBoundingClientRect();
-    const rel = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const idx = Math.min(3, Math.floor(rel * 4));
-    pill.style.transform = `translateX(${idx * 100}%)`;
-    document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    const buttons = Array.from(document.querySelectorAll('.nav-btn'));
+    let idx = 0, best = Infinity;
+    buttons.forEach((button, i) => {
+      const rect = button.getBoundingClientRect();
+      const distance = Math.abs(clientX - (rect.left + rect.width / 2));
+      if (distance < best) { best = distance; idx = i; }
+    });
+    buttons.forEach((button, i) => button.classList.toggle('active', i === idx));
+    requestAnimationFrame(() => positionDockPill(idx));
     return idx;
   };
 
@@ -1169,6 +1185,8 @@ function setupDockDrag() {
     if (idx !== state.tab) switchTab(idx);
   });
 }
+
+window.addEventListener('resize', () => positionDockPill(state.tab));
 
 function render() {
   applyTheme();
@@ -1203,7 +1221,7 @@ function render() {
           <span class="accent-dot"></span>
           <span>${T(col.name)}</span>
         </div><br/>
-        <div class="version-trigger" onclick="handleVersionTap()">${T('Версия')} 3.5.0 • Telegyou</div>
+        <div class="version-trigger" onclick="handleVersionTap()">${T('Версия')} 3.9.0 • Telegyou</div>
       </div>
 
       <div class="grid-2">
@@ -1734,7 +1752,9 @@ public class TelegyouWebFragment extends BaseFragment {
                 if (web == null) {
                     return;
                 }
-                if ("more".equals(page)) {
+                if ("whatsnew".equals(page)) {
+                    org.telegram.messenger.TelegyouReleaseNotes.show(getParentActivity());
+                } else if ("more".equals(page)) {
                     presentFragment(new TelegyouSettingsFragment());
                 } else if ("archive".equals(page)) {
                     presentFragment(new TelegyouArchiveFragment());

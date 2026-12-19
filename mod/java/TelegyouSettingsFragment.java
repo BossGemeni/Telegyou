@@ -81,21 +81,7 @@ public class TelegyouSettingsFragment extends TelegyouPage {
     }
 
     private void showWhatsNewDialog() {
-        String notes =
-                "• Полный редизайн Material 3 Expressive 3.0.0: динамическая палитра и светлая/тёмная тема от экрана приветствия до настроек Telegram и мода.\n"
-                + "• Все слайдеры заменены на новый M3 Expressive Slider с раздельным треком, шаговыми точками и индикатором значения.\n"
-                + "• Нижняя панель чатов переведена на связанные Button Groups с пружинным морфингом углов и исправленной локализацией вкладок.\n"
-                + "• Панель папок чатов оформлена в едином стиле Button Groups с удобной кнопкой «+» для добавления папок.\n"
-                + "• Векторные SVG-иконки Material Symbols и фирменная форма 12-Sided Cookie.\n"
-                + "• Глубокая оптимизация интерфейса и мода (120 Гц): O(1) кэш палитры и флагов, убран JNI getIdentifier, 0 аллокаций при прокрутке.\n"
-                + "• Встроенный Telegyou VPN: быстрая кнопка в меню ⋮ списка чатов, предупреждение при ручном включении и автовключение (watchdog 8/12 сек) без диалога.\n"
-                + "• Архив чатов: скрытие из списка (вход свайпом или по слову «архив» в поиске) и «Удалить все чаты» в меню ⋮ архива с подтверждением.\n"
-                + "• Расширенная визуальная кастомизация: каталог реальных подарков и NFT Telegram с локальным размещением возле ника и/или вокруг аватара + 10 фонов.\n"
-                + "• Компактная иконка календаря возле названия группы или канала с датой вступления или подписки.\n"
-                + "• Архив удалённых и изменённых сообщений, фильтр по чату и переход в начало истории.\n"
-                + "• Снег 24–120 FPS с прозрачностью, экономия памяти, синхронизация фоновых пушей, защита от лишних окон при разблокировке, перезагрузка пустых чатов при входе и безопасная работа с памятью баннеров.";
-        TelegyouNotice.show(this, TelegyouExpressive.SVG_SPARKLES,
-                TelegyouLang.t("Что нового · 3.0.0"), notes, null, null);
+        org.telegram.messenger.TelegyouReleaseNotes.show(getParentActivity());
     }
 
     @Override
@@ -153,9 +139,6 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         addTile(c, list, tile(c, TelegyouExpressive.SVG_SPARKLES, "Стиль Material 3 Expressive",
                 TelegyouDesignFragment.shortStatus(), () ->
                 presentFragment(new TelegyouDesignFragment())));
-        addTile(c, list, tile(c, TelegyouUi.PALETTE, "Визуальная кастомизация",
-                "Локальные украшения, значки и оформление", () ->
-                presentFragment(new TelegyouVisualCustomizationFragment())));
         addTile(c, list, tile(c, TelegyouUi.CALENDAR, "Показатель даты",
                 "Подписка, вход в чат и начало переписки", () ->
                 presentFragment(new TelegyouDateDisplayFragment())));
@@ -179,8 +162,8 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         addTile(c, list, tile(c, TelegyouUi.PAW, "Питомец",
                 TelegyouPetFragment.shortStatus(), () ->
                 presentFragment(new TelegyouPetFragment())));
-        addTile(c, list, tile(c, TelegyouExpressive.SVG_INFO, "Что нового · 3.0.0",
-                "Полный список нововведений обновления Telegyou 3.0.0", this::showWhatsNewDialog));
+        addTile(c, list, tile(c, TelegyouExpressive.SVG_INFO, "Что нового · 3.9.0",
+                "Полный список изменений Telegyou 3.9.0", this::showWhatsNewDialog));
         addTile(c, list, tile(c, TelegyouUi.DASH, "Меню разработчика",
                 "Панель управления модом", () ->
                 presentFragment(new TelegyouAdminFragment())));

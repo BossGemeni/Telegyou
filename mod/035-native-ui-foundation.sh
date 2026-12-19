@@ -13,7 +13,7 @@ import java.util.TimeZone;
 /** Telegyou: цвета, фон, стрик и счётчики мода. */
 public class TelegyouTheme {
 
-    public static final String VERSION = "Telegyou 3.5.0";
+    public static final String VERSION = "Telegyou 3.9.0";
 
     public static final String[] ACCENT_NAMES = {
             "Ультрафиолет", "Мята", "Океан", "Закат", "Лайм", "Роза",
@@ -270,7 +270,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 
@@ -294,6 +293,7 @@ public class TelegyouPlaneView extends View {
     private int glowColor = 0;
     private int glowSize = 0;
     private int streakColor = 0;
+    private int streakState = 0; // 0 good, 1 warning, 2 crashed, 3 ended
 
     public void setStreakDays(int days) {
         streakColor = days < 7 ? 0xFFB8C7D9 : days < 30 ? 0xFF63B3FF : days < 100 ? 0xFFFFC857 : 0xFFFF7B54;
@@ -301,7 +301,17 @@ public class TelegyouPlaneView extends View {
         invalidate();
     }
 
+    public void setStreakState(int state) {
+        streakState = Math.max(0, Math.min(3, state));
+        streakColor = streakState == 1 ? 0xFFFFC857 : streakState == 2 ? 0xFFFF5C62 : streakState == 3 ? 0xFF9AA0AA : streakColor;
+        glowShader = null;
+        invalidate();
+    }
+
     private int planeColor() {
+        if (streakState == 1) return 0xFFFFC857;
+        if (streakState == 2) return 0xFFFF5C62;
+        if (streakState == 3) return 0xFF9AA0AA;
         return streakColor != 0 ? streakColor : TelegyouTheme.accent();
     }
     private RadialGradient glowShader;
@@ -321,32 +331,14 @@ public class TelegyouPlaneView extends View {
         pC.lineTo(52, 92);
         pC.lineTo(62, 68);
         pC.close();
-        flying = TelegyouTheme.streakActive();
-        setOnTouchListener(new OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent e) {
-                if (e.getActionMasked() == MotionEvent.ACTION_UP) {
-                    hop();
-                }
-                return true;
-            }
-        });
+        // Static by default; callers in profile, streak menu and detail opt into animation.
+        flying = false;
     }
 
     /** Обновить состояние после смены стрика или цвета. */
     public void refresh() {
-        boolean now = TelegyouTheme.streakActive();
-        if (now != flying) {
-            flying = now;
-        }
+        // Refresh colors only. Animation must be opted into at the three streak surfaces.
         glowShader = null;
-        if (isAttachedToWindow()) {
-            if (flying) {
-                startLoop();
-            } else {
-                stopLoop();
-            }
-        }
         invalidate();
     }
 
@@ -437,12 +429,17 @@ public class TelegyouPlaneView extends View {
         c.scale(s, s * (1f - 0.18f * Math.abs(bank)));
         c.translate(-51f, -50f);
         fill.setStyle(Paint.Style.FILL);
+        int planeAlpha = streakState == 3 ? 105 : streakState == 2 ? 210 : 255;
         fill.setColor(mix(Color.WHITE, acc, 0.10f));
+        fill.setAlpha(planeAlpha);
         c.drawPath(pA, fill);
         fill.setColor(mix(Color.WHITE, acc, 0.30f));
+        fill.setAlpha(planeAlpha);
         c.drawPath(pB, fill);
         fill.setColor(mix(Color.WHITE, acc, 0.58f));
+        fill.setAlpha(planeAlpha);
         c.drawPath(pC, fill);
+        fill.setAlpha(255);
         c.restore();
     }
 
@@ -485,7 +482,8 @@ public class TelegyouPlaneView extends View {
             canvas.scale(1f - lift / base * 0.8f, 0.14f);
             canvas.drawCircle(0, 0, base * 0.34f, shadow);
             canvas.restore();
-            drawPlane(canvas, base * 0.58f, cx, cy - lift, -9f + wob, 0f);
+            float angle = streakState == 2 ? 68f : streakState == 3 ? 178f : -9f + wob;
+            drawPlane(canvas, base * 0.58f, cx, cy - lift, angle, 0f);
             return;
         }
 

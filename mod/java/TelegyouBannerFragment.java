@@ -113,11 +113,24 @@ public class TelegyouBannerFragment extends TelegyouPage {
                 }
             }), 10);
         }
-        TelegyouKit.add(list, TelegyouUi.note(c, b == null
-                ? "Твой баннер будет виден всем, кто пользуется Telegyou. В обычном Telegram его не видно."
-                : TelegyouBannerNet.published(currentAccount)
-                        ? "Твой баннер виден всем, кто пользуется Telegyou. В обычном Telegram его не видно."
-                        : "Загружаю баннер на сервер Telegyou…"), 14);
+        if (busy) {
+            LinearLayout loading = new LinearLayout(c);
+            loading.setOrientation(LinearLayout.HORIZONTAL);
+            loading.setGravity(Gravity.CENTER_VERTICAL);
+            loading.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(10), TelegyouUi.dp(16), TelegyouUi.dp(10));
+            loading.addView(new TelegyouM3LoadingView(c), new LinearLayout.LayoutParams(TelegyouUi.dp(30), TelegyouUi.dp(30)));
+            TextView status = TelegyouUi.text(c, "Загружаю баннер на сервер Telegyou…", 14, 0xB3FFFFFF, false);
+            LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            statusLp.leftMargin = TelegyouUi.dp(12);
+            loading.addView(status, statusLp);
+            TelegyouKit.add(list, loading, 8);
+        } else {
+            TelegyouKit.add(list, TelegyouUi.note(c, b == null
+                    ? "Твой баннер будет виден всем, кто пользуется Telegyou. В обычном Telegram его не видно."
+                    : TelegyouBannerNet.published(currentAccount)
+                            ? "Твой баннер виден всем, кто пользуется Telegyou. В обычном Telegram его не видно."
+                            : "Баннер пока не опубликован. Нажми «Опубликовать», чтобы отправить его на сервер Telegyou."), 14);
+        }
     }
 
     private void sync(final boolean publish, final boolean removeLocal) {

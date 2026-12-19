@@ -33,8 +33,38 @@ public final class TelegyouVisualCustomization {
     };
 
     private static final Paint GIFT_MARK_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final String ROLLOUT_PREFS = "telegyou_39_visual_cleanup";
+    private static final String ROLLOUT_KEY = "local_customizations_cleared";
 
     private TelegyouVisualCustomization() { }
+
+    /** Remove previously selected local cosmetics once during the 3.9 rollout. */
+    public static void clearExistingCustomizationsFor39() {
+        Context context = ApplicationLoader.applicationContext;
+        if (context == null) return;
+        SharedPreferences rollout = context.getSharedPreferences(ROLLOUT_PREFS, Context.MODE_PRIVATE);
+        if (rollout.getBoolean(ROLLOUT_KEY, false)) return;
+        try {
+            // Restore the active Telegram theme before resetting the local preset. Backups for
+            // other themes are retained so applyLocalWallpaper() can restore them on next switch.
+            restoreOriginalWallpaperColors();
+            prefs().edit()
+                    .putInt("name_style", 0)
+                    .putString("emoji", "")
+                    .putInt("wallpaper_style", -1)
+                    .commit();
+            cachedNameStyle = 0;
+            cachedEmoji = "";
+            cachedWallpaperStyle = -1;
+            TelegyouTheme.setBgIndex(0);
+            org.telegram.ui.ActionBar.Theme.refreshThemeColors();
+            org.telegram.ui.TelegyouVisualGifts.clear();
+            org.telegram.ui.Components.TelegyouLocalAvatarDecoration.clearAll();
+            rollout.edit().putBoolean(ROLLOUT_KEY, true).commit();
+        } catch (Throwable ignored) {
+            // Leave the rollout marker unset so the next process start can retry safely.
+        }
+    }
 
     private static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);

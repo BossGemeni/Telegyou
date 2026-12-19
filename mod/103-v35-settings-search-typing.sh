@@ -4,6 +4,7 @@
 set -e
 python3 - <<'PY'
 from pathlib import Path
+import re
 
 BASE = Path("TMessagesProj/src/main")
 
@@ -45,16 +46,23 @@ if html_path.is_file():
     # otherwise #app's overflow:hidden can clip the long settings page instead of scrolling.
     scroll_marker = "telegyou:v35-settings-scroll"
     if scroll_marker not in html:
-        selector = ".scroll-area {"
-        if html.count(selector) != 1:
-            raise SystemExit("v35: settings scroll-area CSS not found exactly once")
-        start = html.index(selector)
-        end = html.index("}", start)
+        matches = [
+            match for match in re.finditer(r"\.scroll-area\s*\{([^}]*)\}", html)
+            if re.search(r"(?<![\w-])flex:\s*1\s*;", match.group(1))
+        ]
+        if len(matches) != 1:
+            raise SystemExit("v35: flexing settings scroll-area CSS not found exactly once")
+        start, end = matches[0].start(), matches[0].end() - 1
         block = html[start:end]
         if "min-height:" not in block:
-            if block.count("flex: 1;") != 1:
+            if len(re.findall(r"(?<![\w-])flex:\s*1\s*;", block)) != 1:
                 raise SystemExit("v35: scroll-area flex declaration not found exactly once")
-            block = block.replace("flex: 1;", "flex: 1;\n    min-height: 0; /* " + scroll_marker + " */", 1)
+            block = re.sub(
+                r"(?<![\w-])flex:\s*1\s*;",
+                "flex: 1;\n    min-height: 0; /* " + scroll_marker + " */",
+                block,
+                count=1,
+            )
             html = html[:start] + block + html[end:]
             html_path.write_text(html, encoding="utf-8")
             print("v35: settings scroll sizing fix installed")
