@@ -106,7 +106,7 @@ public class TelegyouQuestsFragment extends TelegyouPage {
                 14, 0xB3FFFFFF, false);
         add(hero, sub, 6);
 
-        TextView refreshBtn = TelegyouUi.text(c, TelegyouLang.t("Обновить квесты"), 14, onAccent, true);
+        TextView refreshBtn = TelegyouUi.textRaw(c, TelegyouLang.t("Обновить квесты"), 14, onAccent, true);
         refreshBtn.setGravity(Gravity.CENTER);
         refreshBtn.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(10), TelegyouUi.dp(16), TelegyouUi.dp(10));
         refreshBtn.setBackground(TelegyouUi.accentGrad(20));
@@ -166,9 +166,9 @@ public class TelegyouQuestsFragment extends TelegyouPage {
                         13, 0x99FFFFFF, false));
                 row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-                TextView pill = TelegyouUi.text(c,
-                        active ? TelegyouLang.t("Снять") : TelegyouLang.t("Надеть"),
-                        13, active ? onAccent : Color.WHITE, true);
+                TextView pill = active
+                        ? TelegyouUi.textRaw(c, TelegyouLang.t("Снять"), 13, onAccent, true)
+                        : TelegyouUi.text(c, TelegyouLang.t("Надеть"), 13, Color.WHITE, true);
                 pill.setPadding(TelegyouUi.dp(14), TelegyouUi.dp(8), TelegyouUi.dp(14), TelegyouUi.dp(8));
                 pill.setBackground(active ? TelegyouUi.accentGrad(18) : TelegyouUi.glass(18));
                 pill.setOnClickListener(new View.OnClickListener() {
