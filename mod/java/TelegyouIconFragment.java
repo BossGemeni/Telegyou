@@ -61,7 +61,7 @@ public class TelegyouIconFragment extends TelegyouPage {
         try {
             return Color.parseColor(TelegyouIcons.LIST[i][3 + k]);
         } catch (Throwable t) {
-            return TelegyouExpressive.design() ? TelegyouExpressive.m3Accent(Theme.isCurrentThemeDark()) : TelegyouTheme.accent();
+            return TelegyouUi.accentColor();
         }
     }
 
@@ -227,7 +227,7 @@ public class TelegyouIconFragment extends TelegyouPage {
         }
         list.addView(grid, TelegyouUi.matchWrap());
 
-        save = TelegyouUi.text(c, TelegyouLang.t("Сохранить"), 17, TelegyouExpressive.design() ? TelegyouExpressive.onM3Accent(Theme.isCurrentThemeDark()) : TelegyouTheme.onAccent(), true);
+        save = TelegyouUi.text(c, TelegyouLang.t("Сохранить"), 17, TelegyouUi.onAccentColor(), true);
         save.setGravity(Gravity.CENTER);
         save.setMinHeight(TelegyouUi.dp(56));
         save.setBackground(TelegyouUi.accentGrad(28));
