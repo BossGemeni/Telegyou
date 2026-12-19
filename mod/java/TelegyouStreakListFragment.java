@@ -41,9 +41,10 @@ public class TelegyouStreakListFragment extends TelegyouPage {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(16), TelegyouUi.dp(18), TelegyouUi.dp(16));
 
-            TelegyouUi.Icon plane = new TelegyouUi.Icon(c, TelegyouUi.SEND,
-                    active ? TelegyouTheme.accent() : (broken ? 0xFFFF6B6B : 0x80FFFFFF));
-            row.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(30), TelegyouUi.dp(30)));
+            TelegyouPlaneView plane = new TelegyouPlaneView(c);
+            plane.setStreakDays(TelegyouStreak.visualState(e).equals("ended") ? 0 : e.days);
+            plane.setState(TelegyouStreak.visualState(e), true);
+            row.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(48), TelegyouUi.dp(48)));
 
             LinearLayout mid = new LinearLayout(c);
             mid.setOrientation(LinearLayout.VERTICAL);
@@ -55,7 +56,10 @@ public class TelegyouStreakListFragment extends TelegyouPage {
                 if (left < 0) left = 0;
                 sub = TelegyouTheme.daysWord(e.days) + " · " + TelegyouLang.t("До конца дня: ") + TelegyouStreak.formatDuration(left) + " · " + TelegyouLang.t("обменяйтесь сообщениями");
             } else if (broken) {
-                sub = TelegyouLang.t("Серия завершена: ") + TelegyouTheme.daysWord(e.days) + " · " + e.streakMsgs + " " + TelegyouLang.t("сообщений");
+                long recoveryLeft = Math.max(0L, 5L * 3600000L - (System.currentTimeMillis() - e.brokenAt));
+                sub = TelegyouLang.t("Самолёт упал") + " · " + TelegyouStreak.formatDuration(recoveryLeft) + " " + TelegyouLang.t("на восстановление");
+            } else if (e.ended) {
+                sub = TelegyouLang.t("Серия завершена") + " · " + TelegyouLang.t("Рекорд: ") + TelegyouTheme.daysWord((int) e.bestDays);
             } else if (e.days > 0) {
                 sub = TelegyouLang.t("Серия начинается: ") + TelegyouTheme.daysWord(e.days) + " · " + TelegyouLang.t("напишите друг другу сегодня");
             } else {
