@@ -511,9 +511,11 @@ public class TelegyouExpressive {
     public static void styleChatComposer(View view) {
         if (!design() || view == null) return;
         try {
+            boolean isDark = dark();
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setColor(inputPanelBg(dark()));
+            bg.setColor(inputPanelBg(isDark));
             bg.setCornerRadius(AndroidUtilities.dp(28));
+            bg.setStroke(AndroidUtilities.dp(1), inputPanelStroke(isDark));
             view.setBackground(bg);
             view.setElevation(0f);
             view.setClipToOutline(false);
