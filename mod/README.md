@@ -95,9 +95,10 @@ without updating references. `late/` runs afterward, in its own lexical order.
 - `086-web-settings-features.sh`
 - `087-request-12-integration.sh`
 
-- `088-home-redesign.sh` — M3 Expressive home screen and connected navigation
+- `088-home-redesign.sh` — Telegyou 4.0.0 M3 Expressive home screen and connected navigation
 - `089-streak-overhaul.sh` — streak lifecycle fixes and M3 Expressive plane UI
-- `096-whats-new-m3.sh` — shared M3 Expressive Telegyou 3.9.0 release notes in update prompts and mod settings
+- `093-m3-expressive-overhaul.sh` — app-wide M3 Expressive surfaces, typography, chat, login, dialogs and attachment sheet
+- `096-whats-new-m3.sh` — shared M3 Expressive Telegyou 4.0.0 release notes in update prompts and mod settings
 
 ## Late modules
 
