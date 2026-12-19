@@ -63,10 +63,13 @@ public class TelegyouDesignFragment extends TelegyouPage {
         } else {
             box.setBackground(TelegyouUi.glass(24));
         }
-        int primaryText = on ? TelegyouTheme.onAccent() : (TelegyouExpressive.design()
-                ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE);
-        int secondaryText = on ? TelegyouUi.withAlpha(TelegyouTheme.onAccent(), 210) : (TelegyouExpressive.design()
-                ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0x99FFFFFF);
+        boolean m3 = TelegyouExpressive.design();
+        boolean dark = Theme.isCurrentThemeDark();
+        int onAccent = m3 ? TelegyouExpressive.onM3Accent(dark) : TelegyouTheme.onAccent();
+        int primaryText = on ? onAccent : (m3
+                ? TelegyouExpressive.onSurface(dark) : Color.WHITE);
+        int secondaryText = on ? TelegyouUi.withAlpha(onAccent, 210) : (m3
+                ? TelegyouExpressive.onSurfaceVariant(dark) : 0x99FFFFFF);
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -76,7 +79,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         tl.leftMargin = TelegyouUi.dp(14);
         row.addView(TelegyouUi.text(c, title, 18, primaryText, true), tl);
         if (on) {
-            row.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, TelegyouTheme.onAccent()),
+            row.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, onAccent),
                     new LinearLayout.LayoutParams(TelegyouUi.dp(24), TelegyouUi.dp(24)));
         }
         box.addView(row);
