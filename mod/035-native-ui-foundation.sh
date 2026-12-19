@@ -722,6 +722,13 @@ public class TelegyouUi {
         return t;
     }
 
+    /** Text for intentionally colored surfaces (accent buttons, image overlays, hero gradients). */
+    public static TextView textRaw(Context c, String s, float sp, int color, boolean bold) {
+        TextView t = text(c, s, sp, color, bold);
+        t.setTextColor(color);
+        return t;
+    }
+
     public static LinearLayout.LayoutParams lp(int w, int h) {
         return new LinearLayout.LayoutParams(w, h);
     }
