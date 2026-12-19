@@ -96,6 +96,7 @@ without updating references. `late/` runs afterward, in its own lexical order.
 - `087-request-12-integration.sh`
 
 - `088-home-redesign.sh` — M3 Expressive home screen and connected navigation
+- `089-streak-overhaul.sh` — streak lifecycle fixes and M3 Expressive plane UI
 
 ## Late modules
 
