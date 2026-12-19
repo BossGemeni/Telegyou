@@ -647,6 +647,19 @@ public class TelegyouUi {
         return g;
     }
 
+    /** Accent roles shared by every custom Telegyou screen. */
+    public static int accentColor() {
+        return org.telegram.messenger.TelegyouExpressive.design()
+                ? org.telegram.messenger.TelegyouExpressive.m3Accent(org.telegram.ui.ActionBar.Theme.isCurrentThemeDark())
+                : TelegyouTheme.accent();
+    }
+
+    public static int onAccentColor() {
+        return org.telegram.messenger.TelegyouExpressive.design()
+                ? org.telegram.messenger.TelegyouExpressive.onM3Accent(org.telegram.ui.ActionBar.Theme.isCurrentThemeDark())
+                : TelegyouTheme.onAccent();
+    }
+
     public static int adaptColor(int color) {
         if (org.telegram.messenger.TelegyouExpressive.design()
                 && !org.telegram.ui.ActionBar.Theme.isCurrentThemeDark()) {
