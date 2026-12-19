@@ -30,6 +30,23 @@ public class TelegyouDesignFragment extends TelegyouPage {
         return TelegyouDesignSwitch.expressive() ? "Material 3 Expressive" : "Glassmorphism";
     }
 
+    private void styleSurface(View view) {
+        if (view == null || !TelegyouExpressive.design()) return;
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(TelegyouExpressive.surfaceContainerLow(Theme.isCurrentThemeDark()));
+        bg.setCornerRadius(TelegyouUi.dp(24));
+        view.setBackground(bg);
+        view.setElevation(0f);
+    }
+
+    private int primaryTextColor() {
+        return TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE;
+    }
+
+    private int secondaryTextColor() {
+        return TelegyouExpressive.design() ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0x99FFFFFF;
+    }
+
     private View designOption(Context c, final String mode, String title, String sub, String icon, boolean on) {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -103,6 +120,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
 
         if (ex) {
             LinearLayout swCard = TelegyouUi.card(c);
+            styleSurface(swCard);
             swCard.addView(new TelegyouUi.SwitchRow(c,
                     TelegyouLang.t("Оформление M3 в окнах Telegram"),
                     TelegyouLang.t("Отключите, если нужен стандартный вид чатов и списка"),
@@ -125,6 +143,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
 
         list.addView(TelegyouUi.section(c, TelegyouLang.t("Тема телефона")));
         LinearLayout phoneThemeCard = TelegyouUi.card(c);
+        styleSurface(phoneThemeCard);
         phoneThemeCard.addView(new TelegyouUi.SwitchRow(c,
                 TelegyouLang.t("Следовать теме телефона"),
                 TelegyouLang.t("Автоматически переключать светлую и тёмную тему вместе с системой"),
@@ -139,6 +158,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
                 }));
         list.addView(phoneThemeCard);
         LinearLayout phoneColorCard = TelegyouUi.card(c);
+        styleSurface(phoneColorCard);
         phoneColorCard.addView(new TelegyouUi.SwitchRow(c,
                 TelegyouLang.t("Цвета как в Android (Material You)"),
                 TelegyouLang.t("Включает динамическую палитру и дизайн Material 3 Expressive"),
@@ -158,14 +178,15 @@ public class TelegyouDesignFragment extends TelegyouPage {
                 }));
         list.addView(phoneColorCard);
         LinearLayout themeButton = TelegyouUi.card(c);
+        styleSurface(themeButton);
         themeButton.setOrientation(LinearLayout.HORIZONTAL);
         themeButton.setGravity(Gravity.CENTER_VERTICAL);
         themeButton.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(16), TelegyouUi.dp(18), TelegyouUi.dp(16));
         themeButton.addView(TelegyouUi.iconBox(c, TelegyouUi.STAR, 38));
         LinearLayout themeText = new LinearLayout(c);
         themeText.setOrientation(LinearLayout.VERTICAL);
-        TextView themeTitle = TelegyouUi.text(c, TelegyouLang.t("Открыть настройки темы"), 16, Color.WHITE, true);
-        TextView themeSub = TelegyouUi.text(c, TelegyouLang.t("Выбрать тему и режим по системе"), 12, 0x99FFFFFF, false);
+        TextView themeTitle = TelegyouUi.text(c, TelegyouLang.t("Открыть настройки темы"), 16, primaryTextColor(), true);
+        TextView themeSub = TelegyouUi.text(c, TelegyouLang.t("Выбрать тему и режим по системе"), 12, secondaryTextColor(), false);
         themeText.addView(themeTitle);
         themeText.addView(themeSub);
         LinearLayout.LayoutParams themeTextLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -181,6 +202,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
 
         list.addView(TelegyouUi.section(c, TelegyouLang.t("Нижняя панель")));
         final LinearLayout tabsCard = TelegyouUi.card(c);
+        styleSurface(tabsCard);
         final int tabStyle = TelegyouExpressive.tabsStyle();
         tabsCard.addView(new TelegyouUi.SwitchRow(c, TelegyouLang.t("Стеклянная капсула"), TelegyouLang.t("Плавающая панель с мягким выделением вкладки"), tabStyle == 0,
                 new TelegyouUi.OnBool() { @Override public void on(boolean v) { if (v) { TelegyouExpressive.setTabsStyle(0); refreshTabs(); } } }));
@@ -194,6 +216,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
 
         list.addView(TelegyouUi.section(c, TelegyouLang.t("Размытие при движении")));
         final LinearLayout blurCard = TelegyouUi.card(c);
+        styleSurface(blurCard);
         blurCard.addView(new TelegyouUi.SwitchRow(c, TelegyouLang.t("Включить размытие"),
                 TelegyouLang.t("Лёгкий эффект только при быстрой прокрутке. По умолчанию выключен."),
                 org.telegram.messenger.TelegyouMotionBlur.enabled(), new TelegyouUi.OnBool() {
@@ -213,7 +236,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         LinearLayout strengthBox = new LinearLayout(c);
         strengthBox.setOrientation(LinearLayout.VERTICAL);
         strengthBox.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(14), TelegyouUi.dp(18), TelegyouUi.dp(12));
-        final TextView strengthLabel = TelegyouUi.text(c, TelegyouLang.t("Сила размытия") + ": " + org.telegram.messenger.TelegyouMotionBlur.strength(), 14, Color.WHITE, true);
+        final TextView strengthLabel = TelegyouUi.text(c, TelegyouLang.t("Сила размытия") + ": " + org.telegram.messenger.TelegyouMotionBlur.strength(), 14, primaryTextColor(), true);
         strengthBox.addView(strengthLabel);
         SeekBar strength = new SeekBar(c);
         strength.setMax(9);
@@ -270,6 +293,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         @Override
         protected void build(Context c, LinearLayout list) {
             LinearLayout card = TelegyouUi.card(c);
+            styleSurface(card);
             row(c, card, org.telegram.messenger.TelegyouTranscribe.LOCAL, TelegyouLang.t("Всегда Telegyou (бесплатно)"),
                     TelegyouLang.t("Распознавание прямо на телефоне, без Premium"));
             card.addView(TelegyouUi.divider(c));
