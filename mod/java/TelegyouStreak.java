@@ -448,11 +448,18 @@ public class TelegyouStreak {
             long day = today();
             // целый день пропущен (вчера не засчитан) — обрыв; дни сохраняются для восстановления
             if (e.lastDay < day - 1) {
-                e.brokenAt = now;
+                Calendar start = Calendar.getInstance();
+                start.set(Calendar.HOUR_OF_DAY, 0);
+                start.set(Calendar.MINUTE, 0);
+                start.set(Calendar.SECOND, 0);
+                start.set(Calendar.MILLISECOND, 0);
+                e.brokenAt = start.getTimeInMillis();
                 e.ended = false;
                 save(e);
                 clearBadges();
-                notifyBroken(e);
+                if (now - e.brokenAt <= RECOVER_WINDOW) {
+                    notifyBroken(e);
+                }
                 return true;
             }
             return false;
