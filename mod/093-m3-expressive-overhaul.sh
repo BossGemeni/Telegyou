@@ -304,4 +304,81 @@ patch_once(
     "ChatActivityEnterView composer surface",
 )
 
+
+
+# 17) LoginActivity: consistent M3 Expressive typography across every authentication step.
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-password-header",
+    "            confirmTextView.setText(getString(R.string.LoginPasswordTextShort));\n"
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 12, 8, 12, 0));\n",
+    "            confirmTextView.setText(getString(R.string.LoginPasswordTextShort));\n"
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 12, 8, 12, 0));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, confirmTextView); // telegyou:m3e-login-password-header\n",
+    "LoginActivity password typography",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-email-header",
+    "            subtitleView.setText(getString(R.string.AddEmailSubtitle));\n"
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\n",
+    "            subtitleView.setText(getString(R.string.AddEmailSubtitle));\n"
+    "            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, subtitleView); // telegyou:m3e-login-email-header\n",
+    "LoginActivity email typography",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-email-code-header",
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 24, 8, 24, 0));\n",
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 24, 8, 24, 0));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, confirmTextView); // telegyou:m3e-login-email-code-header\n",
+    "LoginActivity email code typography",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-restore-code-header",
+    "            confirmTextView.setText(getString(R.string.RestoreEmailSentInfo));\n"
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 12, 8, 12, 0));\n",
+    "            confirmTextView.setText(getString(R.string.RestoreEmailSentInfo));\n"
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 12, 8, 12, 0));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, confirmTextView); // telegyou:m3e-login-restore-code-header\n",
+    "LoginActivity restore code typography",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-new-password-header",
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 8, 6, 8, 16));\n",
+    "            addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 8, 6, 8, 16));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleTextView, confirmTextView); // telegyou:m3e-login-new-password-header\n",
+    "LoginActivity new password typography",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-register-header",
+    "            addView(descriptionTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 8, 6, 8, 0));\n",
+    "            addView(descriptionTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 8, 6, 8, 0));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleTextView, descriptionTextView); // telegyou:m3e-login-register-header\n",
+    "LoginActivity registration typography",
+)
+patch_once(
+    "TwoStepVerificationActivity.java",
+    "telegyou:m3e-two-step-header",
+    "        linearLayout.addView(subtitleTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 42, 8, 42, 0));\n",
+    "        linearLayout.addView(subtitleTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 42, 8, 42, 0));\n"
+    "        org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleTextView, subtitleTextView); // telegyou:m3e-two-step-header\n",
+    "Two-step verification typography",
+)
+
+# 18) IntroActivity: keep the button shimmer on vsync only while the view is visible.
+patch_once(
+    "IntroActivity.java",
+    "telegyou:m3e-intro-animation",
+    "                cellFlickerDrawable.draw(canvas, AndroidUtilities.rectTmp, getMeasuredHeight() / 2f, null);\n"
+    "                invalidate();\n",
+    "                cellFlickerDrawable.draw(canvas, AndroidUtilities.rectTmp, getMeasuredHeight() / 2f, null);\n"
+    "                if (isShown()) postInvalidateOnAnimation(); // telegyou:m3e-intro-animation\n",
+    "IntroActivity lifecycle-aware shimmer",
+)
+
 PY
