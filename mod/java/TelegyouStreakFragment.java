@@ -84,7 +84,7 @@ public class TelegyouStreakFragment extends TelegyouPage {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
         TelegyouPlaneView plane = new TelegyouPlaneView(c);
-        plane.setStreakDays(entry.days);
+        plane.setStreakDays(entry.ended ? 0 : entry.days);
         plane.setState(TelegyouStreak.visualState(entry), true);
         hero.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(240), TelegyouUi.dp(180)));
 
