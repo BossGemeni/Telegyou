@@ -1084,6 +1084,7 @@ import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.TelegyouDesignSwitch;
+import org.telegram.messenger.TelegyouExpressive;
 import org.telegram.messenger.TelegyouTheme;
 import org.telegram.messenger.TelegyouTranslate;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -1137,8 +1138,8 @@ public abstract class TelegyouPage extends BaseFragment {
         // кнопка «назад» — стеклянный (или M3) кружок
         FrameLayout back = new FrameLayout(context);
         backBtn = back;
-        back.setBackground(TelegyouUi.glass(22));
-        TelegyouUi.Icon arrow = new TelegyouUi.Icon(context, TelegyouUi.BACK, Color.WHITE);
+        back.setBackground(TelegyouExpressive.design() ? TelegyouUi.round(TelegyouExpressive.surfaceContainerLow(Theme.isCurrentThemeDark()), 22) : TelegyouUi.glass(22));
+        TelegyouUi.Icon arrow = new TelegyouUi.Icon(context, TelegyouUi.BACK, TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE);
         backArrow = arrow;
         back.addView(arrow, new FrameLayout.LayoutParams(TelegyouUi.dp(22), TelegyouUi.dp(22), Gravity.CENTER));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(TelegyouUi.dp(44), TelegyouUi.dp(44), Gravity.TOP | Gravity.LEFT);
@@ -1167,16 +1168,16 @@ public abstract class TelegyouPage extends BaseFragment {
         builtLangVersion = TelegyouTranslate.version;
         builtDark = Theme.isCurrentThemeDark();
         if (backBtn != null) {
-            backBtn.setBackground(TelegyouUi.glass(22));
+            backBtn.setBackground(TelegyouExpressive.design() ? TelegyouUi.round(TelegyouExpressive.surfaceContainerLow(Theme.isCurrentThemeDark()), 22) : TelegyouUi.glass(22));
         }
         if (backArrow != null) {
-            backArrow.setTint(Color.WHITE);
+            backArrow.setTint(TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE);
         }
         list.removeAllViews();
         list.setPadding(0, TelegyouUi.dp(8), 0, TelegyouUi.dp(28));
         String title = pageTitle();
         if (title != null) {
-            TextView t = TelegyouUi.text(ctx, title, 34, Color.WHITE, true);
+            TextView t = TelegyouUi.text(ctx, title, 34, TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE, true);
             LinearLayout.LayoutParams p = TelegyouUi.matchWrap();
             p.leftMargin = TelegyouUi.dp(22);
             p.rightMargin = TelegyouUi.dp(22);
@@ -1259,15 +1260,15 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         LinearLayout t = new LinearLayout(c);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(18), TelegyouUi.dp(14), TelegyouUi.dp(18));
-        t.setBackground(TelegyouUi.glass(26));
+        t.setBackground(TelegyouExpressive.design() ? TelegyouUi.round(TelegyouExpressive.surfaceContainerLow(Theme.isCurrentThemeDark()), 26) : TelegyouUi.glass(26));
         t.addView(TelegyouUi.iconBox(c, icon, 46));
-        TextView tt = TelegyouUi.text(c, title, 18, Color.WHITE, true);
+        TextView tt = TelegyouUi.text(c, title, 18, TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE, true);
         tt.setMaxLines(2);
         tt.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tl = TelegyouUi.matchWrap();
         tl.topMargin = TelegyouUi.dp(26);
         t.addView(tt, tl);
-        TextView ts = TelegyouUi.text(c, sub, 13.5f, 0x99FFFFFF, false);
+        TextView ts = TelegyouUi.text(c, sub, 13.5f, TelegyouExpressive.design() ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0x99FFFFFF, false);
         ts.setMaxLines(3);
         ts.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams sl = TelegyouUi.matchWrap();
@@ -1313,10 +1314,10 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         plane = new TelegyouPlaneView(c);
         hero.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(260), TelegyouUi.dp(210)));
 
-        TextView name = TelegyouUi.text(c, "Telegyou", 38, Color.WHITE, true);
+        TextView name = TelegyouUi.text(c, "Telegyou", 38, TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE, true);
         hero.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView ver = TelegyouUi.text(c, TelegyouTheme.VERSION, 16, 0xA0FFFFFF, false);
+        TextView ver = TelegyouUi.text(c, TelegyouTheme.VERSION, 16, TelegyouExpressive.design() ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0xA0FFFFFF, false);
         ver.setPadding(TelegyouUi.dp(18), TelegyouUi.dp(8), TelegyouUi.dp(18), TelegyouUi.dp(8));
         ver.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1338,11 +1339,11 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setPadding(TelegyouUi.dp(16), TelegyouUi.dp(11), TelegyouUi.dp(20), TelegyouUi.dp(11));
-        pill.setBackground(TelegyouUi.glass(26));
+        pill.setBackground(TelegyouExpressive.design() ? TelegyouUi.round(TelegyouExpressive.surfaceContainerLow(Theme.isCurrentThemeDark()), 26) : TelegyouUi.glass(26));
         TelegyouUi.Icon fire = new TelegyouUi.Icon(c, TelegyouUi.FIRE, streak >= 2 ? 0xFFFFB454 : 0x80FFFFFF);
         pill.addView(fire, new LinearLayout.LayoutParams(TelegyouUi.dp(20), TelegyouUi.dp(20)));
         String pt = streak >= 2 ? "Стрик: " + TelegyouTheme.daysWord(streak) : "Зайди завтра, чтобы начать стрик";
-        TextView ptv = TelegyouUi.text(c, pt, 15, Color.WHITE, true);
+        TextView ptv = TelegyouUi.text(c, pt, 15, TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE, true);
         LinearLayout.LayoutParams ppl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ppl.leftMargin = TelegyouUi.dp(8);
         pill.addView(ptv, ppl);
@@ -1733,9 +1734,9 @@ public class TelegyouStatsFragment extends TelegyouPage {
         TelegyouPlaneView plane = new TelegyouPlaneView(c);
         hero.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(260), TelegyouUi.dp(200)));
         int s = TelegyouTheme.streak();
-        hero.addView(TelegyouUi.text(c, s > 0 ? TelegyouTheme.daysWord(s) : "Нет стрика", 34, Color.WHITE, true));
+        hero.addView(TelegyouUi.text(c, s > 0 ? TelegyouTheme.daysWord(s) : "Нет стрика", 34, TelegyouExpressive.design() ? TelegyouExpressive.onSurface(Theme.isCurrentThemeDark()) : Color.WHITE, true));
         TextView sub = TelegyouUi.text(c, s >= 2 ? "Самолётик летит, пока ты заходишь каждый день"
-                : "Заходи в Telegram каждый день, и самолётик полетит", 14.5f, 0x99FFFFFF, false);
+                : "Заходи в Telegram каждый день, и самолётик полетит", 14.5f, TelegyouExpressive.design() ? TelegyouExpressive.onSurfaceVariant(Theme.isCurrentThemeDark()) : 0x99FFFFFF, false);
         sub.setGravity(Gravity.CENTER);
         sub.setPadding(TelegyouUi.dp(30), TelegyouUi.dp(8), TelegyouUi.dp(30), 0);
         hero.addView(sub);
