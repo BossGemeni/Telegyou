@@ -23,7 +23,7 @@ public class TelegyouStreak {
     private static final String PREFS = "telegyou_streak";
     private static final int ACTIVATE_DAYS = 3;
     private static final int MAX_RECOVER = 3;
-    private static final long RECOVER_WINDOW = 8L * 3600 * 1000;
+    private static final long RECOVER_WINDOW = 5L * 3600 * 1000;
 
     /** Запись стрика для одного диалога. */
     public static class Entry {
@@ -42,6 +42,7 @@ public class TelegyouStreak {
         public long meDay = 0;
         public long themDay = 0;
         public boolean test = false;
+        public boolean ended = false;
     }
 
     /** Статистика чата. */
@@ -101,6 +102,15 @@ public class TelegyouStreak {
             e.meDay = o.optLong("me");
             e.themDay = o.optLong("them");
             e.test = o.optBoolean("test");
+            e.ended = o.optBoolean("ended", false);
+            if (e.brokenAt != 0 && System.currentTimeMillis() - e.brokenAt > RECOVER_WINDOW) {
+                e.brokenAt = 0;
+                e.days = 0;
+                e.ended = true;
+                e.test = false;
+                save(e);
+                clearBadges();
+            }
             return e;
         } catch (Throwable t) {
             return null;
@@ -125,6 +135,7 @@ public class TelegyouStreak {
             o.put("me", e.meDay);
             o.put("them", e.themDay);
             o.put("test", e.test);
+            o.put("ended", e.ended);
             prefs().edit().putString(key(e.dialogId), o.toString()).apply();
         } catch (Throwable ignored) {
         }
@@ -177,6 +188,7 @@ public class TelegyouStreak {
                 // восстановить уже нельзя: начинаем заново
                 e.brokenAt = 0;
                 e.days = 0;
+                e.ended = true;
                 e.test = false;
             }
             if (fromMe) {
@@ -189,6 +201,8 @@ public class TelegyouStreak {
                     e.days++;
                 } else {
                     e.days = 1;
+                    e.ended = false;
+                    e.brokenAt = 0;
                     e.startTime = now;
                     e.streakMsgs = 1;
                 }
@@ -212,6 +226,7 @@ public class TelegyouStreak {
         Entry e = get(dialogId);
         if (e == null || e.brokenAt != 0 || e.days < ACTIVATE_DAYS) return false;
         e.brokenAt = System.currentTimeMillis();
+        e.ended = false;
         save(e);
         clearBadges();
         notifyBroken(e);
@@ -233,6 +248,7 @@ public class TelegyouStreak {
         e.meDay = e.lastDay;
         e.themDay = e.lastDay;
         e.brokenAt = 0;
+        e.ended = false;
         e.startTime = now - (e.days - 1) * 86400000L;
         e.lastMsgTime = now;
         e.test = true;
@@ -293,7 +309,23 @@ public class TelegyouStreak {
 
     /** Активен ли стрик (>= порог). */
     public static boolean active(Entry e) {
-        return e != null && e.days >= ACTIVATE_DAYS && e.brokenAt == 0 && e.lastDay >= today() - 1;
+        return e != null && !e.ended && e.days >= ACTIVATE_DAYS && e.brokenAt == 0 && e.lastDay >= today() - 1;
+    }
+
+    /** Визуальное состояние самолётика для профиля, списка стриков и карточки стрика. */
+    public static String visualState(Entry e) {
+        if (e == null) return "good";
+        if (e.ended) return "ended";
+        if (e.brokenAt != 0) return "crashed";
+        if (active(e) && e.lastDay != today()) return "warning";
+        return "good";
+    }
+
+    /** Можно ли восстановить упавший стрик прямо сейчас. */
+    public static boolean canRecover(Entry e) {
+        return e != null && e.brokenAt != 0 && !e.ended
+                && System.currentTimeMillis() - e.brokenAt <= RECOVER_WINDOW
+                && recoverLeft(e) > 0;
     }
 
     /** Кэшированная проверка для пилл в списке чатов (онDraw): не парсит JSON каждый раз. */
@@ -333,6 +365,7 @@ public class TelegyouStreak {
             // целый день пропущен (вчера не засчитан) — обрыв; дни сохраняются для восстановления
             if (e.lastDay < day - 1) {
                 e.brokenAt = now;
+                e.ended = false;
                 save(e);
                 clearBadges();
                 notifyBroken(e);
@@ -353,6 +386,12 @@ public class TelegyouStreak {
             }
             long now = System.currentTimeMillis();
             if (now - e.brokenAt > RECOVER_WINDOW) {
+                e.brokenAt = 0;
+                e.days = 0;
+                e.ended = true;
+                e.test = false;
+                save(e);
+                clearBadges();
                 return false;
             }
             long m = month();
@@ -376,7 +415,8 @@ public class TelegyouStreak {
 
     /** Восстановлений осталось в этом месяце. */
     public static int recoverLeft(Entry e) {
-        if (e == null) {
+        if (e == null || e.brokenAt == 0 || e.ended
+                || System.currentTimeMillis() - e.brokenAt > RECOVER_WINDOW) {
             return 0;
         }
         try {
