@@ -185,6 +185,8 @@ class BuildRegressionTest(unittest.TestCase):
         self.assertIn("if (alreadyApplied) {\n                return;", visual)
         self.assertIn("wallpaperBackupPrefix()", visual)
         self.assertIn("restoreOriginalWallpaperColors()", visual)
+        self.assertIn("CHAT_WALLPAPER_KEYS = {", visual)
+        self.assertNotIn("key_chat_wallpaper_gradient_to3\n    };\n    };", visual)
 
     def test_read_receipt_range_does_not_assign_latest_timestamp_to_older_messages(self):
         source = read("mod/java/TelegyouReadTime.java")

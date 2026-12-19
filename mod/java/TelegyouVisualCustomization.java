@@ -31,7 +31,6 @@ public final class TelegyouVisualCustomization {
             org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to2,
             org.telegram.ui.ActionBar.Theme.key_chat_wallpaper_gradient_to3
     };
-    };
 
     private static final Paint GIFT_MARK_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 
