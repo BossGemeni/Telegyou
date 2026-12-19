@@ -63,10 +63,34 @@ jobs:
 
       - name: Install NDK and accept licenses
         run: |
-          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
-          NDK=$(grep -E "^\s*ndkVersion" TMessagesProj/build.gradle | head -1 | grep -oE "[0-9]+\.[0-9]+\.[0-9]+" || true)
-          yes | $SDKM --licenses > /dev/null || true
-          if [ -n "$NDK" ]; then $SDKM "ndk;$NDK"; fi
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          NDK_ROOT="$ANDROID_HOME/ndk"
+          ROOT_NDK=$(grep -E "^\\s*ndkVersion" TMessagesProj/build.gradle | head -1 | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+" || true)
+          NDK_VERSIONS=("$ROOT_NDK" "28.2.13676358")
+          yes | "$SDKM" --licenses > /dev/null || true
+          for version in "${NDK_VERSIONS[@]}"; do
+            [ -n "$version" ] || continue
+            properties="$NDK_ROOT/$version/source.properties"
+            if [ -f "$properties" ] && grep -q "Pkg.Revision = $version" "$properties"; then
+              echo "NDK $version already installed"
+              continue
+            fi
+            installed=0
+            for attempt in 1 2 3; do
+              echo "Installing NDK $version (attempt $attempt/3)"
+              rm -rf "$NDK_ROOT/$version" "$HOME/.android/cache"
+              "$SDKM" --install "ndk;$version" || true
+              if [ -f "$properties" ] && grep -q "Pkg.Revision = $version" "$properties"; then
+                installed=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$installed" -ne 1 ]; then
+              echo "::error::NDK $version could not be installed after 3 attempts"
+              exit 1
+            fi
+          done
 
       - name: Build APK
         run: |

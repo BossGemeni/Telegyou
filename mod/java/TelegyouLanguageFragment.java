@@ -137,7 +137,7 @@ public class TelegyouLanguageFragment extends TelegyouPage {
         col.addView(e);
         r.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (selected) {
-            r.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, TelegyouTheme.accent()), new LinearLayout.LayoutParams(TelegyouUi.dp(24), TelegyouUi.dp(24)));
+            r.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, TelegyouUi.accentColor()), new LinearLayout.LayoutParams(TelegyouUi.dp(24), TelegyouUi.dp(24)));
         }
         r.setOnClickListener(new View.OnClickListener() {
             @Override
