@@ -556,6 +556,9 @@ import org.telegram.messenger.TelegyouTheme;
 /** Общие стеклянные детали интерфейса мода Telegyou. */
 public class TelegyouUi {
 
+    private static final Typeface M3_REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
+    private static final Typeface M3_MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+
     public static final String BACK = "M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z";
     public static final String EYE = "M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z";
     public static final String TRASH = "M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z";
@@ -697,7 +700,7 @@ public class TelegyouUi {
         t.setTextColor(adaptColor(color));
         t.setIncludeFontPadding(false);
         t.setTypeface(org.telegram.messenger.TelegyouExpressive.design()
-                ? Typeface.create(bold ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL)
+                ? (bold ? M3_MEDIUM : M3_REGULAR)
                 : (bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT));
         t.setGravity(Gravity.START);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
