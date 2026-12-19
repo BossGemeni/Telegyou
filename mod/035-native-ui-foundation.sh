@@ -617,6 +617,19 @@ public class TelegyouUi {
         return g;
     }
 
+    /** Контрастное поле ввода с тонкой M3 outline-границей. */
+    public static GradientDrawable inputBackground(float radiusDp) {
+        if (!org.telegram.messenger.TelegyouExpressive.design()) {
+            return glass(radiusDp);
+        }
+        boolean dark = org.telegram.ui.ActionBar.Theme.isCurrentThemeDark();
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(org.telegram.messenger.TelegyouExpressive.surfaceContainer(dark));
+        g.setCornerRadius(dp(radiusDp));
+        g.setStroke(Math.max(1, dp(1)), org.telegram.messenger.TelegyouExpressive.outlineVariant(dark));
+        return g;
+    }
+
     public static GradientDrawable accentGrad(float radiusDp) {
         if (org.telegram.messenger.TelegyouExpressive.design()) {
             boolean d = org.telegram.ui.ActionBar.Theme.isCurrentThemeDark();
