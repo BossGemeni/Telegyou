@@ -1,7 +1,6 @@
 package org.telegram.ui;
 
 import android.content.Context;
-import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
@@ -38,8 +37,6 @@ public class TelegyouIconFx extends View {
 
     public TelegyouIconFx(Context c) {
         super(c);
-        glow.setMaskFilter(new BlurMaskFilter(TelegyouUi.dp(6), BlurMaskFilter.Blur.NORMAL));
-        setLayerType(LAYER_TYPE_SOFTWARE, null);
         seed();
     }
 
@@ -162,6 +159,34 @@ public class TelegyouIconFx extends View {
 
     // ---------- эффекты ----------
 
+    // GPU-friendly glow built from layered translucent primitives.
+    private void drawGlowCircle(Canvas c, float x, float y, float radius, int color, int alpha) {
+        glow.setStyle(Paint.Style.FILL);
+        glow.setColor(color);
+        glow.setAlpha((int) (alpha * 0.16f));
+        c.drawCircle(x, y, radius * 1.9f, glow);
+        glow.setAlpha((int) (alpha * 0.28f));
+        c.drawCircle(x, y, radius * 1.45f, glow);
+        glow.setAlpha((int) (alpha * 0.48f));
+        c.drawCircle(x, y, radius, glow);
+    }
+
+    private void drawGlowLine(Canvas c, float x1, float y1, float x2, float y2,
+                              int color, int alpha, float width) {
+        glow.setStyle(Paint.Style.STROKE);
+        glow.setStrokeCap(Paint.Cap.ROUND);
+        glow.setColor(color);
+        glow.setStrokeWidth(width * 2.1f);
+        glow.setAlpha((int) (alpha * 0.16f));
+        c.drawLine(x1, y1, x2, y2, glow);
+        glow.setStrokeWidth(width * 1.45f);
+        glow.setAlpha((int) (alpha * 0.30f));
+        c.drawLine(x1, y1, x2, y2, glow);
+        glow.setStrokeWidth(width);
+        glow.setAlpha((int) (alpha * 0.48f));
+        c.drawLine(x1, y1, x2, y2, glow);
+    }
+
     /** Веточка выезжает сбоку и покачивается; листья — овалы. */
     private void branch(Canvas c, float x, float y, int dir, float t, int a) {
         float grow = Math.min(1f, t / 1.2f);
@@ -225,10 +250,8 @@ public class TelegyouIconFx extends View {
         float pulse = 0.5f + 0.5f * (float) Math.sin(t * 1.1f);
         float sx = w * 0.82f;
         float sy = h * 0.20f;
-        glow.setStyle(Paint.Style.FILL);
-        glow.setColor(0xFFFFE99A);
-        glow.setAlpha((int) (a * (0.18f + pulse * 0.18f)));
-        c.drawCircle(sx, sy, dp(28 + pulse * 8), glow);
+        drawGlowCircle(c, sx, sy, dp(28 + pulse * 8), 0xFFFFE99A,
+                (int) (a * (0.18f + pulse * 0.18f)));
         p.setStyle(Paint.Style.FILL);
         p.setColor(0xFFFFE7A1);
         p.setAlpha((int) (a * 0.88f));
@@ -363,9 +386,7 @@ public class TelegyouIconFx extends View {
             float[] q = pts[i];
             float y = h - ((q[1] + t * 0.05f * q[2]) % 1f) * (h + dp(20));
             float x = q[0] * w + (float) Math.sin(t * 0.7f + q[3]) * dp(18);
-            glow.setColor(0xFFFFFFFF);
-            glow.setAlpha((int) (a * 0.55f));
-            c.drawCircle(x, y, dp(4 + q[2] * 6), glow);
+            drawGlowCircle(c, x, y, dp(4 + q[2] * 6), 0xFFFFFFFF, (int) (a * 0.55f));
         }
     }
 
@@ -400,11 +421,7 @@ public class TelegyouIconFx extends View {
             float y = q[1] * h;
             float x = pos * (w + dp(120)) - dp(60);
             int col = NEON_COLORS[i % NEON_COLORS.length];
-            glow.setStyle(Paint.Style.STROKE);
-            glow.setStrokeWidth(dp(6));
-            glow.setColor(col);
-            glow.setAlpha((int) (a * 0.7f));
-            c.drawLine(x, y, x + dp(70), y - dp(28), glow);
+            drawGlowLine(c, x, y, x + dp(70), y - dp(28), col, (int) (a * 0.7f), dp(6));
             p.setStrokeWidth(dp(2));
             p.setColor(0xFFFFFFFF);
             p.setAlpha(a);
