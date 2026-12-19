@@ -8,6 +8,7 @@ from _ascii import install, to_ascii
 
 B = "TMessagesProj/src/main/java/org/telegram/"
 install("TelegyouWhatsNew.java", B + "ui/Components/")
+install("TelegyouSettingsFragment.java", B + "ui/")
 
 def patch(path, anchor, replacement, marker, label):
     source = open(path, encoding="utf-8").read()
