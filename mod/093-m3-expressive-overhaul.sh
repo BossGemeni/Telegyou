@@ -381,4 +381,60 @@ patch_once(
     "IntroActivity lifecycle-aware shimmer",
 )
 
+
+
+# 19) LoginActivity: M3 surfaces for new-password and registration fields.
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-new-password-field",
+    "                OutlineTextContainerView outlineField = new OutlineTextContainerView(context);\n"
+    "                outlineFields[a] = outlineField;\n",
+    "                OutlineTextContainerView outlineField = new OutlineTextContainerView(context);\n"
+    "                outlineFields[a] = outlineField;\n"
+    "                org.telegram.messenger.TelegyouExpressive.styleLoginContainer(outlineField); // telegyou:m3e-login-new-password-field\n",
+    "LoginActivity new password fields",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-first-name-field",
+    "            firstNameOutlineView = new OutlineTextContainerView(context);\n",
+    "            firstNameOutlineView = new OutlineTextContainerView(context);\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(firstNameOutlineView); // telegyou:m3e-login-first-name-field\n",
+    "LoginActivity first name field",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-last-name-field",
+    "            lastNameOutlineView = new OutlineTextContainerView(context);\n",
+    "            lastNameOutlineView = new OutlineTextContainerView(context);\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginContainer(lastNameOutlineView); // telegyou:m3e-login-last-name-field\n",
+    "LoginActivity last name field",
+)
+patch_once(
+    "LoginActivity.java",
+    "telegyou:m3e-login-reset-header",
+    "            innerLinearLayout.addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 12, 8, 12, 0));\n",
+    "            innerLinearLayout.addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 12, 8, 12, 0));\n"
+    "            org.telegram.messenger.TelegyouExpressive.styleLoginHeader(titleView, confirmTextView); // telegyou:m3e-login-reset-header\n",
+    "LoginActivity reset account typography",
+)
+
+# 20) PasscodeView: expressive digit and dot styling while preserving the native morph state machine.
+patch_once(
+    "Components/PasscodeView.java",
+    "telegyou:m3e-passcode-digits",
+    "                characterTextViews.add(textView);\n",
+    "                characterTextViews.add(textView);\n"
+    "                org.telegram.messenger.TelegyouExpressive.stylePasscodeCharacter(textView, false); // telegyou:m3e-passcode-digits\n",
+    "PasscodeView digit typography",
+)
+patch_once(
+    "Components/PasscodeView.java",
+    "telegyou:m3e-passcode-dots",
+    "                dotTextViews.add(textView);\n",
+    "                dotTextViews.add(textView);\n"
+    "                org.telegram.messenger.TelegyouExpressive.stylePasscodeCharacter(textView, true); // telegyou:m3e-passcode-dots\n",
+    "PasscodeView dot typography",
+)
+
 PY
