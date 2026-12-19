@@ -149,8 +149,8 @@ total = 0
 # Telegyou-owned Java sources live in these packages; skip the much larger
 # upstream Telegram source tree during every mod build.
 for package in ("messenger", "ui"):
-    for dp, dn, fn in os.walk(os.path.join(ROOT, package)):
-        for f in fn:
+    dp = os.path.join(ROOT, package)
+    for f in os.listdir(dp):
             if not f.endswith(".java") or not INC(f):
                 continue
             p = os.path.join(dp, f)
