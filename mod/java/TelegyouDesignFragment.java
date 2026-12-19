@@ -30,7 +30,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         return TelegyouDesignSwitch.expressive() ? "Material 3 Expressive" : "Glassmorphism";
     }
 
-    private void styleSurface(View view) {
+    private static void styleSurface(View view) {
         if (view == null || !TelegyouExpressive.design()) return;
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(TelegyouExpressive.surfaceContainerLow(Theme.isCurrentThemeDark()));
