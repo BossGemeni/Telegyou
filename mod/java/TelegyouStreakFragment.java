@@ -89,10 +89,12 @@ public class TelegyouStreakFragment extends TelegyouPage {
     }
 
     private View button(Context c, String label, int bgColor, final Runnable click) {
-        TextView t = TelegyouUi.text(c, label, 17, Color.WHITE, true);
+        int buttonText = m3() ? org.telegram.messenger.TelegyouExpressive.onM3Accent(org.telegram.ui.ActionBar.Theme.isCurrentThemeDark()) : Color.WHITE;
+        TextView t = TelegyouUi.text(c, label, 17, buttonText, true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(TelegyouUi.dp(20), TelegyouUi.dp(16), TelegyouUi.dp(20), TelegyouUi.dp(16));
-        t.setBackground(TelegyouUi.round(bgColor, 16));
+        t.setBackground(TelegyouUi.round(bgColor, m3() ? 20 : 16));
+        if (m3()) t.setElevation(0f);
         TelegyouUi.press(t);
         t.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -138,14 +140,14 @@ public class TelegyouStreakFragment extends TelegyouPage {
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("до конца: ") + TelegyouStreak.formatDuration(left), 15, secondaryTextColor(), false));
         } else if (broken) {
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("Самолёт упал"), 30, 0xFFED8490, true));
-            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Держано: ") + TelegyouTheme.daysWord(entry.days), 15, 0x99FFFFFF, false));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Держано: ") + TelegyouTheme.daysWord(entry.days), 15, secondaryTextColor(), false));
             long restoreLeft = Math.max(0L, 5L * 3600000L - (System.currentTimeMillis() - entry.brokenAt));
-            hero.addView(TelegyouUi.text(c, TelegyouLang.t("На восстановление: ") + TelegyouStreak.formatDuration(restoreLeft), 14, 0x99FFFFFF, false));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("На восстановление: ") + TelegyouStreak.formatDuration(restoreLeft), 14, secondaryTextColor(), false));
         } else if (entry.ended) {
-            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Стрик завершён"), 30, 0x80FFFFFF, true));
-            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Лучший результат: ") + TelegyouTheme.daysWord((int) entry.bestDays), 15, 0x99FFFFFF, false));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Стрик завершён"), 30, primaryTextColor(), true));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Лучший результат: ") + TelegyouTheme.daysWord((int) entry.bestDays), 15, secondaryTextColor(), false));
         } else {
-            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Начинаем"), 30, Color.WHITE, true));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Начинаем"), 30, primaryTextColor(), true));
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("самолёт поднимется после 3 дней общего общения"), 15, secondaryTextColor(), false));
         }
         list.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
