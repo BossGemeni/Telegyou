@@ -1,5 +1,5 @@
 #!/bin/bash
-# Telegyou mod 3.9.0 — finish the streak screens, lifecycle and M3 plane UI.
+# Telegyou 4.0.0 — finish the streak screens, lifecycle and M3 plane UI.
 set -e
 
 python3 - <<'PY'
