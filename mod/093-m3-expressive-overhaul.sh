@@ -412,6 +412,35 @@ patch_once(
 
 # 21) ChatAttachAlert: unify the media picker with the same expressive sheet surface.
 # The picker keeps its own layout, selection, camera and gesture behavior.
+# 22) ProfileActivity: expressive name hierarchy and a tonal status chip.
+# The avatar/story transition, profile actions and scrolling geometry stay untouched.
+patch_once(
+    "ProfileActivity.java",
+    "telegyou:m3e-profile-name",
+    "        nameTextView.setTypeface(AndroidUtilities.bold());\\n",
+    "        nameTextView.setTypeface(AndroidUtilities.bold());\\n"
+    "        if (org.telegram.messenger.TelegyouExpressive.design()) {\\n"
+    "            nameTextView.setTextSizePx(dp(20));\\n"
+    "            nameTextView.setTypeface(android.graphics.Typeface.create(\\"sans-serif-medium\\", android.graphics.Typeface.NORMAL));\\n"
+    "        } // telegyou:m3e-profile-name\\n",
+    "ProfileActivity expressive name hierarchy",
+)
+patch_once(
+    "ProfileActivity.java",
+    "telegyou:m3e-profile-status",
+    "        onlineTextView.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(2), AndroidUtilities.dp(4), AndroidUtilities.dp(2));\\n",
+    "        onlineTextView.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(2), AndroidUtilities.dp(4), AndroidUtilities.dp(2));\\n"
+    "        if (org.telegram.messenger.TelegyouExpressive.design()) {\\n"
+    "            onlineTextView.setTextSizePx(dp(14));\\n"
+    "            android.graphics.drawable.GradientDrawable statusBg = new android.graphics.drawable.GradientDrawable();\\n"
+    "            statusBg.setColor(org.telegram.messenger.TelegyouExpressive.surfaceContainerHigh());\\n"
+    "            statusBg.setCornerRadius(dp(14));\\n"
+    "            onlineTextView.setBackground(statusBg);\\n"
+    "            onlineTextView.setPadding(dp(9), dp(4), dp(9), dp(4));\\n"
+    "        } // telegyou:m3e-profile-status\\n",
+    "ProfileActivity tonal status chip",
+)
+
 patch_once(
     "Components/ChatAttachAlert.java",
     "telegyou:m3e-attach-sheet",
