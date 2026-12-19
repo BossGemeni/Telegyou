@@ -89,7 +89,7 @@ public final class TelegyouWhatsNew {
         section.addView(divider, dl);
 
         addFeature(context, section, "✦", "Главный экран в M3 Expressive",
-                "Новая главная, быстрые переходы и обновлённая навигация.", accent);
+                "Полностью переработан главный экран настроек: M3 Expressive, быстрые переходы и обновлённая навигация.", accent);
         addFeature(context, section, "➤", "Полностью обновлённые стрики",
                 "Самолётик с состояниями, анимацией и статичным значком в чате.", accent);
         addFeature(context, section, "↻", "Восстановление серии",
