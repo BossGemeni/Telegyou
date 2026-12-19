@@ -26,7 +26,7 @@ public final class TelegyouPlaneView extends View {
     private String state = GOOD;
     private int days;
     private float phase;
-    private boolean animated = true;
+    private boolean animated = false;
 
     public TelegyouPlaneView(Context context) {
         super(context);
@@ -65,7 +65,13 @@ public final class TelegyouPlaneView extends View {
 
     /** Compatibility for existing callers. */
     public void setFlying(boolean value) {
-        setState(value ? GOOD : CRASHED, true);
+        setState(value ? GOOD : CRASHED, false);
+    }
+
+    /** Compatibility with older mod screens; refresh never enables animation by itself. */
+    public void refresh() {
+        updateAnimator();
+        invalidate();
     }
 
     private void updateAnimator() {
