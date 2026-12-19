@@ -81,7 +81,7 @@ public class TelegyouStreakFragment extends TelegyouPage {
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
         TelegyouPlaneView plane = new TelegyouPlaneView(c);
         plane.setStreakDays(entry.days);
-        plane.setFlying(active && !broken);
+        plane.setState(TelegyouStreak.visualState(entry), true);
         hero.addView(plane, new LinearLayout.LayoutParams(TelegyouUi.dp(240), TelegyouUi.dp(180)));
 
         if (active && !broken) {
@@ -90,8 +90,13 @@ public class TelegyouStreakFragment extends TelegyouPage {
             if (left < 0) left = 0;
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("до конца: ") + TelegyouStreak.formatDuration(left), 15, 0x99FFFFFF, false));
         } else if (broken) {
-            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Стрик разорван"), 30, 0xFFFF6B6B, true));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Самолёт упал"), 30, 0xFFED8490, true));
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("Держано: ") + TelegyouTheme.daysWord(entry.days), 15, 0x99FFFFFF, false));
+            long restoreLeft = Math.max(0L, 5L * 3600000L - (System.currentTimeMillis() - entry.brokenAt));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("На восстановление: ") + TelegyouStreak.formatDuration(restoreLeft), 14, 0x99FFFFFF, false));
+        } else if (entry.ended) {
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Стрик завершён"), 30, 0x80FFFFFF, true));
+            hero.addView(TelegyouUi.text(c, TelegyouLang.t("Лучший результат: ") + TelegyouTheme.daysWord((int) entry.bestDays), 15, 0x99FFFFFF, false));
         } else {
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("Начинаем"), 30, Color.WHITE, true));
             hero.addView(TelegyouUi.text(c, TelegyouLang.t("самолёт поднимется после 3 дней общего общения"), 15, 0x99FFFFFF, false));
@@ -112,7 +117,7 @@ public class TelegyouStreakFragment extends TelegyouPage {
                             }
                         }));
                 list.addView(card);
-                list.addView(TelegyouUi.note(c, TelegyouLang.t("Восстановить можно, если стрик разорвался не более чем 8 часов назад. Восстановлений — 3 в месяц.")));
+                list.addView(TelegyouUi.note(c, TelegyouLang.t("Восстановить можно в течение 5 часов после падения. Восстановлений — 3 в месяц.")));
             } else {
                 list.addView(TelegyouUi.note(c, TelegyouLang.t("Восстановления за месяц исчерпаны. Начните новое общение, чтобы самолёт снова поднялся.")));
             }
@@ -142,7 +147,7 @@ public class TelegyouStreakFragment extends TelegyouPage {
     private void confirmBreak(Context c, final LinearLayout list) {
         AlertDialog.Builder b = new AlertDialog.Builder(c);
         b.setTitle(TelegyouLang.t("Разорвать стрик?"));
-        b.setMessage(TelegyouLang.t("Самолёт упадёт. Вы потеряете текущие дни, но статистика чата останется. Восстановить можно в течение 8 часов (3 раза в месяц)."));
+        b.setMessage(TelegyouLang.t("Самолёт упадёт. Вы потеряете текущие дни, но статистика чата останется. Восстановить можно в течение 5 часов (3 раза в месяц)."));
         b.setPositiveButton(TelegyouLang.t("Разорвать"), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
