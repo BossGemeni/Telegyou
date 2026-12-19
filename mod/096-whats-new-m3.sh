@@ -1,5 +1,5 @@
 #!/bin/bash
-# Telegyou 3.9.0 — shared M3 Expressive release notes in update prompts and mod settings.
+# Telegyou 4.0.0 — shared M3 Expressive release notes in update prompts and mod settings.
 set -e
 python3 - <<'PY'
 import sys
@@ -40,7 +40,7 @@ patch(hockey, anchor,
 settings = B + "ui/TelegyouSettingsFragment.java"
 anchor = '        list.addView(developer, TelegyouUi.matchWrap());\n'
 addition = anchor + '''
-        View whatsNew = tile(c, TelegyouUi.STAR, "Что нового", "Возможности Telegyou 3.9.0", new TelegyouUi.OnClick() {
+        View whatsNew = tile(c, TelegyouUi.STAR, "Что нового", "Возможности Telegyou 4.0.0", new TelegyouUi.OnClick() {
             @Override
             public void run() {
                 org.telegram.ui.Components.TelegyouWhatsNew.show(getParentActivity());
@@ -50,4 +50,4 @@ addition = anchor + '''
 '''
 patch(settings, anchor, addition, 'TelegyouWhatsNew.show(getParentActivity())', "mod settings entry")
 PY
-echo "Telegyou 3.9.0 whats-new UI installed"
+echo "Telegyou 4.0.0 whats-new UI installed"
