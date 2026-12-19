@@ -79,7 +79,7 @@ public class TelegyouDesignFragment extends TelegyouPage {
         tl.leftMargin = TelegyouUi.dp(14);
         row.addView(TelegyouUi.textRaw(c, title, 18, primaryText, true), tl);
         if (on) {
-            row.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, onAccent),
+            row.addView(new TelegyouUi.Icon(c, TelegyouUi.CHECK, onAccent, false),
                     new LinearLayout.LayoutParams(TelegyouUi.dp(24), TelegyouUi.dp(24)));
         }
         box.addView(row);
