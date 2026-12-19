@@ -23,3 +23,6 @@ mod/__pycache__/
 *.jks
 *.p12
 keystore.properties
+
+# Local generated API credentials
+API_KEYS
