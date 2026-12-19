@@ -196,11 +196,11 @@ public class TelegyouIconFragment extends TelegyouPage {
             }
         });
         heroIn.addView(bigIcon, new LinearLayout.LayoutParams(TelegyouUi.dp(136), TelegyouUi.dp(136)));
-        bigName = TelegyouUi.text(c, "", 26, Color.WHITE, true);
+        bigName = TelegyouUi.textRaw(c, "", 26, Color.WHITE, true);
         bigName.setPadding(0, TelegyouUi.dp(18), 0, 0);
         bigName.setShadowLayer(TelegyouUi.dp(6), 0, TelegyouUi.dp(1), 0x66000000);
         heroIn.addView(bigName);
-        bigState = TelegyouUi.text(c, "", 14, 0xE6FFFFFF, true);
+        bigState = TelegyouUi.textRaw(c, "", 14, 0xE6FFFFFF, true);
         bigState.setPadding(TelegyouUi.dp(12), TelegyouUi.dp(4), TelegyouUi.dp(12), TelegyouUi.dp(5));
         bigState.setBackground(TelegyouUi.round(0x33000000, 50));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -243,7 +243,7 @@ public class TelegyouIconFragment extends TelegyouPage {
         }
         list.addView(grid, TelegyouUi.matchWrap());
 
-        save = TelegyouUi.text(c, TelegyouLang.t("Сохранить"), 17, TelegyouUi.onAccentColor(), true);
+        save = TelegyouUi.textRaw(c, TelegyouLang.t("Сохранить"), 17, TelegyouUi.onAccentColor(), true);
         save.setGravity(Gravity.CENTER);
         save.setMinHeight(TelegyouUi.dp(56));
         save.setBackground(TelegyouUi.accentGrad(28));
