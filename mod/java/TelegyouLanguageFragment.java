@@ -73,12 +73,12 @@ public class TelegyouLanguageFragment extends TelegyouPage {
         EditText search = new EditText(c);
         search.setSingleLine(true);
         search.setTextSize(16);
-        search.setTextColor(Color.WHITE);
-        search.setHintTextColor(0x77FFFFFF);
+        search.setTextColor(TelegyouUi.adaptColor(Color.WHITE));
+        search.setHintTextColor(TelegyouUi.adaptColor(0x77FFFFFF));
         search.setHint(TelegyouLang.t("Найти язык"));
         search.setText(query);
         search.setPadding(TelegyouUi.dp(20), TelegyouUi.dp(15), TelegyouUi.dp(20), TelegyouUi.dp(15));
-        search.setBackground(TelegyouUi.glass(24));
+        search.setBackground(TelegyouUi.inputBackground(24));
         search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int d) {
