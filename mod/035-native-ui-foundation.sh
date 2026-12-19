@@ -2022,7 +2022,7 @@ public class TelegyouLookFragment extends TelegyouPage {
                 p -> { float v = 0.25f + p * 2.25f / 100f; TelegyouSnow.setSnowSpeed(v); return String.format(java.util.Locale.getDefault(), "%.1f×", v); }));
         snowCard.addView(TelegyouUi.divider(c));
         String snowFpsLabel = TelegyouSnow.snowFpsSetting() + " FPS"
-                + (TelegyouMemorySaver.isEnabled() ? " · экономия ограничивает до 24 FPS" : "");
+                + (org.telegram.messenger.TelegyouMemorySaver.isEnabled() ? " · экономия ограничивает до 24 FPS" : "");
         snowCard.addView(TelegyouUi.arrowRow(c, TelegyouLang.t("Частота кадров снега"), snowFpsLabel, () -> {
             final int[] rates = {24, 30, 60, 90, 120};
             String[] labels = {"24 FPS", "30 FPS", "60 FPS", "90 FPS", "120 FPS"};

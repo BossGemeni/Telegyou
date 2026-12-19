@@ -14,6 +14,7 @@ class SnowFpsSettingsTest(unittest.TestCase):
         self.assertIn("Math.min(24, value)", snow)
         self.assertIn("TelegyouSnow.snowFpsSetting() + \" FPS\"", ui)
         self.assertIn("экономия ограничивает до 24 FPS", ui)
+        self.assertIn("org.telegram.messenger.TelegyouMemorySaver.isEnabled()", ui)
         self.assertIn("TelegyouSnow.setSnowFps(rates[which]);", ui)
         self.assertIn("apply(); // refresh the displayed selection", ui)
 
