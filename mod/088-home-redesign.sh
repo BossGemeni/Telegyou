@@ -261,7 +261,7 @@ if "Telegyou home refresh — M3 Expressive" not in html:
 
 home = r"""
   if (state.tab === 0) {
-    const modVersion = '3.9.0';
+    const modVersion = '4.0.0';
     const appVersion = esc(state.appVersion || '—');
     screen.innerHTML = `
       <div class="top-row">
