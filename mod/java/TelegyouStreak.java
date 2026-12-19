@@ -298,7 +298,7 @@ public class TelegyouStreak {
     public static CharSequence decorateName(long dialogId, CharSequence name) {
         if (name == null) return null;
         Entry e = get(dialogId);
-        if (e == null || (e.days <= 0 && e.bestDays <= 0)) return name;
+        if (e == null || (e.days < ACTIVATE_DAYS && e.bestDays < ACTIVATE_DAYS)) return name;
         String state = visualState(e);
         int shownDays = e.ended ? 0 : e.days;
         int color;
