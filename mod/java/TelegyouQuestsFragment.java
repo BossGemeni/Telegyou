@@ -2,7 +2,8 @@ package org.telegram.ui;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +23,33 @@ import java.util.List;
 public class TelegyouQuestsFragment extends TelegyouPage {
 
     private boolean refreshedOnOpen;
+
+    private static class QuestProgress extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float fraction;
+        private final int trackColor, fillColor;
+
+        QuestProgress(Context context, float fraction, int trackColor, int fillColor) {
+            super(context);
+            this.fraction = Math.max(0f, Math.min(1f, fraction));
+            this.trackColor = trackColor;
+            this.fillColor = fillColor;
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float radius = getHeight() / 2f;
+            paint.setColor(trackColor);
+            canvas.drawRoundRect(0, 0, getWidth(), getHeight(), radius, radius, paint);
+            if (fraction > 0f) {
+                float width = Math.min(getWidth(), Math.max(getHeight(), getWidth() * fraction));
+                paint.setColor(fillColor);
+                float left = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? getWidth() - width : 0;
+                canvas.drawRoundRect(left, 0, left + width, getHeight(), radius, radius, paint);
+            }
+        }
+    }
 
     @Override
     protected String pageTitle() {
@@ -219,21 +247,9 @@ public class TelegyouQuestsFragment extends TelegyouPage {
                         13, 0x99FFFFFF, false);
                 add(row, d, 4);
 
-                // Прогресс-бар в стиле M3
-                android.widget.FrameLayout track = new android.widget.FrameLayout(c);
-                GradientDrawable trBg = new GradientDrawable();
-                trBg.setColor(progressTrack);
-                trBg.setCornerRadius(TelegyouUi.dp(4));
-                track.setBackground(trBg);
-                View fill = new View(c);
-                GradientDrawable flBg = new GradientDrawable();
-                flBg.setColor(accent);
-                flBg.setCornerRadius(TelegyouUi.dp(4));
-                fill.setBackground(flBg);
                 float frac = q.target > 0 ? Math.min(1f, (float) cur / q.target) : 0f;
-                int w = Math.max(frac > 0 ? TelegyouUi.dp(8) : 0, Math.round(TelegyouUi.dp(240) * frac));
-                track.addView(fill, new android.widget.FrameLayout.LayoutParams(w, TelegyouUi.dp(6)));
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(TelegyouUi.dp(240), TelegyouUi.dp(6));
+                View track = new QuestProgress(c, frac, progressTrack, accent);
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, TelegyouUi.dp(6));
                 tp.topMargin = TelegyouUi.dp(8);
                 row.addView(track, tp);
 

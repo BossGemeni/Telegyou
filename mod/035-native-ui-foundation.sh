@@ -681,11 +681,19 @@ public class TelegyouUi {
         return g;
     }
 
-    /** Лёгкое нажатие: карточка чуть сжимается и пружинит обратно. */
+    private static final OvershootInterpolator PRESS_SPRING = new OvershootInterpolator(1.4f);
+
+    /** Лёгкое нажатие с учётом системной настройки анимаций. */
     public static void press(View v) {
         v.setOnTouchListener(new View.OnTouchListener() {
             @Override
             public boolean onTouch(View x, MotionEvent e) {
+                if (android.os.Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()) {
+                    x.animate().cancel();
+                    x.setScaleX(1f);
+                    x.setScaleY(1f);
+                    return false;
+                }
                 int a = e.getActionMasked();
                 if (a == MotionEvent.ACTION_DOWN) {
                     x.animate().cancel();
@@ -693,7 +701,7 @@ public class TelegyouUi {
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
                     x.animate().cancel();
                     x.animate().scaleX(1f).scaleY(1f).setDuration(260)
-                            .setInterpolator(new OvershootInterpolator(2.2f)).start();
+                            .setInterpolator(PRESS_SPRING).start();
                 }
                 return false;
             }

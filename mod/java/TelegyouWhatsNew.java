@@ -17,6 +17,8 @@ import org.telegram.ui.ActionBar.Theme;
 public final class TelegyouWhatsNew {
     private TelegyouWhatsNew() {}
 
+    private static final android.graphics.Typeface MEDIUM = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL);
+
     private static boolean m3() {
         return org.telegram.messenger.TelegyouExpressive.design();
     }
@@ -54,7 +56,7 @@ public final class TelegyouWhatsNew {
         view.setText(value);
         view.setTextSize(size);
         view.setTextColor(color);
-        if (bold) view.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        if (bold) view.setTypeface(MEDIUM);
         return view;
     }
 
@@ -109,7 +111,7 @@ public final class TelegyouWhatsNew {
         TextView title = text(context, "Что нового в Telegyou", 22, primaryText(), true);
         title.setPadding(0, dp(5), 0, dp(5));
         header.addView(title);
-        header.addView(text(context, "Большое обновление интерфейса и системы стриков.", 13, secondaryText(), false));
+        header.addView(text(context, "Новый визуальный язык, обновлённые экраны и более плавная работа.", 13, secondaryText(), false));
         section.addView(header);
 
         View divider = new View(context);
@@ -120,15 +122,25 @@ public final class TelegyouWhatsNew {
         section.addView(divider, dl);
 
         addFeature(context, section, "✦", "Главный экран в M3 Expressive",
-                "Полностью переработан главный экран настроек: M3 Expressive, быстрые переходы и обновлённая навигация.", accent);
+                "Полностью переработан главный экран настроек: выразительные карточки, быстрые переходы и обновлённая подача разделов.", accent);
+        addFeature(context, section, "◈", "Обновлённые экраны Telegram",
+                "Новый визуальный стиль для входа, профилей, списка чатов, переписок, диалогов, меню вложений, архивов и настроек.", accent);
+        addFeature(context, section, "◐", "Светлая и тёмная темы",
+                "Поверхности, контраст текста, поля ввода и выделения адаптируются к активной теме.", accent);
         addFeature(context, section, "➤", "Полностью обновлённые стрики",
-                "Самолётик с состояниями, анимацией и статичным значком в чате.", accent);
+                "Самолётик с состояниями и анимацией, аккуратный значок в чате и обновлённое оформление серии.", accent);
         addFeature(context, section, "↻", "Восстановление серии",
                 "5 часов на восстановление после пропуска. Лимит — 3 раза в месяц.", accent);
         addFeature(context, section, "▥", "Статистика общения",
-                "Показатели за сегодня, 7 дней, месяц и всё время; быстрый ответ и график за 14 дней.", accent);
-        addFeature(context, section, "✓", "Исправления",
-                "Уточнён подсчёт сообщений первого дня и обновление состояния серии.", accent);
+                "Показатели за сегодня, 7 дней, месяц и всё время; быстрый ответ и график активности за 14 дней.", accent);
+        addFeature(context, section, "♥", "Плавные анимации",
+                "Анимации привязаны к жизненному циклу экранов, используют кешированные ресурсы и не крутятся без необходимости.", accent);
+        addFeature(context, section, "✧", "Обновлённые уведомления",
+                "Уведомления мода и сообщения о выполнении заданий получили согласованное оформление M3.", accent);
+        addFeature(context, section, "⌕", "Поиск настроек",
+                "В разделе «Все настройки» можно найти нужный экран по названию или ключевым словам.", accent);
+        addFeature(context, section, "✓", "Исправления и стабильность",
+                "Уточнён подсчёт дней серии, обновление её состояния и обработка ошибок при применении модификаций.", accent);
         return section;
     }
 

@@ -91,8 +91,8 @@ if h.count(a_state) != 1:
     raise SystemExit("webfeatures: state не найден")
 h = h.replace(a_state, n_state, 1)
 
-a_sync = "    state.archiveItems = s.archive;\n"
-n_sync = """    state.archiveItems = s.archive;
+a_sync = "    state.archive_notify = Boolean(s.archive_notify);\n"
+n_sync = """    state.archive_notify = Boolean(s.archive_notify);
     state.isOwner = Boolean(s.isOwner);
     if (s.designStatus) state.designStatus = s.designStatus;
     if (s.petName) state.petName = s.petName;

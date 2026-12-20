@@ -80,11 +80,11 @@ python3 - <<'PY'
 p = "TMessagesProj/src/main/java/org/telegram/ui/TelegyouWebFragment.java"
 s = open(p, encoding="utf-8").read()
 
-OLD = '''} else if ("more".equals(page)) {
+OLD = '''if ("more".equals(page)) {
                     presentFragment(new TelegyouSettingsFragment());
                 } else if ("archive".equals(page)) {'''
 
-NEW = '''} else if ("security".equals(page)) {
+NEW = '''if ("security".equals(page)) {
                     presentFragment(new TelegyouSecurityFragment());
                 } else if ("appearance".equals(page)) {
                     presentFragment(new TelegyouLookFragment());

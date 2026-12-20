@@ -3,14 +3,19 @@ package org.telegram.ui;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.GhostMode;
 import org.telegram.messenger.TelegyouDesignSwitch;
+import org.telegram.messenger.TelegyouLang;
 import org.telegram.messenger.TelegyouTheme;
 import org.telegram.messenger.browser.Browser;
 
@@ -19,6 +24,20 @@ public class TelegyouSettingsFragment extends TelegyouPage {
 
     private static final String CHANNEL = "https://t.me/telegyoumod";
     private static final String[] GHOST_KEYS = {"no_online", "no_typing", "no_stories", "no_read"};
+    private static final String[][] SEARCH_ITEMS = {
+            {"Защита", "Призрак онлайн прочитано истории ghost privacy"},
+            {"Архив", "Удалённые изменения сообщения история archive edits"},
+            {"Внешний вид", "Тема цвет дизайн стиль оформление appearance theme"},
+            {"Баннер", "Профиль фон картинка banner profile"},
+            {"Языки", "Перевод язык language translation"},
+            {"Кто печатает", "Набор текста typing"},
+            {"Расшифровка", "Голос текст аудио voice transcription"},
+            {"Плагины", "exteraGram plugins"},
+            {"Питомец", "Кот животное pet"},
+            {"Статистика", "Стрик дни streak statistics"},
+            {"Вид удалённых", "Прозрачность метка deleted style"},
+            {"Что нового", "Версия обновление release changelog"}
+    };
 
     @Override
     protected String pageTitle() {
@@ -76,6 +95,18 @@ public class TelegyouSettingsFragment extends TelegyouPage {
 
     private LinearLayout row2(Context c, View a, View b) {
         LinearLayout r = new LinearLayout(c);
+        if (c.getResources().getConfiguration().screenWidthDp < 360
+                || c.getResources().getConfiguration().fontScale >= 1.3f) {
+            r.setOrientation(LinearLayout.VERTICAL);
+            r.addView(a, TelegyouUi.matchWrap());
+            LinearLayout.LayoutParams bp = TelegyouUi.matchWrap();
+            bp.topMargin = TelegyouUi.dp(12);
+            r.addView(b, bp);
+            LinearLayout.LayoutParams rp = TelegyouUi.matchWrap();
+            rp.setMargins(TelegyouUi.dp(16), TelegyouUi.dp(12), TelegyouUi.dp(16), 0);
+            r.setLayoutParams(rp);
+            return r;
+        }
         r.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         ap.rightMargin = TelegyouUi.dp(6);
@@ -91,9 +122,94 @@ public class TelegyouSettingsFragment extends TelegyouPage {
         return r;
     }
 
+    private void openSearchResult(int index, View keyboardView) {
+        AndroidUtilities.hideKeyboard(keyboardView);
+        switch (index) {
+            case 0: presentFragment(new TelegyouSecurityFragment()); break;
+            case 1: presentFragment(new TelegyouArchiveFragment()); break;
+            case 2: presentFragment(new TelegyouLookFragment()); break;
+            case 3: presentFragment(new TelegyouBannerFragment()); break;
+            case 4: presentFragment(new TelegyouLanguageFragment()); break;
+            case 5: presentFragment(new TelegyouTypingFragment()); break;
+            case 6: presentFragment(new TelegyouDesignFragment.Voice()); break;
+            case 7: presentFragment(new TelegyouPluginsFragment()); break;
+            case 8: presentFragment(new TelegyouPetFragment()); break;
+            case 9: presentFragment(new TelegyouStatsFragment()); break;
+            case 10: presentFragment(new TelegyouMarksFragment()); break;
+            case 11: org.telegram.ui.Components.TelegyouWhatsNew.show(getParentActivity()); break;
+        }
+    }
+
+    private void addSearch(Context c, LinearLayout root, LinearLayout dashboard) {
+        LinearLayout bar = new LinearLayout(c);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackground(TelegyouUi.inputBackground(24));
+        bar.setPadding(TelegyouUi.dp(16), 0, TelegyouUi.dp(8), 0);
+        EditText input = new EditText(c);
+        input.setSingleLine(true);
+        input.setTextSize(16);
+        input.setTextColor(TelegyouUi.adaptColor(Color.WHITE));
+        input.setHintTextColor(TelegyouUi.adaptColor(0x99FFFFFF));
+        input.setHint(TelegyouLang.t("Поиск настроек"));
+        input.setBackgroundColor(Color.TRANSPARENT);
+        input.setPadding(0, 0, 0, 0);
+        bar.addView(input, new LinearLayout.LayoutParams(0, TelegyouUi.dp(52), 1f));
+        TextView clear = TelegyouUi.text(c, "×", 24, Color.WHITE, false);
+        clear.setGravity(Gravity.CENTER);
+        clear.setContentDescription(TelegyouLang.t("Очистить"));
+        clear.setVisibility(View.GONE);
+        clear.setOnClickListener(v -> input.setText(""));
+        bar.addView(clear, new LinearLayout.LayoutParams(TelegyouUi.dp(44), TelegyouUi.dp(48)));
+        LinearLayout.LayoutParams bp = TelegyouUi.matchWrap();
+        bp.setMargins(TelegyouUi.dp(16), TelegyouUi.dp(8), TelegyouUi.dp(16), TelegyouUi.dp(8));
+        root.addView(bar, bp);
+
+        LinearLayout results = new LinearLayout(c);
+        results.setOrientation(LinearLayout.VERTICAL);
+        results.setVisibility(View.GONE);
+        root.addView(results, TelegyouUi.matchWrap());
+        String[] titles = new String[SEARCH_ITEMS.length];
+        String[] terms = new String[SEARCH_ITEMS.length];
+        for (int i = 0; i < SEARCH_ITEMS.length; i++) {
+            titles[i] = TelegyouLang.t(SEARCH_ITEMS[i][0]);
+            terms[i] = (SEARCH_ITEMS[i][0] + " " + titles[i] + " " + SEARCH_ITEMS[i][1])
+                    .toLowerCase(java.util.Locale.ROOT);
+        }
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable value) {
+                String query = value.toString().trim().toLowerCase(java.util.Locale.ROOT);
+                boolean searching = !query.isEmpty();
+                clear.setVisibility(value.length() > 0 ? View.VISIBLE : View.GONE);
+                dashboard.setVisibility(searching ? View.GONE : View.VISIBLE);
+                results.setVisibility(searching ? View.VISIBLE : View.GONE);
+                results.removeAllViews();
+                if (!searching) return;
+                LinearLayout card = TelegyouUi.card(c);
+                for (int i = 0; i < SEARCH_ITEMS.length; i++) {
+                    boolean matches = true;
+                    for (String word : query.split("\\s+")) {
+                        if (!terms[i].contains(word)) { matches = false; break; }
+                    }
+                    if (!matches) continue;
+                    final int index = i;
+                    if (card.getChildCount() > 0) card.addView(TelegyouUi.divider(c));
+                    card.addView(TelegyouUi.arrowRow(c, titles[i], null, () -> openSearchResult(index, input)));
+                }
+                if (card.getChildCount() > 0) results.addView(card);
+                else results.addView(TelegyouUi.note(c, TelegyouLang.t("Ничего не найдено")));
+            }
+        });
+    }
+
     @Override
-    protected void build(final Context c, LinearLayout list) {
+    protected void build(final Context c, LinearLayout root) {
         TelegyouTheme.touch();
+        LinearLayout list = new LinearLayout(c);
+        list.setOrientation(LinearLayout.VERTICAL);
+        addSearch(c, root, list);
+        root.addView(list, TelegyouUi.matchWrap());
 
         // ---- шапка: аватарка, название, версия
         LinearLayout hero = new LinearLayout(c);

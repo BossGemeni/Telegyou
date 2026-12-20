@@ -286,7 +286,7 @@ home = r"""
 
       <div class="home-wide" onclick="nativeOpen('more')">
         <div class="home-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.78.54l-.05.07h-3.4l-.05-.07a1.7 1.7 0 0 0-1.78-.54l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 9.6 15l-.08-.04v-3.4l.08-.04a1.7 1.7 0 0 0-.34-1.88L9.2 9.58l1.7-2.94.08.02a1.7 1.7 0 0 0 1.78-.54l.05-.07h3.4l.05.07a1.7 1.7 0 0 0 1.78.54l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 19.4 11.5l.08.04v3.4z"/></svg></div>
-        <div class="home-wide-copy"><div class="home-tile-title">${T('Все настройки')}</div><div class="home-tile-sub">${T('Дополнительные функции и инструменты')}</div></div>
+        <div class="home-wide-copy"><div class="home-tile-title">${T('Все настройки')}</div><div class="home-tile-sub">${T('Поиск настроек')}</div></div>
         <div class="home-chevron">›</div>
       </div>
 
