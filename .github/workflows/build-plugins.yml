@@ -1,4 +1,4 @@
-name: Build Telegyou + plugins
+name: Build Telegyou 
 # Plugins - feature of exteraGram (exteraSquad), github.com/exteraSquad/exteraGram, GPL-3.0
 on:
   workflow_dispatch:
