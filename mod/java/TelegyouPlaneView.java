@@ -81,7 +81,10 @@ public final class TelegyouPlaneView extends View {
     }
 
     private void updateAnimator() {
-        boolean shouldRun = animated && (GOOD.equals(state) || WARNING.equals(state)) && isAttachedToWindow();
+        if (animator == null) return;
+        boolean systemMotion = android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled();
+        boolean shouldRun = animated && (GOOD.equals(state) || WARNING.equals(state))
+                && isAttachedToWindow() && isShown() && getWindowVisibility() == VISIBLE && systemMotion;
         if (shouldRun && !animator.isStarted()) {
             animator.start();
         } else if (!shouldRun && animator.isStarted()) {
@@ -93,6 +96,18 @@ public final class TelegyouPlaneView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        updateAnimator();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        updateAnimator();
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
         updateAnimator();
     }
 

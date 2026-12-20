@@ -1658,9 +1658,10 @@ public class TelegyouMarksFragment extends TelegyouPage {
                 t.setBackground(TelegyouUi.accentGrad(20));
                 t.setTextColor(TelegyouUi.onAccentColor());
             } else {
-                t.setBackground(TelegyouUi.round(0x1AFFFFFF, 20));
-                t.setTextColor(Color.WHITE);
+                t.setBackground(TelegyouUi.glass(20));
+                t.setTextColor(TelegyouUi.adaptColor(Color.WHITE));
             }
+            t.setSelected(i == sel);
         }
     }
 

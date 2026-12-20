@@ -23,6 +23,8 @@ import org.telegram.ui.Cells.DialogCell;
  * Можно переключить на Glassmorphism или выключить в настройках дизайна.
  */
 public class TelegyouExpressive {
+    private static final android.graphics.Typeface MEDIUM_TYPEFACE =
+            android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL);
 
     private static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences("telegyou_theme", Context.MODE_PRIVATE);
@@ -959,6 +961,28 @@ public class TelegyouExpressive {
     private static final Paint COMP_STROKE = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final RectF COMP_RECT = new RectF();
     private static final android.graphics.Path COMP_PATH = new android.graphics.Path();
+    private static final android.graphics.Path LOADING_PATH = new android.graphics.Path();
+
+    /** Indeterminate loading shape, interpolated between a circle and a rounded square. */
+    public static boolean drawLoadingMorph(Canvas canvas, RectF bounds, Paint paint, float phase) {
+        if (!design() || canvas == null || bounds == null || paint == null) return false;
+        float cx = bounds.centerX(), cy = bounds.centerY();
+        float rx = bounds.width() / 2f, ry = bounds.height() / 2f;
+        float blend = 0.5f - 0.5f * (float) Math.cos(Math.toRadians(phase * 2f));
+        float k = 0.5522848f + 0.22f * blend;
+        LOADING_PATH.rewind();
+        LOADING_PATH.moveTo(cx, cy - ry);
+        LOADING_PATH.cubicTo(cx + k * rx, cy - ry, cx + rx, cy - k * ry, cx + rx, cy);
+        LOADING_PATH.cubicTo(cx + rx, cy + k * ry, cx + k * rx, cy + ry, cx, cy + ry);
+        LOADING_PATH.cubicTo(cx - k * rx, cy + ry, cx - rx, cy + k * ry, cx - rx, cy);
+        LOADING_PATH.cubicTo(cx - rx, cy - k * ry, cx - k * rx, cy - ry, cx, cy - ry);
+        LOADING_PATH.close();
+        canvas.save();
+        canvas.rotate(phase * 0.25f, cx, cy);
+        canvas.drawPath(LOADING_PATH, paint);
+        canvas.restore();
+        return true;
+    }
     private static final float[] COMP_RADII = new float[8];
 
     public static boolean drawPopupBackground(Canvas canvas, Rect bounds, Rect paddings) {
@@ -1263,7 +1287,7 @@ public class TelegyouExpressive {
         boolean d = dark();
         view.setTextColor(dot ? m3Accent(d) : onSurface(d));
         view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, dot ? 30 : 34);
-        view.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        view.setTypeface(MEDIUM_TYPEFACE);
     }
 
     public static boolean stylePasscodeButton(android.view.ViewGroup btn, int index) {
@@ -1329,7 +1353,7 @@ public class TelegyouExpressive {
         if (title != null) {
             title.setTextColor(onSurface(dark()));
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 27);
-            title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            title.setTypeface(MEDIUM_TYPEFACE);
             title.setLetterSpacing(-0.015f);
         }
         if (subtitle != null) {
