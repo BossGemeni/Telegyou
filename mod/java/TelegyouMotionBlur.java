@@ -77,7 +77,7 @@ public final class TelegyouMotionBlur {
         long lastScroll;
         long lastFrame;
         boolean running;
-        final Map<View, Boolean> children = new WeakHashMap<>();
+        final Map<View, android.graphics.RenderEffect> children = new WeakHashMap<>();
         final java.util.HashSet<View> visible = new java.util.HashSet<>();
         android.graphics.RenderEffect appliedEffect;
         float appliedRadius = -1f;
@@ -111,10 +111,10 @@ public final class TelegyouMotionBlur {
                 for (int i = 0; i < list.getChildCount(); i++) {
                     View child = list.getChildAt(i);
                     visible.add(child);
-                    if (!children.containsKey(child) || child.getRenderEffect() != appliedEffect) {
+                    if (children.get(child) != appliedEffect) {
                         child.setRenderEffect(appliedEffect);
+                        children.put(child, appliedEffect);
                     }
-                    children.put(child, Boolean.TRUE);
                 }
                 // Remove detached/recycled children without allocating a snapshot set each frame.
                 Iterator<View> iterator = children.keySet().iterator();
@@ -139,9 +139,6 @@ public final class TelegyouMotionBlur {
             visible.clear();
             appliedEffect = null;
             appliedRadius = -1f;
-            for (int i = 0; i < list.getChildCount(); i++) {
-                list.getChildAt(i).setRenderEffect(null);
-            }
         }
     }
 }
