@@ -182,7 +182,8 @@ public class TelegyouTheme {
     // ---- стрик: сколько дней подряд заходишь в Telegram с модом ----
 
     private static long today() {
-        return (System.currentTimeMillis() + TimeZone.getDefault().getRawOffset()) / 86400000L;
+        long now = System.currentTimeMillis();
+        return (now + TimeZone.getDefault().getOffset(now)) / 86400000L;
     }
 
     public static synchronized void touch() {
