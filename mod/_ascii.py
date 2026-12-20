@@ -2,6 +2,7 @@
 import re
 
 _SURROGATE = re.compile(r"\\U([0-9a-fA-F]{8})")
+_LATIN1_JAVA = {n: "\\u%04x" % n for n in range(128, 256)}
 
 def _java_surrogate(match):
     codepoint = int(match.group(1), 16)
@@ -11,8 +12,8 @@ def _java_surrogate(match):
     return "\\u%04x\\u%04x" % (0xD800 + (codepoint >> 10), 0xDC00 + (codepoint & 0x3FF))
 
 def to_ascii(s):
-    # C-level encoder avoids one Python allocation per character.
-    encoded = s.encode("ascii", "backslashreplace").decode("ascii")
+    # Python emits \\xNN for Latin-1, which Java does not accept.
+    encoded = s.translate(_LATIN1_JAVA).encode("ascii", "backslashreplace").decode("ascii")
     return _SURROGATE.sub(_java_surrogate, encoded)
 
 def install(name, dst_dir):
