@@ -7,17 +7,33 @@ python3 - <<'PY'
 B = "TMessagesProj/src/main/java/org/telegram/ui/"
 
 
+# Cache each target source file for this whole patch batch. The 42 patches
+# touch only 17 files, so this avoids dozens of redundant disk reads/writes.
+_file_cache = {}
+
+
 def patch_once(rel, marker, old, new, label):
     p = B + rel
-    s = open(p, encoding="utf-8").read()
+    if p not in _file_cache:
+        with open(p, encoding="utf-8") as source:
+            _file_cache[p] = source.read()
+    s = _file_cache[p]
     if marker in s:
         print("m3e: уже готов — " + label)
         return
-    if s.count(old) != 1:
-        raise SystemExit(f"ERROR m3e: якорь не найден ({label}, count={s.count(old)}) в {rel}")
-    s = s.replace(old, new, 1)
-    open(p, "w", encoding="utf-8").write(s)
+    count = s.count(old)
+    if count != 1:
+        raise SystemExit(f"ERROR m3e: якорь не найден ({label}, count={count}) в {rel}")
+    _file_cache[p] = s.replace(old, new, 1)
     print("m3e: " + label)
+
+
+def flush_patches():
+    for path, content in _file_cache.items():
+        with open(path, "w", encoding="utf-8") as target:
+            target.write(content)
+
+
 
 
 # 1) ActionBarPopupWindowLayout: скругление 24dp и чистая тональная поверхность M3 без жёсткой рамки
@@ -467,5 +483,8 @@ patch_once(
     "            textView.setTag(textColorKey);\n",
     "HeaderCell M3 section typography",
 )
+
+flush_patches()
+print(f"m3e: пакетно записано файлов — {len(_file_cache)}")
 
 PY
