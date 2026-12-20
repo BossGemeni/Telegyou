@@ -49,6 +49,11 @@ jobs:
           sed -i "s/APP_ID = [0-9]*;/APP_ID = $APP_ID;/" $F || true
           sed -i "s/APP_HASH = \"[0-9a-f]*\";/APP_HASH = \"$APP_HASH\";/" $F || true
 
+      - name: Validate Telegyou shell scripts
+        run: |
+          bash -n telegyou-mod.sh telegyou-ui.sh
+          find mod plugins -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+
       - name: Apply Telegyou mod
         run: bash telegyou-mod.sh && bash telegyou-ui.sh
 
