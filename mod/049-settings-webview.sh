@@ -907,7 +907,6 @@ function syncFromNative() {
       state.bg = Object.keys(BG_NATIVE).find(k => BG_NATIVE[k] === s.bg) || 'dark';
     }
     blockedTotal = s.blocked;
-    state.archiveItems = s.archive;
     state.m3e = Boolean(s.m3e);
     state.m3eDark = Boolean(s.m3e_dark);
     state.m3eAccent = s.m3e_accent || '';
@@ -955,7 +954,19 @@ function setBg(id) {
   saveState(); render();
 }
 
-function refreshFromNative() { syncFromNative(); render(); }
+function syncArchiveFromNative() {
+  if (!NATIVE || !NATIVE.loadArchive) return;
+  try {
+    const items = JSON.parse(NATIVE.loadArchive());
+    if (Array.isArray(items)) state.archiveItems = items;
+  } catch (_) {}
+}
+
+function refreshFromNative() {
+  syncFromNative();
+  if (state.tab === 3) syncArchiveFromNative();
+  render();
+}
 
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -1102,6 +1113,7 @@ function toggleKey(key) {
 function switchTab(idx) {
   state.tab = idx;
   state.subView = null;
+  if (idx === 3) syncArchiveFromNative();
   saveState();
   updateDockPill(idx);
   render();
@@ -1477,6 +1489,7 @@ document.addEventListener('click', function (e) {
 }, true);
 
 syncFromNative();
+if (state.tab === 3) syncArchiveFromNative();
 setupDockDrag();
 updateDockPill(state.tab);
 render();
@@ -1618,25 +1631,33 @@ public class TelegyouWebFragment extends BaseFragment {
                 o.put("m3e_accent_rgb", Color.red(m3Acc) + ", " + Color.green(m3Acc) + ", " + Color.blue(m3Acc));
                 o.put("show_seconds", TelegyouTheme.showSeconds());
                 o.put("archive_notify", TelegyouDeletedArchive.notifyEnabled());
+                return o.toString();
+            } catch (Throwable t) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String loadArchive() {
+            try {
                 JSONArray arr = new JSONArray();
                 SimpleDateFormat f = new SimpleDateFormat(TelegyouTheme.showSeconds() ? "dd.MM HH:mm:ss" : "dd.MM HH:mm", Locale.getDefault());
                 for (JSONObject r : TelegyouDeletedArchive.latest(100)) {
                     JSONObject it = new JSONObject();
                     String from = r.optString("from_name");
                     String chat = r.optString("chat_name");
-                    String text = r.optString("text");
+                    String message = r.optString("text");
                     it.put("sender", chat.length() == 0 || chat.equals(from) ? from : from + " • " + chat);
-                    it.put("text", text.length() > 0 ? text : TelegyouLang.t("Медиа") + ": " + r.optString("media"));
+                    it.put("text", message.length() > 0 ? message : TelegyouLang.t("Медиа") + ": " + r.optString("media"));
                     it.put("time", f.format(new Date(r.optLong("deleted_at") * 1000L)));
                     it.put("cat", r.optLong("dialog") < 0 ? "Группы и каналы" : "Чаты");
                     it.put("edited", r.optInt("edited", 0) != 0);
                     it.put("acc_name", r.optString("acc_name"));
                     arr.put(it);
                 }
-                o.put("archive", arr);
-                return o.toString();
+                return arr.toString();
             } catch (Throwable t) {
-                return "";
+                return "[]";
             }
         }
 
